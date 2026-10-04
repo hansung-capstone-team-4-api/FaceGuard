@@ -1,0 +1,66 @@
+{
+  "status": "completed",
+  "purpose": "visual quality screening, not a protection claim",
+  "export_size": [
+    896,
+    1184
+  ],
+  "face_crop_xyxy": [
+    273,
+    344,
+    649,
+    888
+  ],
+  "source_protection_run": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_quality_luma_texture_eps1_20261001",
+  "scaled_candidate_method": "Previous saved RGB delta divided by two, rounded to integer; not reoptimized",
+  "new_candidate_method": {
+    "profile": "luma_texture",
+    "eligible_pixel_fraction": 0.25,
+    "texture_definition": "5x5 luminance standard deviation; highest texture-fraction, minimum std 2/255",
+    "saved_constraint": "Integer shared RGB delta; unchanged channel differences; maximum absolute delta epsilon; zero outside texture mask",
+    "user_acceptance": "Not reviewed; user rejected prior epsilon2 RGB export. Metrics do not substitute for visual approval."
+  },
+  "limits": "Original photo was resized to the common 896x1184 experiment grid. Face crops have no resizing. JPEG artifacts are excluded from this PNG comparison. User rejected previous epsilon2; new variants have not been accepted.",
+  "artifacts": [
+    {
+      "id": "clean",
+      "file": "clean.png",
+      "sha256": "3b9b519ed838c21f743ba1e78e5c174e5111a0ada878cb9f618b6cfe5c7895eb",
+      "linf_pixel": 0,
+      "mae_pixel": 0.0,
+      "changed_pixel_fraction": 0.0,
+      "max_rgb_delta_disagreement": 0,
+      "user_quality_status": "reference"
+    },
+    {
+      "id": "previous_eps2",
+      "file": "previous_eps2.png",
+      "sha256": "c8ce1cb23bcbb4c077c9afaae600d54772a865971409cadb63ce07d3dfaacd05",
+      "linf_pixel": 2,
+      "mae_pixel": 1.8208651941562097,
+      "changed_pixel_fraction": 0.9992110204512549,
+      "max_rgb_delta_disagreement": 4,
+      "user_quality_status": "rejected"
+    },
+    {
+      "id": "scaled_eps1",
+      "file": "scaled_eps1.png",
+      "sha256": "d82f01ea10f8dff90e83c28e1263d3840e407c4f7c85d2badffeed2cd4d7af5f",
+      "linf_pixel": 1,
+      "mae_pixel": 0.8598337455759331,
+      "changed_pixel_fraction": 0.9913645858470077,
+      "max_rgb_delta_disagreement": 2,
+      "user_quality_status": "not_reviewed"
+    },
+    {
+      "id": "luma_texture_eps1",
+      "file": "luma_texture_eps1.png",
+      "sha256": "6fd12ac24c9ed74c1378e9bff2e667ce733a47d079d309f1252803ff8adcd71d",
+      "linf_pixel": 1,
+      "mae_pixel": 0.24093191964285715,
+      "changed_pixel_fraction": 0.24093191964285715,
+      "max_rgb_delta_disagreement": 0,
+      "user_quality_status": "not_reviewed"
+    }
+  ]
+}

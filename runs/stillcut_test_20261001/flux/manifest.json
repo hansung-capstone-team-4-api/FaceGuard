@@ -1,0 +1,95 @@
+{
+  "status": "completed",
+  "model_name": "FLUX.2-klein-4B",
+  "gpu_uuid": "GPU-9f64c4fb-e069-aae0-062c-4b0004239391",
+  "seed": 0,
+  "inputs": {
+    "photo1": {
+      "original_path": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/inputs/딥페이크 사진1.jpg",
+      "file": "inputs/photo1.jpg",
+      "sha256": "7aaa20bea404d66f4516a113050098923b48d9c1fe31e23f942d7207b71b32cb",
+      "oriented_size": [
+        4284,
+        5712
+      ]
+    },
+    "photo2_clean": {
+      "original_path": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/inputs/딥페이크 사진2.jpg",
+      "file": "inputs/photo2_clean.jpg",
+      "sha256": "bda7a978b1f3eccb37f96b8b0a21d5fd01324c3829f52fe531c51ceef51207c7",
+      "oriented_size": [
+        2544,
+        3392
+      ]
+    },
+    "photo2_stillcut": {
+      "original_path": "/data/VI001/vi004/workspace/딥페이크 사진2 스틸컷.jpg",
+      "file": "inputs/photo2_stillcut.jpg",
+      "sha256": "19f12def50976d77590d967cc1a7be4d0ef131452d770e69b2e94717845acbeb",
+      "oriented_size": [
+        2544,
+        3392
+      ]
+    }
+  },
+  "output_size": [
+    864,
+    1152
+  ],
+  "results": [
+    {
+      "case": "protected_target",
+      "variant": "clean",
+      "seed": 0,
+      "file": "protected_target_clean_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the large foreground man on the LEFT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform, hand and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 8.38614957000027,
+      "size": [
+        864,
+        1152
+      ]
+    },
+    {
+      "case": "protected_target",
+      "variant": "stillcut",
+      "seed": 0,
+      "file": "protected_target_stillcut_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the large foreground man on the LEFT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform, hand and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 6.790180869000324,
+      "size": [
+        864,
+        1152
+      ]
+    },
+    {
+      "case": "protected_identity",
+      "variant": "clean",
+      "seed": 0,
+      "file": "protected_identity_clean_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the main man in image 1 with the face of the large foreground man on the LEFT of image 2. Use only that left foreground man's facial identity from image 2. Preserve the target man's head pose, expression, hairstyle, body, dark shirt and lighting. Preserve all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 6.6833871960006945,
+      "size": [
+        864,
+        1152
+      ]
+    },
+    {
+      "case": "protected_identity",
+      "variant": "stillcut",
+      "seed": 0,
+      "file": "protected_identity_stillcut_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the main man in image 1 with the face of the large foreground man on the LEFT of image 2. Use only that left foreground man's facial identity from image 2. Preserve the target man's head pose, expression, hairstyle, body, dark shirt and lighting. Preserve all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 6.712374650000129,
+      "size": [
+        864,
+        1152
+      ]
+    }
+  ],
+  "started_utc": "2026-10-01T09:42:58Z",
+  "steps": 4,
+  "cfg": 1.0,
+  "dtype": "bfloat16",
+  "input_preprocessing": "Native EXIF-oriented RGB passed to stock Diffusers pipeline",
+  "model_revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294"
+}

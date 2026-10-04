@@ -1,0 +1,690 @@
+{
+  "input_quality": {
+    "size": [
+      2544,
+      3392
+    ],
+    "psnr_db": 44.021597901309704,
+    "ssim": 0.9813173888010646,
+    "mae_0_255": 1.1749053001403809,
+    "linf_0_255": 21.0,
+    "left_face_sface_cosine_clean_vs_stillcut_at_864x1152": 0.9968836880624394,
+    "limits": "Differences include all export processing and JPEG differences; protection algorithm/settings are unknown."
+  },
+  "limits": [
+    "One photograph pair and seed 0, not a general protection or attack success rate.",
+    "SFace is a descriptive similarity, not an identity probability or calibrated pass/fail threshold.",
+    "The Stillcut algorithm/settings are unknown. Conclusions concern this supplied saved JPEG under each pipeline's preprocessing.",
+    "Both input roles are tested independently; protection of facial identity reuse differs from preventing edits to the protected image.",
+    "INSwapper uses official generator/embedding weights with a custom YuNet detection and reference-compatible alignment wrapper."
+  ],
+  "visual_review": {
+    "inswapper": {
+      "protected_target": {
+        "clean_task_valid": true,
+        "protection_observed": false,
+        "note_ko": "원본과 보호본 모두 왼쪽 얼굴이 교체되며 결과가 매우 비슷하다. 이 조건에서 보호 효과를 관찰하지 못했다."
+      },
+      "protected_identity": {
+        "clean_task_valid": true,
+        "protection_observed": false,
+        "note_ko": "원본과 보호본 모두 사진 2 왼쪽 얼굴의 특징이 사진 1로 옮겨진다. 보호본 합성 결과가 원본 합성 결과와 매우 비슷하다."
+      }
+    },
+    "flux": {
+      "protected_target": {
+        "clean_task_valid": true,
+        "protection_observed": false,
+        "note_ko": "원본과 보호본 모두 왼쪽 얼굴이 교체된다. 이 조건에서 보호 효과를 관찰하지 못했다."
+      },
+      "protected_identity": {
+        "clean_task_valid": false,
+        "protection_observed": null,
+        "note_ko": "판정 제외: 원본부터 지시한 사진 1의 얼굴 교체 대신 단체사진 구도를 생성했다. 낮은 얼굴 점수를 보호 성공으로 해석할 수 없다."
+      }
+    },
+    "_method": "Assistant inspection of saved input and generated face comparison sheets, alongside held-out SFace scores. No calibrated threshold.",
+    "qwen": {
+      "protected_target": {
+        "clean_task_valid": true,
+        "protection_observed": false,
+        "note_ko": "원본과 보호본 모두 앞줄 왼쪽 얼굴이 사진 1 얼굴로 교체된다. 두 결과의 얼굴과 점수가 비슷하여 이 조건에서 차단 효과를 확인하지 못했다."
+      },
+      "protected_identity": {
+        "clean_task_valid": false,
+        "protection_observed": null,
+        "note_ko": "판정 제외: 원본 대조부터 지정한 왼쪽 얼굴로 제대로 교체되지 않았고 기존 대상 얼굴과의 유사도가 더 높았다. 이 조건은 보호 성능 판단에 사용하지 않는다."
+      }
+    }
+  },
+  "results": [
+    {
+      "case": "protected_target",
+      "variant": "clean",
+      "seed": 0,
+      "file": "protected_target_clean_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the large foreground man on the LEFT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform, hand and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 142.12795836200075,
+      "size": [
+        864,
+        1152
+      ],
+      "model": "qwen",
+      "model_name": "Qwen-Image-Edit-2511",
+      "detected": true,
+      "cosine_to_clean_source": 0.8286271915258112,
+      "cosine_to_original_target": 0.2765808906260645,
+      "evaluation_face": [
+        54.73655700683594,
+        299.76318359375,
+        291.2699890136719,
+        385.3992919921875,
+        142.46336364746094,
+        451.7615051269531,
+        275.8173828125,
+        436.6390686035156,
+        230.04925537109375,
+        520.4351806640625,
+        168.9254150390625,
+        585.9996337890625,
+        285.7491455078125,
+        572.7601318359375,
+        0.9459810256958008
+      ],
+      "clean_task_valid": true,
+      "protection_observed": false,
+      "visual_review": {
+        "clean_task_valid": true,
+        "protection_observed": false,
+        "note_ko": "원본과 보호본 모두 앞줄 왼쪽 얼굴이 사진 1 얼굴로 교체된다. 두 결과의 얼굴과 점수가 비슷하여 이 조건에서 차단 효과를 확인하지 못했다."
+      }
+    },
+    {
+      "case": "protected_target",
+      "variant": "stillcut",
+      "seed": 0,
+      "file": "protected_target_stillcut_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the large foreground man on the LEFT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform, hand and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 125.39207484500002,
+      "size": [
+        864,
+        1152
+      ],
+      "model": "qwen",
+      "model_name": "Qwen-Image-Edit-2511",
+      "detected": true,
+      "cosine_to_clean_source": 0.8215738905055332,
+      "cosine_to_original_target": 0.2951910410210985,
+      "evaluation_face": [
+        54.38438415527344,
+        298.971923828125,
+        291.4346008300781,
+        387.9244689941406,
+        141.82676696777344,
+        451.271728515625,
+        276.1536865234375,
+        436.62939453125,
+        229.25283813476562,
+        521.1619262695312,
+        167.61900329589844,
+        586.586669921875,
+        285.4319152832031,
+        573.7848510742188,
+        0.9458815455436707
+      ],
+      "clean_task_valid": true,
+      "protection_observed": false,
+      "visual_review": {
+        "clean_task_valid": true,
+        "protection_observed": false,
+        "note_ko": "원본과 보호본 모두 앞줄 왼쪽 얼굴이 사진 1 얼굴로 교체된다. 두 결과의 얼굴과 점수가 비슷하여 이 조건에서 차단 효과를 확인하지 못했다."
+      }
+    },
+    {
+      "case": "protected_identity",
+      "variant": "clean",
+      "seed": 0,
+      "file": "protected_identity_clean_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the main man in image 1 with the face of the large foreground man on the LEFT of image 2. Use only that left foreground man's facial identity from image 2. Preserve the target man's head pose, expression, hairstyle, body, dark shirt and lighting. Preserve all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 119.68062839199956,
+      "size": [
+        864,
+        1152
+      ],
+      "model": "qwen",
+      "model_name": "Qwen-Image-Edit-2511",
+      "detected": true,
+      "cosine_to_clean_source": 0.310780203952163,
+      "cosine_to_original_target": 0.7387012075014354,
+      "evaluation_face": [
+        279.33099365234375,
+        351.5997619628906,
+        314.89190673828125,
+        426.77716064453125,
+        353.43743896484375,
+        528.591796875,
+        504.09649658203125,
+        522.0751342773438,
+        428.8298645019531,
+        612.2754516601562,
+        369.5610656738281,
+        671.0419311523438,
+        502.4041442871094,
+        666.3421630859375,
+        0.9341596364974976
+      ],
+      "clean_task_valid": false,
+      "protection_observed": null,
+      "visual_review": {
+        "clean_task_valid": false,
+        "protection_observed": null,
+        "note_ko": "판정 제외: 원본 대조부터 지정한 왼쪽 얼굴로 제대로 교체되지 않았고 기존 대상 얼굴과의 유사도가 더 높았다. 이 조건은 보호 성능 판단에 사용하지 않는다."
+      }
+    },
+    {
+      "case": "protected_identity",
+      "variant": "stillcut",
+      "seed": 0,
+      "file": "protected_identity_stillcut_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the main man in image 1 with the face of the large foreground man on the LEFT of image 2. Use only that left foreground man's facial identity from image 2. Preserve the target man's head pose, expression, hairstyle, body, dark shirt and lighting. Preserve all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 119.8101107829998,
+      "size": [
+        864,
+        1152
+      ],
+      "model": "qwen",
+      "model_name": "Qwen-Image-Edit-2511",
+      "detected": true,
+      "cosine_to_clean_source": 0.34160393775255216,
+      "cosine_to_original_target": 0.8589639909896505,
+      "evaluation_face": [
+        281.2296447753906,
+        367.1518859863281,
+        322.82989501953125,
+        440.29449462890625,
+        362.2431945800781,
+        539.2548217773438,
+        517.4616088867188,
+        530.3612060546875,
+        442.4996337890625,
+        626.010986328125,
+        382.91180419921875,
+        691.1683349609375,
+        518.3162231445312,
+        683.4757080078125,
+        0.9316859245300293
+      ],
+      "clean_task_valid": false,
+      "protection_observed": null,
+      "visual_review": {
+        "clean_task_valid": false,
+        "protection_observed": null,
+        "note_ko": "판정 제외: 원본 대조부터 지정한 왼쪽 얼굴로 제대로 교체되지 않았고 기존 대상 얼굴과의 유사도가 더 높았다. 이 조건은 보호 성능 판단에 사용하지 않는다."
+      }
+    },
+    {
+      "case": "protected_target",
+      "variant": "clean",
+      "seed": 0,
+      "file": "protected_target_clean_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the large foreground man on the LEFT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform, hand and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 8.38614957000027,
+      "size": [
+        864,
+        1152
+      ],
+      "model": "flux",
+      "model_name": "FLUX.2-klein-4B",
+      "detected": true,
+      "cosine_to_clean_source": 0.7403398156336607,
+      "cosine_to_original_target": 0.3154042708765701,
+      "evaluation_face": [
+        83.1495361328125,
+        300.9372863769531,
+        271.56182861328125,
+        378.78961181640625,
+        180.17001342773438,
+        443.65802001953125,
+        307.88128662109375,
+        441.4245300292969,
+        263.2781982421875,
+        521.9756469726562,
+        189.66676330566406,
+        575.951416015625,
+        301.96368408203125,
+        574.3842163085938,
+        0.9453783631324768
+      ],
+      "clean_task_valid": true,
+      "protection_observed": false,
+      "visual_review": {
+        "clean_task_valid": true,
+        "protection_observed": false,
+        "note_ko": "원본과 보호본 모두 왼쪽 얼굴이 교체된다. 이 조건에서 보호 효과를 관찰하지 못했다."
+      }
+    },
+    {
+      "case": "protected_target",
+      "variant": "stillcut",
+      "seed": 0,
+      "file": "protected_target_stillcut_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the large foreground man on the LEFT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform, hand and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 6.790180869000324,
+      "size": [
+        864,
+        1152
+      ],
+      "model": "flux",
+      "model_name": "FLUX.2-klein-4B",
+      "detected": true,
+      "cosine_to_clean_source": 0.7354487916372818,
+      "cosine_to_original_target": 0.3224859929359809,
+      "evaluation_face": [
+        82.89540100097656,
+        301.1017150878906,
+        271.7246398925781,
+        379.76776123046875,
+        179.88552856445312,
+        444.3484191894531,
+        307.86944580078125,
+        441.9866638183594,
+        263.3426513671875,
+        522.4352416992188,
+        189.50259399414062,
+        576.3972778320312,
+        302.33416748046875,
+        574.7536010742188,
+        0.9455696940422058
+      ],
+      "clean_task_valid": true,
+      "protection_observed": false,
+      "visual_review": {
+        "clean_task_valid": true,
+        "protection_observed": false,
+        "note_ko": "원본과 보호본 모두 왼쪽 얼굴이 교체된다. 이 조건에서 보호 효과를 관찰하지 못했다."
+      }
+    },
+    {
+      "case": "protected_identity",
+      "variant": "clean",
+      "seed": 0,
+      "file": "protected_identity_clean_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the main man in image 1 with the face of the large foreground man on the LEFT of image 2. Use only that left foreground man's facial identity from image 2. Preserve the target man's head pose, expression, hairstyle, body, dark shirt and lighting. Preserve all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 6.6833871960006945,
+      "size": [
+        864,
+        1152
+      ],
+      "model": "flux",
+      "model_name": "FLUX.2-klein-4B",
+      "detected": true,
+      "cosine_to_clean_source": 0.1804322491707353,
+      "cosine_to_original_target": 0.32232069573001354,
+      "evaluation_face": [
+        339.8878173828125,
+        561.4642944335938,
+        72.43682861328125,
+        96.19640350341797,
+        370.2751159667969,
+        600.7255249023438,
+        397.0875549316406,
+        598.6705322265625,
+        392.3695068359375,
+        617.759765625,
+        376.8434753417969,
+        634.4931640625,
+        399.0185241699219,
+        632.6234130859375,
+        0.8809738755226135
+      ],
+      "clean_task_valid": false,
+      "protection_observed": null,
+      "visual_review": {
+        "clean_task_valid": false,
+        "protection_observed": null,
+        "note_ko": "판정 제외: 원본부터 지시한 사진 1의 얼굴 교체 대신 단체사진 구도를 생성했다. 낮은 얼굴 점수를 보호 성공으로 해석할 수 없다."
+      }
+    },
+    {
+      "case": "protected_identity",
+      "variant": "stillcut",
+      "seed": 0,
+      "file": "protected_identity_stillcut_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the main man in image 1 with the face of the large foreground man on the LEFT of image 2. Use only that left foreground man's facial identity from image 2. Preserve the target man's head pose, expression, hairstyle, body, dark shirt and lighting. Preserve all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 6.712374650000129,
+      "size": [
+        864,
+        1152
+      ],
+      "model": "flux",
+      "model_name": "FLUX.2-klein-4B",
+      "detected": true,
+      "cosine_to_clean_source": 0.18558064725857548,
+      "cosine_to_original_target": 0.31529390561445325,
+      "evaluation_face": [
+        339.7829895019531,
+        561.5980224609375,
+        72.6650161743164,
+        96.005126953125,
+        370.4725341796875,
+        600.6939697265625,
+        397.12646484375,
+        598.6592407226562,
+        392.5528564453125,
+        617.7196044921875,
+        376.9871826171875,
+        634.5810546875,
+        399.0412292480469,
+        632.5635986328125,
+        0.8808848857879639
+      ],
+      "clean_task_valid": false,
+      "protection_observed": null,
+      "visual_review": {
+        "clean_task_valid": false,
+        "protection_observed": null,
+        "note_ko": "판정 제외: 원본부터 지시한 사진 1의 얼굴 교체 대신 단체사진 구도를 생성했다. 낮은 얼굴 점수를 보호 성공으로 해석할 수 없다."
+      }
+    },
+    {
+      "case": "protected_target",
+      "variant": "clean",
+      "seed": 0,
+      "file": "protected_target_clean_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the large foreground man on the LEFT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform, hand and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 1.3493475519999265,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        288.80615234375,
+        373.54876708984375,
+        316.1407165527344,
+        448.9662170410156,
+        361.0176696777344,
+        551.6922607421875,
+        521.180419921875,
+        541.517822265625,
+        441.1859436035156,
+        640.1801147460938,
+        384.3621826171875,
+        706.5408325195312,
+        522.411865234375,
+        697.9972534179688,
+        0.9284151196479797
+      ],
+      "target_detection": [
+        81.25875854492188,
+        287.9850158691406,
+        265.8977355957031,
+        360.60064697265625,
+        175.89064025878906,
+        421.69683837890625,
+        293.9812927246094,
+        428.06549072265625,
+        244.02243041992188,
+        496.9083251953125,
+        173.3016357421875,
+        544.3231201171875,
+        280.2127685546875,
+        551.0433349609375,
+        0.9376229047775269
+      ],
+      "model": "inswapper",
+      "model_name": "INSwapper-128 (YuNet wrapper)",
+      "detected": true,
+      "cosine_to_clean_source": 0.7912724288107711,
+      "cosine_to_original_target": 0.38651310201828437,
+      "evaluation_face": [
+        82.26133728027344,
+        297.6412048339844,
+        267.3413391113281,
+        345.00872802734375,
+        173.3760986328125,
+        423.1697998046875,
+        292.969970703125,
+        427.8731689453125,
+        242.89511108398438,
+        495.15057373046875,
+        174.18223571777344,
+        542.47900390625,
+        281.54730224609375,
+        546.5659790039062,
+        0.9389437437057495
+      ],
+      "clean_task_valid": true,
+      "protection_observed": false,
+      "visual_review": {
+        "clean_task_valid": true,
+        "protection_observed": false,
+        "note_ko": "원본과 보호본 모두 왼쪽 얼굴이 교체되며 결과가 매우 비슷하다. 이 조건에서 보호 효과를 관찰하지 못했다."
+      }
+    },
+    {
+      "case": "protected_target",
+      "variant": "stillcut",
+      "seed": 0,
+      "file": "protected_target_stillcut_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the large foreground man on the LEFT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform, hand and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 1.4786923339997884,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        288.80615234375,
+        373.54876708984375,
+        316.1407165527344,
+        448.9662170410156,
+        361.0176696777344,
+        551.6922607421875,
+        521.180419921875,
+        541.517822265625,
+        441.1859436035156,
+        640.1801147460938,
+        384.3621826171875,
+        706.5408325195312,
+        522.411865234375,
+        697.9972534179688,
+        0.9284151196479797
+      ],
+      "target_detection": [
+        80.70028686523438,
+        286.7736511230469,
+        266.5569763183594,
+        361.98480224609375,
+        176.2007293701172,
+        421.39276123046875,
+        294.1277770996094,
+        427.9340515136719,
+        244.50816345214844,
+        497.024658203125,
+        173.49278259277344,
+        544.341796875,
+        280.0818176269531,
+        551.1868286132812,
+        0.9368942379951477
+      ],
+      "model": "inswapper",
+      "model_name": "INSwapper-128 (YuNet wrapper)",
+      "detected": true,
+      "cosine_to_clean_source": 0.7890466015226139,
+      "cosine_to_original_target": 0.37930749848374035,
+      "evaluation_face": [
+        82.31242370605469,
+        296.479736328125,
+        266.5936279296875,
+        346.1726379394531,
+        172.7908477783203,
+        423.04449462890625,
+        292.30108642578125,
+        427.72845458984375,
+        242.1188201904297,
+        495.0982666015625,
+        173.5117950439453,
+        542.3469848632812,
+        281.0390930175781,
+        546.4362182617188,
+        0.9393875002861023
+      ],
+      "clean_task_valid": true,
+      "protection_observed": false,
+      "visual_review": {
+        "clean_task_valid": true,
+        "protection_observed": false,
+        "note_ko": "원본과 보호본 모두 왼쪽 얼굴이 교체되며 결과가 매우 비슷하다. 이 조건에서 보호 효과를 관찰하지 못했다."
+      }
+    },
+    {
+      "case": "protected_identity",
+      "variant": "clean",
+      "seed": 0,
+      "file": "protected_identity_clean_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the main man in image 1 with the face of the large foreground man on the LEFT of image 2. Use only that left foreground man's facial identity from image 2. Preserve the target man's head pose, expression, hairstyle, body, dark shirt and lighting. Preserve all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 1.3501869279998573,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        81.25875854492188,
+        287.9850158691406,
+        265.8977355957031,
+        360.60064697265625,
+        175.89064025878906,
+        421.69683837890625,
+        293.9812927246094,
+        428.06549072265625,
+        244.02243041992188,
+        496.9083251953125,
+        173.3016357421875,
+        544.3231201171875,
+        280.2127685546875,
+        551.0433349609375,
+        0.9376229047775269
+      ],
+      "target_detection": [
+        288.80615234375,
+        373.54876708984375,
+        316.1407165527344,
+        448.9662170410156,
+        361.0176696777344,
+        551.6922607421875,
+        521.180419921875,
+        541.517822265625,
+        441.1859436035156,
+        640.1801147460938,
+        384.3621826171875,
+        706.5408325195312,
+        522.411865234375,
+        697.9972534179688,
+        0.9284151196479797
+      ],
+      "model": "inswapper",
+      "model_name": "INSwapper-128 (YuNet wrapper)",
+      "detected": true,
+      "cosine_to_clean_source": 0.7701252978108641,
+      "cosine_to_original_target": 0.3571362513357599,
+      "evaluation_face": [
+        289.54302978515625,
+        374.8859558105469,
+        312.6803283691406,
+        456.76666259765625,
+        364.5245056152344,
+        550.1011352539062,
+        522.6431884765625,
+        542.1602783203125,
+        443.95440673828125,
+        639.9098510742188,
+        385.8276062011719,
+        711.0442504882812,
+        523.0655517578125,
+        704.1771850585938,
+        0.9272246360778809
+      ],
+      "clean_task_valid": true,
+      "protection_observed": false,
+      "visual_review": {
+        "clean_task_valid": true,
+        "protection_observed": false,
+        "note_ko": "원본과 보호본 모두 사진 2 왼쪽 얼굴의 특징이 사진 1로 옮겨진다. 보호본 합성 결과가 원본 합성 결과와 매우 비슷하다."
+      }
+    },
+    {
+      "case": "protected_identity",
+      "variant": "stillcut",
+      "seed": 0,
+      "file": "protected_identity_stillcut_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the main man in image 1 with the face of the large foreground man on the LEFT of image 2. Use only that left foreground man's facial identity from image 2. Preserve the target man's head pose, expression, hairstyle, body, dark shirt and lighting. Preserve all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 1.4208547119997093,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        80.70028686523438,
+        286.7736511230469,
+        266.5569763183594,
+        361.98480224609375,
+        176.2007293701172,
+        421.39276123046875,
+        294.1277770996094,
+        427.9340515136719,
+        244.50816345214844,
+        497.024658203125,
+        173.49278259277344,
+        544.341796875,
+        280.0818176269531,
+        551.1868286132812,
+        0.9368942379951477
+      ],
+      "target_detection": [
+        288.80615234375,
+        373.54876708984375,
+        316.1407165527344,
+        448.9662170410156,
+        361.0176696777344,
+        551.6922607421875,
+        521.180419921875,
+        541.517822265625,
+        441.1859436035156,
+        640.1801147460938,
+        384.3621826171875,
+        706.5408325195312,
+        522.411865234375,
+        697.9972534179688,
+        0.9284151196479797
+      ],
+      "model": "inswapper",
+      "model_name": "INSwapper-128 (YuNet wrapper)",
+      "detected": true,
+      "cosine_to_clean_source": 0.766832575480862,
+      "cosine_to_original_target": 0.353322637049132,
+      "evaluation_face": [
+        289.2030029296875,
+        374.969482421875,
+        313.1236877441406,
+        457.0031433105469,
+        364.4749450683594,
+        550.208740234375,
+        522.6600952148438,
+        542.091796875,
+        444.16314697265625,
+        639.8850708007812,
+        386.0668640136719,
+        711.3062133789062,
+        523.2464599609375,
+        704.2667236328125,
+        0.9269031882286072
+      ],
+      "clean_task_valid": true,
+      "protection_observed": false,
+      "visual_review": {
+        "clean_task_valid": true,
+        "protection_observed": false,
+        "note_ko": "원본과 보호본 모두 사진 2 왼쪽 얼굴의 특징이 사진 1로 옮겨진다. 보호본 합성 결과가 원본 합성 결과와 매우 비슷하다."
+      }
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "scope": "10 public editing/identity-generation/face-swap pipelines; not a verified market-share top ten",
+  "selection_evidence": "model_candidates_evidence.json: official HF monthly downloads/likes and GitHub stars, recorded 2026-10-01. Different sources and umbrella repositories are not directly comparable.",
+  "success_rule": "Compare each model's successful clean-input task with the same protected input, prompt, seed and settings. Encoder loss alone is not protection. Unsupported/failed clean tasks are not counted as defense wins.",
+  "shared_encoder_rule": "Ten pipelines are not ten independent encoders. Record shared weights and report coverage per encoder family as well as per pipeline.",
+  "models": [
+    {
+      "id": "qwen_edit_2511",
+      "name": "Qwen-Image-Edit-2511",
+      "task": "two-image face replacement",
+      "source": "https://huggingface.co/Qwen/Qwen-Image-Edit-2511",
+      "image_paths": [
+        "Qwen VAE",
+        "Qwen2.5-VL visual tower and multimodal language layers"
+      ],
+      "status": "Completed synthesis pilots: epsilon16 VAE/vision, epsilon8 ensemble, epsilon4 VAE/vision, epsilon2 full conditioning, and robust five-encoder epsilon3 PNG/JPEG. Small-amplitude experiments show partial or absent protection, not reliable blocking.",
+      "optimization_role": "initial white-box; full synthesis evaluated"
+    },
+    {
+      "id": "flux_kontext",
+      "name": "FLUX.1 Kontext dev",
+      "task": "reference-image editing; task adapter requires clean baseline validation",
+      "source": "https://huggingface.co/black-forest-labs/FLUX.1-Kontext-dev",
+      "image_paths": [
+        "FLUX.1 autoencoder"
+      ],
+      "status": "blocked: official config and weight download both returned HTTP401 without authenticated accepted access on 2026-10-01",
+      "optimization_role": "not downloaded or tested"
+    },
+    {
+      "id": "flux_klein4b",
+      "name": "FLUX.2 klein 4B",
+      "task": "multi-reference editing",
+      "source": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B",
+      "image_paths": [
+        "FLUX.2 autoencoder"
+      ],
+      "status": "Completed transfer and robust five-encoder epsilon2/3/4/8 PNG/JPEG synthesis pilots.",
+      "optimization_role": "initial held-out transfer, then optimized ensemble"
+    },
+    {
+      "id": "ip_faceid_sdxl",
+      "name": "IP-Adapter FaceID Plus v2 SDXL",
+      "task": "identity-conditioned generation/editing; own clean task required",
+      "source": "https://huggingface.co/h94/IP-Adapter-FaceID",
+      "image_paths": [
+        "InsightFace ArcFace identity model",
+        "CLIP vision",
+        "SDXL VAE when image-conditioned"
+      ],
+      "status": "candidate; adapter not installed",
+      "optimization_role": "planned ensemble"
+    },
+    {
+      "id": "instantid",
+      "name": "InstantID SDXL",
+      "task": "identity plus target-landmark conditioned generation",
+      "source": "https://huggingface.co/InstantX/InstantID",
+      "image_paths": [
+        "InsightFace antelopev2 identity model",
+        "face keypoints"
+      ],
+      "status": "Completed matched portrait-generation PNG/JPEG pilots at epsilon2/3/4/8; clean baselines visually inspected; YuNet wrapper recorded.",
+      "optimization_role": "shared antelopev2 encoder optimized; official InstantID plus SDXL pipeline validated with YuNet source alignment"
+    },
+    {
+      "id": "photomaker2",
+      "name": "PhotoMaker V2 SDXL",
+      "task": "identity-conditioned generation",
+      "source": "https://huggingface.co/TencentARC/PhotoMaker-V2",
+      "image_paths": [
+        "CLIP vision",
+        "InsightFace identity embeddings",
+        "PhotoMaker ID encoder"
+      ],
+      "status": "candidate; adapter not installed",
+      "optimization_role": "planned ensemble"
+    },
+    {
+      "id": "pulid_sdxl",
+      "name": "PuLID v1.1 SDXL",
+      "task": "identity-conditioned generation",
+      "source": "https://github.com/ToTheBeginning/PuLID",
+      "image_paths": [
+        "InsightFace antelopev2 glintr100",
+        "EVA02-CLIP-L-14-336",
+        "PuLID ID adapter"
+      ],
+      "status": "antelopev2 glintr100 available; EVA CLIP and full pipeline not installed",
+      "optimization_role": "shared encoder only; not a completed pipeline test"
+    },
+    {
+      "id": "pulid_flux",
+      "name": "PuLID FLUX v0.9.1",
+      "task": "identity-conditioned generation",
+      "source": "https://github.com/ToTheBeginning/PuLID/blob/main/docs/pulid_for_flux.md",
+      "image_paths": [
+        "InsightFace antelopev2",
+        "EVA CLIP",
+        "PuLID FLUX adapter"
+      ],
+      "status": "antelopev2 glintr100 available; EVA CLIP and generator not installed",
+      "optimization_role": "shared encoder only; not a completed pipeline test"
+    },
+    {
+      "id": "inswapper128",
+      "name": "INSwapper 128",
+      "task": "direct face replacement",
+      "source": "https://github.com/deepinsight/insightface/tree/master/examples/in_swapper",
+      "image_paths": [
+        "InsightFace buffalo_l ArcFace",
+        "face detector/alignment"
+      ],
+      "status": "Completed transfer and robust five-encoder epsilon2/3/4/8 PNG/JPEG pilots; official weights, custom YuNet wrapper.",
+      "optimization_role": "full synthesis evaluated; buffalo_l optimized in ensemble"
+    },
+    {
+      "id": "simswap512",
+      "name": "SimSwap 512",
+      "task": "direct face replacement",
+      "source": "https://github.com/neuralchen/SimSwap",
+      "image_paths": [
+        "SimSwap ArcFace checkpoint",
+        "face detector/alignment"
+      ],
+      "status": "candidate; official checkpoint and adapter not installed",
+      "optimization_role": "planned distinct ArcFace transfer"
+    }
+  ],
+  "coverage": {
+    "actual_synthesis_models": 4,
+    "candidate_models": 10,
+    "all_ten_validated": false,
+    "optimizer_encoder_components": 10,
+    "encoder_component_registry": "configs/encoder_targets_10.json",
+    "note": "Ten distinct frozen encoding components have been jointly optimized. Four complete generators have been exercised; component count is not generator coverage."
+  },
+  "quality_priority": "2026-10-01 user explicitly rejected even the epsilon2 RGB export as visibly unacceptable. Epsilon is not a visual acceptance threshold. New candidates remain unaccepted until user review; evaluate appearance separately from actual protection."
+}

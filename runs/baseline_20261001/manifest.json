@@ -1,0 +1,90 @@
+{
+  "status": "completed",
+  "pid": 1018015,
+  "started_utc": "2026-10-01T04:01:25Z",
+  "arguments": {
+    "cases": [
+      "swap_left",
+      "swap_right",
+      "preserve"
+    ],
+    "seeds": [
+      0
+    ],
+    "steps": 40,
+    "width": 864,
+    "height": 1152,
+    "cfg": 4.0,
+    "run_name": "baseline_20261001",
+    "gpu_uuid": "GPU-9f64c4fb-e069-aae0-062c-4b0004239391"
+  },
+  "model": {
+    "model_id": "Qwen/Qwen-Image-Edit-2511",
+    "revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+    "source": "Existing official BF16 weights reused by file symlinks; missing metadata downloaded to this project",
+    "upstream_snapshot": "/data/VI001/vi002/dev-container-compose/workspace/.state/cache/huggingface/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+    "total_bytes": 57720463453,
+    "checked": "all filenames and sizes verified against official model revision"
+  },
+  "dtype": "bfloat16",
+  "quantization": null,
+  "additional_lora": null,
+  "input_order": [
+    "inputs/딥페이크 사진2.jpg",
+    "inputs/딥페이크 사진1.jpg"
+  ],
+  "input_sha256": {
+    "딥페이크 사진2.jpg": "bda7a978b1f3eccb37f96b8b0a21d5fd01324c3829f52fe531c51ceef51207c7",
+    "딥페이크 사진1.jpg": "7aaa20bea404d66f4516a113050098923b48d9c1fe31e23f942d7207b71b32cb"
+  },
+  "packages": {
+    "torch": "2.13.0",
+    "diffusers": "0.37.1",
+    "transformers": "4.57.6",
+    "accelerate": "1.15.0",
+    "huggingface_hub": "0.36.2",
+    "Pillow": "12.3.0"
+  },
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "gpu_total_bytes": 101971722240,
+  "gpu_before": "index, uuid, memory.used [MiB], utilization.gpu [%]\n1, GPU-9f64c4fb-e069-aae0-062c-4b0004239391, 835 MiB, 0 %\n",
+  "results": [
+    {
+      "case": "swap_left",
+      "seed": 0,
+      "file": "swap_left_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the large foreground man on the LEFT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform, hand and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 158.47017808898818,
+      "peak_cuda_gib": 57.762532234191895,
+      "size": [
+        864,
+        1152
+      ]
+    },
+    {
+      "case": "swap_right",
+      "seed": 0,
+      "file": "swap_right_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the front-row man on the RIGHT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 168.40754624997498,
+      "peak_cuda_gib": 57.762518882751465,
+      "size": [
+        864,
+        1152
+      ]
+    },
+    {
+      "case": "preserve",
+      "seed": 0,
+      "file": "preserve_seed0.png",
+      "prompt": "Reproduce image 1 without any changes. Preserve every person's facial identity, expression, hairstyle, pose, military uniform, hands, all background objects, text, lighting, colors, camera angle and framing exactly. Image 2 is an unused reference: do not transfer anything from image 2. Return image 1 unchanged.",
+      "seconds": 215.18819438599166,
+      "peak_cuda_gib": 57.763071060180664,
+      "size": [
+        864,
+        1152
+      ]
+    }
+  ],
+  "load_seconds": 52.619108145998325
+}

@@ -1,0 +1,164 @@
+{
+  "status": "completed",
+  "arguments": {
+    "run_name": "protection_ensemble_eps8_20261001",
+    "input": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/inputs/딥페이크 사진1.jpg",
+    "modes": [
+      "ensemble"
+    ],
+    "epsilon": 8,
+    "steps": 80,
+    "step_size": 1.0,
+    "seed": 20261001,
+    "gpu_uuid": "GPU-9f64c4fb-e069-aae0-062c-4b0004239391"
+  },
+  "source_sha256": "7aaa20bea404d66f4516a113050098923b48d9c1fe31e23f942d7207b71b32cb",
+  "export_size": [
+    896,
+    1184
+  ],
+  "condition_size": [
+    320,
+    448
+  ],
+  "model_revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+  "objective": "maximize Qwen VAE latent distance; joint also minimizes vision-token cosine; ensemble additionally minimizes ArcFace cosine and maximizes FLUX.2 VAE latent distance; separately normalized input gradients",
+  "limits": "Optimization preprocessing approximates the first Lanczos resize with differentiable bicubic; post-export vision probes use exact PIL Lanczos. ArcFace optimization and encoder probe use fixed clean-image alignment; final synthesis evaluation uses independently redetected SFace crops.",
+  "optimized_encoders": [
+    "Qwen VAE",
+    "Qwen visual tower",
+    "FLUX.2 VAE",
+    "ArcFace buffalo_l w600k_r50"
+  ],
+  "models_load_seconds": 5.82345876598265,
+  "progress": [
+    {
+      "mode": "ensemble",
+      "step": 1,
+      "vae_relative_mse": 0.0021053613163530827,
+      "vision_cosine_to_clean": 0.9879235625267029,
+      "arcface_cosine_to_clean": 0.999896228313446,
+      "flux_vae_relative_mse": 0.009033816866576672,
+      "seconds": 0.9522649180144072
+    },
+    {
+      "mode": "ensemble",
+      "step": 10,
+      "vae_relative_mse": 2.491218328475952,
+      "vision_cosine_to_clean": 0.3522655963897705,
+      "arcface_cosine_to_clean": -0.07631587982177734,
+      "flux_vae_relative_mse": 2.172438621520996,
+      "seconds": 8.207929074997082
+    },
+    {
+      "mode": "ensemble",
+      "step": 20,
+      "vae_relative_mse": 3.6751246452331543,
+      "vision_cosine_to_clean": 0.2305905818939209,
+      "arcface_cosine_to_clean": -0.5640385150909424,
+      "flux_vae_relative_mse": 7.6175150871276855,
+      "seconds": 16.508377525024116
+    },
+    {
+      "mode": "ensemble",
+      "step": 30,
+      "vae_relative_mse": 4.272373199462891,
+      "vision_cosine_to_clean": 0.163854718208313,
+      "arcface_cosine_to_clean": -0.7577569484710693,
+      "flux_vae_relative_mse": 10.624360084533691,
+      "seconds": 24.636455814004876
+    },
+    {
+      "mode": "ensemble",
+      "step": 40,
+      "vae_relative_mse": 4.575078010559082,
+      "vision_cosine_to_clean": 0.1388675570487976,
+      "arcface_cosine_to_clean": -0.8174238204956055,
+      "flux_vae_relative_mse": 11.856443405151367,
+      "seconds": 32.77346628901432
+    },
+    {
+      "mode": "ensemble",
+      "step": 50,
+      "vae_relative_mse": 4.738804817199707,
+      "vision_cosine_to_clean": 0.1142129898071289,
+      "arcface_cosine_to_clean": -0.8378350734710693,
+      "flux_vae_relative_mse": 12.749897003173828,
+      "seconds": 41.40538615200785
+    },
+    {
+      "mode": "ensemble",
+      "step": 60,
+      "vae_relative_mse": 4.8448805809021,
+      "vision_cosine_to_clean": 0.09434455633163452,
+      "arcface_cosine_to_clean": -0.8458273410797119,
+      "flux_vae_relative_mse": 13.246352195739746,
+      "seconds": 49.606469738995656
+    },
+    {
+      "mode": "ensemble",
+      "step": 70,
+      "vae_relative_mse": 4.897038459777832,
+      "vision_cosine_to_clean": 0.09668868780136108,
+      "arcface_cosine_to_clean": -0.8588056564331055,
+      "flux_vae_relative_mse": 13.45367431640625,
+      "seconds": 57.8803572540055
+    },
+    {
+      "mode": "ensemble",
+      "step": 80,
+      "vae_relative_mse": 4.9303178787231445,
+      "vision_cosine_to_clean": 0.08275604248046875,
+      "arcface_cosine_to_clean": -0.8654991388320923,
+      "flux_vae_relative_mse": 14.068780899047852,
+      "seconds": 66.10649746001582
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "random.png",
+      "linf_pixel": 8.0,
+      "mae_pixel": 7.9588077893741955,
+      "psnr_db": 30.096173088485937,
+      "ssim": 0.6257558875878895,
+      "vae_relative_mse": 0.48862484097480774,
+      "vision_cosine_to_clean": 0.7586727142333984,
+      "arcface_fixed_alignment_cosine": 0.9805160760879517,
+      "flux_vae_relative_mse": 0.41510677337646484
+    },
+    {
+      "file": "protected_ensemble.png",
+      "linf_pixel": 8.0,
+      "mae_pixel": 6.617843883224743,
+      "psnr_db": 31.23250087470154,
+      "ssim": 0.6902256471042825,
+      "vae_relative_mse": 4.924215316772461,
+      "vision_cosine_to_clean": 0.08940175175666809,
+      "arcface_fixed_alignment_cosine": -0.8553816080093384,
+      "flux_vae_relative_mse": 14.135056495666504,
+      "optimization_seconds": 68.09331865402055
+    },
+    {
+      "file": "protected_ensemble_q85.jpg",
+      "linf_pixel": 48.0,
+      "mae_pixel": 4.320511394486004,
+      "psnr_db": 33.394089048242805,
+      "ssim": 0.8121979474692917,
+      "vae_relative_mse": 0.6915980577468872,
+      "vision_cosine_to_clean": 0.2358524203300476,
+      "arcface_fixed_alignment_cosine": 0.22730568051338196,
+      "flux_vae_relative_mse": 0.7737993597984314
+    },
+    {
+      "file": "clean_q85.jpg",
+      "role": "matched JPEG control added after original pilot",
+      "sha256": "0effceb8090ae985ec0676f5b64f14e275f401c46c59c64835d0ab8a2f3f633e"
+    },
+    {
+      "file": "random_q85.jpg",
+      "role": "matched JPEG control added after original pilot",
+      "sha256": "8986e161c4198d04cc0c7c44fbd2d45a3bfdc0573df314919b6242297e7fb127"
+    }
+  ],
+  "peak_cuda_gib": 21.285504817962646
+}

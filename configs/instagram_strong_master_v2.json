@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "created_utc_date": "2026-10-03",
+  "status": "native_amplitude_probe_completed_new_optimizer_not_implemented",
+  "user_direction": "원본에 노이즈를 세게 넣고 인스타의 축소·압축 뒤에는 덜 보이면서 보호 효과가 남도록 시도한다.",
+  "relation_to_v1": "별도 원본 공간 후보이다. 게시 크기 공간 v1 설정을 덮어쓰지 않으며 두 접근은 후속 비교 대상이다.",
+  "diagnostic": {
+    "report": "runs/strong_master_upload_probe_20261003/summary.json",
+    "method": "외관 수용 희소4 PNG의 원본 델타를 2배·4배로 확대; 무작위16·원본·기존4 대조 포함",
+    "completed_synthesis_outputs": 15,
+    "new_adversarial_optimization": false,
+    "finding": "게시 크기 색상 변환·축소와 JPEG85 뒤 2배·4배 후보의 신원 재현은 원본 대조와 거의 같았다. 강도 확대만으로 효과를 확보하지 못했다.",
+    "actual_instagram_tested": false,
+    "new_human_appearance_acceptance": false
+  },
+  "proposed_optimizer": {
+    "domain": "원본 해상도의 얼굴 ROI, 원본 Display P3 프로파일 보존; 원본 JPG는 읽기 전용",
+    "native_max_channel_change_candidates": [8,16],
+    "native_changed_pixel_fraction_max": 0.001,
+    "shared_rgb_delta_before_color_conversion": true,
+    "published_chain": "원본 보호 PNG → ICC 기반 sRGB 변환 → 게시 크기 → JPEG/축소/JPEG 연속 처리 → 얼굴 재검출·정렬 → 실제 합성 얼굴 신원 손실",
+    "visual_quality_domain": "같은 게시 크기·색상 공간·처리를 적용한 깨끗한 원본 대비 게시 후 사진의 외관. 강한 원본 중간본과 게시 후 외관을 구분한다.",
+    "native_quality_note": "원본 최대8·16은 v1 최대4/255·평균 변화0.004의 예산과 같지 않다. 원본 복사본의 강도 확대를 승인된 외관으로 간주하지 않는다.",
+    "training_objective": "게시 후 변환들에서 최악 조건의 합성 얼굴 신원 재현을 줄이면서 게시 후 얼굴 LPIPS·색차·새 무늬를 억제한다. 원본에서의 인코더 변화만 최적화하지 않는다.",
+    "mandatory_surrogate_checks": [
+      "Display P3→sRGB의 색상·감마·가멋 클리핑에 대한 미분 근사를 exact PIL ICC 순전파와 비교",
+      "원본→게시 크기 축소, JPEG 색차 축소·DCT·양자화, 얼굴 정렬을 포함한 실제 입력과 미분 근사의 일치 확인",
+      "정확한 저장 PNG와 JPEG 디코딩 입력으로 최종 합성을 따로 실행"
+    ],
+    "frequency_hypothesis": "원본의 미세한 변화가 축소로 사라지지 않도록 게시 크기에서 살아남는 공간 규모의 패턴을 학습한다. 원본 32x32 수준은 게시 크기 약8x8에 대응하는 출발 가설이며 줄무늬나 반점이 남으면 탈락한다.",
+    "run_status": "not_run; existing sparse optimizer guards are unchanged"
+  },
+  "evaluation": {
+    "controls": "각 조건에 동일한 원본·동일 예산 무작위·단순 강도 확대·새 최적화 후보를 함께 처리한다.",
+    "model_order": "INSwapper 예비 검증 후 Qwen 등으로 확장; 한 모델에서의 성공을 전이로 가정하지 않는다.",
+    "appearance": "게시 후 전체 사진과 얼굴 100% 확대에서 무늬·격자·피부 반점을 검사; 새 후보의 수용 여부는 별도로 기록",
+    "identity": "별도 SFace와 시각 비교; 검증된 다른 신원 주장을 위해 추가 독립 인식기와 라벨 기반 보정 필요",
+    "instagram": "로컬 코덱 모사와 실제 업로드 회수본을 구분한다. 실제 업로드는 이 진단에서 수행하지 않았다.",
+    "failure_rule": "압축 뒤 외관만 좋아지고 신원 재현이 그대로면 실패; 압축 뒤 효과가 있어도 무늬가 거슬리면 채택하지 않는다."
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "created_utc_date": "2026-10-01",
+  "status": "ten_encoder_native_optimization_and_four_pipeline_pilot_completed_no_effective_protection_demonstrated",
+  "objective": "Optimize one image-specific saved perturbation against ten specified image-encoding components under a strict visual-quality constraint, then validate actual downstream synthesis.",
+  "counting_rule": "Count distinct component/checkpoint targets. Shared buffalo_l, antelopev2, and EVA weights count once across consumers. Ten components are not ten independently validated synthesis models or a measured popularity ranking.",
+  "coverage": {
+    "selected_components": 10,
+    "components_already_used_in_joint_optimizer": 10,
+    "additional_local_weights_not_yet_integrated": 0,
+    "additional_weights_not_yet_downloaded": 0,
+    "ten_component_optimizer_implemented": true,
+    "ten_component_synthesis_protection_validated": false
+  },
+  "quality": {
+    "prior_rgb_epsilon2": "rejected_by_user",
+    "luma_texture_epsilon1": "user_acceptance_not_confirmed_and_inswapper_protection_not_demonstrated",
+    "rule": "A small epsilon or good LPIPS does not grant visual acceptance. Export quantization and perceptual appearance must be checked on saved files.",
+    "native_ten_encoder_epsilon1": "saved_png_constraints_and_icc_preservation_passed_user_visual_acceptance_pending"
+  },
+  "targets": [
+    {
+      "id": "qwen_vae",
+      "name": "Qwen-Image-Edit-2511 VAE encoder",
+      "group": "image_latent",
+      "status": "native_input_gradient_validated_and_joint_optimization_completed",
+      "repo": "Qwen/Qwen-Image-Edit-2511",
+      "revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+      "component": "vae.encoder",
+      "local_path": "models/Qwen-Image-Edit-2511/vae",
+      "consumers": [
+        "Qwen-Image-Edit-2511"
+      ],
+      "input_role": "input_image_latents",
+      "preprocessing_contract": "Pipeline image resize, RGB to [-1,1], deterministic VAE posterior mode with Qwen latent normalization",
+      "evidence": "models/model_manifest.json"
+    },
+    {
+      "id": "qwen_visual",
+      "name": "Qwen2.5-VL visual tower from Qwen-Image-Edit-2511",
+      "group": "visual_features",
+      "status": "native_input_gradient_validated_and_joint_optimization_completed",
+      "repo": "Qwen/Qwen-Image-Edit-2511",
+      "revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+      "component": "text_encoder.visual",
+      "local_path": "models/Qwen-Image-Edit-2511/text_encoder",
+      "consumers": [
+        "Qwen-Image-Edit-2511"
+      ],
+      "input_role": "multimodal_reference_image",
+      "preprocessing_contract": "Exact pipeline conditioning resize and Qwen image processor; retain final multimodal conditioning as a separate diagnostic, not an extra independent encoder count",
+      "evidence": "scripts/protect_qwen.py"
+    },
+    {
+      "id": "flux2_vae",
+      "name": "FLUX.2 klein 4B VAE encoder",
+      "group": "image_latent",
+      "status": "native_input_gradient_validated_and_joint_optimization_completed",
+      "repo": "black-forest-labs/FLUX.2-klein-4B",
+      "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+      "component": "vae.encoder",
+      "local_path": "models/FLUX.2-klein-4B/vae",
+      "consumers": [
+        "FLUX.2 klein 4B"
+      ],
+      "input_role": "reference_image_latents",
+      "preprocessing_contract": "Stock max-area resize, center crop to multiples of 32, RGB normalization and deterministic posterior mode",
+      "evidence": "models/FLUX.2-klein-4B/source_manifest.json"
+    },
+    {
+      "id": "arcface_buffalo_l",
+      "name": "InsightFace buffalo_l w600k_r50",
+      "group": "face_identity",
+      "status": "native_input_gradient_validated_and_joint_optimization_completed",
+      "checkpoint": "buffalo_l/w600k_r50.onnx",
+      "local_path": "models/encoders/buffalo_l_w600k_r50.onnx",
+      "source": "https://github.com/deepinsight/insightface/releases/tag/v0.7",
+      "consumers": [
+        "INSwapper-128",
+        "IP-Adapter FaceID Plus v2"
+      ],
+      "input_role": "aligned_face_identity",
+      "preprocessing_contract": "Fresh face detection and five-point alignment to 112x112; generator-specific normalization; detection-wrapper deviations recorded",
+      "evidence": "models/encoders/buffalo_l_manifest.json"
+    },
+    {
+      "id": "arcface_antelopev2",
+      "name": "InsightFace antelopev2 glintr100",
+      "group": "face_identity",
+      "status": "native_input_gradient_validated_and_joint_optimization_completed",
+      "checkpoint": "antelopev2/glintr100.onnx",
+      "local_path": "models/encoders/antelopev2_glintr100.onnx",
+      "source": "https://github.com/deepinsight/insightface/releases/tag/v0.7",
+      "consumers": [
+        "InstantID",
+        "PuLID SDXL",
+        "PuLID FLUX"
+      ],
+      "input_role": "aligned_face_identity",
+      "preprocessing_contract": "112x112 aligned face; distinguish raw embeddings from normalized embeddings required by each consumer",
+      "evidence": "https://github.com/instantX-research/InstantID"
+    },
+    {
+      "id": "clip_vit_h14_faceid",
+      "name": "CLIP ViT-H/14 laion2B-s32B-b79K vision encoder",
+      "group": "visual_features",
+      "status": "native_input_gradient_validated_and_joint_optimization_completed",
+      "repo": "laion/CLIP-ViT-H-14-laion2B-s32B-b79K",
+      "revision": "1c2b8495b28150b8a4922ee1c8edee224c284c0c",
+      "component": "vision_model",
+      "weight_file": "model.safetensors",
+      "consumers": [
+        "IP-Adapter FaceID Plus / Plus v2"
+      ],
+      "input_role": "aligned_face_visual_reference",
+      "preprocessing_contract": "Official aligned face crop and CLIP processor; use hidden-state layer actually consumed by the adapter",
+      "evidence": "https://huggingface.co/h94/IP-Adapter-FaceID",
+      "local_path": "models/encoders/CLIP-ViT-H-14"
+    },
+    {
+      "id": "eva02_clip_l14_336",
+      "name": "EVA02-CLIP-L-14-336 vision encoder",
+      "group": "visual_features",
+      "status": "native_input_gradient_validated_and_joint_optimization_completed",
+      "repo": "QuanSun/EVA-CLIP",
+      "revision": "11afd202f2ae80869d6cef18b1ec775e79bd8d12",
+      "component": "visual",
+      "weight_file": "EVA02_CLIP_L_336_psz14_s6B.pt",
+      "consumers": [
+        "PuLID SDXL",
+        "PuLID FLUX"
+      ],
+      "input_role": "processed_face_visual_reference",
+      "preprocessing_contract": "Consumer-specific alignment, parsing/background removal, grayscale conversion, resize and normalization. Bare whole-image EVA features are insufficient to claim a PuLID test.",
+      "evidence": "https://github.com/ToTheBeginning/PuLID/blob/main/pulid/pipeline.py",
+      "local_path": "models/encoders/EVA02-CLIP-L-14-336"
+    },
+    {
+      "id": "photomaker_v2_vision",
+      "name": "PhotoMaker V2 checkpoint CLIP-L/14-based vision encoder",
+      "group": "visual_features",
+      "status": "native_input_gradient_validated_and_joint_optimization_completed",
+      "repo": "TencentARC/PhotoMaker-V2",
+      "revision": "f5a1e5155dc02166253fa7e29d13519f5ba22eac",
+      "component": "PhotoMakerIDEncoder_CLIPInsightfaceExtendtoken.vision_model",
+      "weight_file": "photomaker-v2.bin",
+      "consumers": [
+        "PhotoMaker V2"
+      ],
+      "input_role": "identity_reference_image_tokens",
+      "preprocessing_contract": "Use trained PhotoMaker checkpoint rather than substituting base CLIP. Record additional InsightFace embedding and QFormer/fusion paths before downstream claims.",
+      "evidence": "https://github.com/TencentARC/PhotoMaker/blob/main/photomaker/model_v2.py",
+      "local_path": "models/encoders/PhotoMaker-V2"
+    },
+    {
+      "id": "simswap_arcface",
+      "name": "SimSwap ArcFace arcface_checkpoint.tar",
+      "group": "face_identity",
+      "status": "native_input_gradient_validated_and_joint_optimization_completed",
+      "source": "https://github.com/neuralchen/SimSwap/blob/main/docs/guidance/preparation.md",
+      "checkpoint": "arcface_model/arcface_checkpoint.tar",
+      "consumers": [
+        "SimSwap 512"
+      ],
+      "input_role": "aligned_face_identity",
+      "preprocessing_contract": "Official checkpoint hash verified and frozen input gradients validated. SimSwap512 FFHQ alignment, ImageNet normalization and nearest-neighbor resize to 112. YuNet detector substitution recorded.",
+      "evidence": "https://github.com/neuralchen/SimSwap/blob/main/models/fs_model.py",
+      "local_path": "models/encoders/simswap_arcface_checkpoint.tar"
+    },
+    {
+      "id": "sdxl_vae_image_edit",
+      "name": "SDXL base 1.0 VAE encoder for img2img/inpainting",
+      "group": "image_latent",
+      "status": "native_input_gradient_validated_and_joint_optimization_completed",
+      "repo": "stabilityai/stable-diffusion-xl-base-1.0",
+      "revision": "462165984030d82259a11f4367a4eed129e94a7b",
+      "component": "vae.encoder",
+      "local_path": "models/SDXL-base-1.0/vae",
+      "consumers": [
+        "SDXL image-to-image or inpainting evaluation task to be configured"
+      ],
+      "input_role": "protected_image_is_edit_target_only",
+      "preprocessing_contract": "Include only when the protected image actually passes through VAE.encode. Ordinary InstantID identity-only generation does not expose the source photograph to the SDXL VAE encoder.",
+      "scope_note": "Adds a distinct image-editing input path; it is not proof of coverage for a missing member of the original ten-generator candidate list.",
+      "evidence": "https://huggingface.co/docs/diffusers/en/api/pipelines/stable_diffusion/stable_diffusion_xl"
+    }
+  ],
+  "optimization_plan": [
+    "Keep encoder weights fixed and optimize one shared perturbation per protected photograph; not ten separately overlaid noise layers.",
+    "Apply each consumer's actual preprocessing. Pair raw/JPEG protected inputs with equally transformed clean references in optimization diagnostics.",
+    "Measure per-encoder input-gradient scales and conflicts, then compare balanced joint weighting against the existing five-component baseline at the same quality limit.",
+    "Use individual-encoder runs as diagnostic ablations while retaining the joint ten-component objective.",
+    "Measure the actual saved/reloaded PNG and JPEG; keep pixel-budget guarantees scoped to PNG before recompression.",
+    "Require successful clean synthesis controls and evaluate identity transfer/edits with held-out metrics plus visual review; encoder feature drift alone is not protection."
+  ],
+  "validation": "models/encoders/ten_encoder_native_check.json",
+  "latest_protection_run": "runs/protection_ten_native_eps1_20261001",
+  "downstream_validation": {
+    "pipelines_tested": 4,
+    "completed_generations": 24,
+    "protection_demonstrated": false,
+    "report": "runs/protection_ten_native_eps1_20261001/downstream_summary.json"
+  },
+  "separate_generator_followup": {
+    "scope": "INSwapper only; does not change the ten-encoder batch result or establish ten-generator protection",
+    "eps1_review": "runs/protection_inswapper_e2e_eps1_20261001/experiment_summary.json",
+    "sparse4_review": "runs/protection_inswapper_e2e_sparse4_20261001/experiment_summary.json",
+    "completed_generations": 16,
+    "finding": "Sparse maximum 4/255, changed pixels <=0.1% reduces source identity reproduction in PNG for this image pair; JPEG85 removes the observed effect.",
+    "robust_protection_demonstrated": false,
+    "appearance_accepted_by_user": true,
+    "appearance_acceptance_scope": "Previously reviewed sparse4 candidate only; see human_review.json",
+    "compression_resize_followup": {
+      "report": "runs/protection_inswapper_e2e_robust_sparse4_20261001/experiment_summary.json",
+      "completed_generations": 20,
+      "raw_training_views": [
+        "raw",
+        "jpeg85",
+        "resize1152"
+      ],
+      "evaluation_only_conditions": [
+        "jpeg70",
+        "resize2304"
+      ],
+      "robust_protection_demonstrated": false,
+      "new_candidate_appearance_accepted_by_user": false
+    },
+    "block_comparison": {
+      "report": "runs/protection_inswapper_block_comparison_20261001/summary.json",
+      "completed_generations": 60,
+      "protection_demonstrated": false,
+      "finding": "4x4 and 8x8 shared-luma groups did not improve source-reproduction disruption over the pixel control under the same maximum-4 and <=0.1%-pixel budgets",
+      "new_candidate_appearance_accepted_by_user": false
+    },
+    "additional_five_candidate_summary": {
+      "report": "runs/protection_followup95_20261001/summary.json",
+      "completed_generations": 95,
+      "new_protected_outputs": 25,
+      "control_outputs": 70,
+      "includes_block_comparison_60": true,
+      "protection_demonstrated": false,
+      "new_candidate_appearance_accepted_by_user": false
+    },
+    "direct_image_followup": {
+      "report": "runs/protection_inswapper_target_image_20261001/experiment_summary.json",
+      "completed_generations": 20,
+      "protection_demonstrated": false
+    },
+    "amplitude_area_followup": {
+      "report": "runs/protection_inswapper_sparse8_block4_20261001/experiment_summary.json",
+      "completed_generations": 15,
+      "epsilon": 8,
+      "changed_fraction_cap": 0.0005,
+      "protection_demonstrated": false,
+      "adopted_as_protection": false
+    },
+    "qwen_cropped_transfer": {
+      "report": "runs/protection_test_qwen_single_face_sparse4_v2_20261001/visual_review.json",
+      "completed_generations": 6,
+      "evaluation_task": "single-face reference reproduction",
+      "protection_demonstrated": false,
+      "target_pose_and_background_preservation_demonstrated": false,
+      "new_noise_optimized_for_qwen": false,
+      "invalid_first_baseline_excluded": true
+    },
+    "appearance_placement_followup": {
+      "report": "runs/texture_appearance_final_20261003/summary.json",
+      "completed_generations": 60,
+      "new_protected_outputs": 15,
+      "control_outputs": 45,
+      "new_candidate_appearance_accepted_by_user": false,
+      "new_identity_protection_validated": false,
+      "scope": "Three INSwapper-only placement/amplitude pilots; does not alter ten-encoder coverage."
+    }
+  },
+  "protection_objective_config": "configs/protection_objective.json"
+}

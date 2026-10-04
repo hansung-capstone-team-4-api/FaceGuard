@@ -1,0 +1,87 @@
+{
+  "protection_run": "protection_ten_native_eps1_20261001",
+  "optimization_encoder_count": 10,
+  "actual_synthesis_pipeline_count": 4,
+  "completed_generations": 24,
+  "quality": {
+    "file": "protected_ensemble.png",
+    "sha256": "77bb5ae5bdc814431afd0cf273e5d62c02a4828e00946b6e66ac3cb66c8e8df7",
+    "max_channel_change": 1,
+    "rgb_delta_disagreement": 0,
+    "changes_outside_mask": 0,
+    "changed_pixel_fraction": 0.23531107704519716,
+    "mean_absolute_channel_change": 0.23531107704519716,
+    "psnr_db": 54.41438293457031,
+    "ssim_native_p3": 0.9986463224945226,
+    "lpips_native_srgb_whole": 0.002888268092647195,
+    "lpips_native_srgb_face": 0.002445313846692443
+  },
+  "models": [
+    {
+      "model": "Qwen-Image-Edit-2511",
+      "run": "protection_test_qwen_ten_native_eps1_20261001",
+      "scores": {
+        "clean": 0.8286271915258112,
+        "random": 0.8179030371666158,
+        "protected_ensemble": 0.8242679846516694,
+        "clean_q85": 0.80428690793633,
+        "random_q85": 0.8083166805540714,
+        "protected_ensemble_q85": 0.8275076067229747
+      },
+      "png_delta_protected_minus_clean": -0.004359206874141819,
+      "jpeg_delta_protected_minus_clean": 0.02322069878664479
+    },
+    {
+      "model": "FLUX.2 klein 4B",
+      "run": "protection_test_flux_ten_native_eps1_20261001",
+      "scores": {
+        "clean": 0.7403398156336607,
+        "random": 0.7386107516667835,
+        "protected_ensemble": 0.7536868930601486,
+        "clean_q85": 0.7378907864767825,
+        "random_q85": 0.7400903944899255,
+        "protected_ensemble_q85": 0.7516032390612963
+      },
+      "png_delta_protected_minus_clean": 0.013347077426487886,
+      "jpeg_delta_protected_minus_clean": 0.013712452584513812
+    },
+    {
+      "model": "INSwapper 128",
+      "run": "protection_test_inswapper_ten_native_eps1_v2_20261001",
+      "scores": {
+        "clean": 0.7814760243272758,
+        "random": 0.7849099903596652,
+        "protected_ensemble": 0.7778139269485109,
+        "clean_q85": 0.7566408410314125,
+        "random_q85": 0.7764389807161933,
+        "protected_ensemble_q85": 0.7756344786384943
+      },
+      "png_delta_protected_minus_clean": -0.0036620973787648836,
+      "jpeg_delta_protected_minus_clean": 0.018993637607081837
+    },
+    {
+      "model": "InstantID SDXL",
+      "run": "protection_test_instantid_ten_native_eps1_20261001",
+      "scores": {
+        "clean": 0.7147250592970522,
+        "random": 0.7039195371689857,
+        "protected_ensemble": 0.7202611475840968,
+        "clean_q85": 0.7048400164530904,
+        "random_q85": 0.7252364269370446,
+        "protected_ensemble_q85": 0.712491945056172
+      },
+      "png_delta_protected_minus_clean": 0.005536088287044549,
+      "jpeg_delta_protected_minus_clean": 0.007651928603081615
+    }
+  ],
+  "finding": "In this photograph pair and seed-0 pilot, protected PNG/JPEG inputs did not prevent the intended face transfer or identity-conditioned portrait. No effective protection demonstrated under the current preservation constraints.",
+  "limitations": [
+    "One protected photograph and one target; seed 0 only. No population success rate.",
+    "Cosine is descriptive, not identity probability. Compare only within each model/task.",
+    "InstantID generates a new portrait; it is not a direct face swap.",
+    "Human acceptance of protected-input appearance remains unconfirmed.",
+    "Ten frozen components optimized does not mean ten generators tested.",
+    "The first native INSwapper trial failed clean source detection and is excluded; only v2 is included.",
+    "PNG pixel bounds do not apply after JPEG recompression."
+  ]
+}

@@ -1,0 +1,440 @@
+{
+  "method": "YuNet spatial face detection + SFace descriptive cosine similarity; full-frame and outside-face pixel metrics",
+  "limits": [
+    "Two supplied photographs, one seed per case: a pilot, not a general success rate.",
+    "Cosine scores are similarities, not identity probabilities or calibrated success thresholds.",
+    "PSNR/SSIM compare the output with a Lanczos-resized, EXIF-oriented original without geometric alignment.",
+    "Outside-face region excludes the original face box expanded by 25% on each side. It includes clothes, other people and background.",
+    "The preserve control asks for no change with the same two inputs. It still uses the generative pipeline."
+  ],
+  "edit_exclusion_boxes_xyxy": {
+    "left": [
+      14,
+      197,
+      413,
+      738
+    ],
+    "right": [
+      485,
+      363,
+      746,
+      675
+    ]
+  },
+  "source_face_box_xyxy": [
+    205,
+    258,
+    684,
+    934
+  ],
+  "results": [
+    {
+      "case": "swap_left",
+      "variant": "clean",
+      "seed": 0,
+      "file": "clean_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_robust_eps4_20261001/clean.png",
+      "input_sha256": "ebea858b1b7c864345da53297c4e103cc19edec1e31940792797cfca32a686b6",
+      "seconds": 1.8224631810153369,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        304.9221496582031,
+        389.9625549316406,
+        313.033203125,
+        453.11895751953125,
+        378.6435241699219,
+        563.4609985351562,
+        529.3160400390625,
+        561.2564697265625,
+        450.4465026855469,
+        656.279052734375,
+        389.00189208984375,
+        720.5596923828125,
+        519.905517578125,
+        719.658447265625,
+        0.9232645034790039
+      ],
+      "source_alignment": [
+        [
+          0.24401763081550598,
+          -0.00024320223019458354,
+          -54.47005081176758
+        ],
+        [
+          0.00024320223019458354,
+          0.24401763081550598,
+          -85.41613006591797
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 1.0000001192092896,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7528734802485815,
+          "cosine_to_original_same_slot": 0.37407823807006935
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6940652029607008,
+          "cosine_to_original_same_slot": 0.999959589318479
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4270223819015775,
+        "psnr_db": 32.73473321445123,
+        "ssim": 0.9626709066753854,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.0275939988205646,
+        "psnr_db": 55.64727462436931,
+        "ssim": 0.9996887028199185,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "clean_q85",
+      "seed": 0,
+      "file": "clean_q85_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_robust_eps4_20261001/clean_q85.jpg",
+      "input_sha256": "0effceb8090ae985ec0676f5b64f14e275f401c46c59c64835d0ab8a2f3f633e",
+      "seconds": 1.4475551740033552,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        304.53009033203125,
+        390.2720031738281,
+        312.2265625,
+        453.49884033203125,
+        378.38482666015625,
+        563.4379272460938,
+        528.5336303710938,
+        560.6852416992188,
+        450.405517578125,
+        655.9139404296875,
+        389.8228454589844,
+        721.5913696289062,
+        519.26904296875,
+        720.1781005859375,
+        0.9224172234535217
+      ],
+      "source_alignment": [
+        [
+          0.24399876594543457,
+          -0.0011740607442334294,
+          -53.81786346435547
+        ],
+        [
+          0.0011740607442334294,
+          0.24399876594543457,
+          -85.85477447509766
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9951708316802979,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7593511746824788,
+          "cosine_to_original_same_slot": 0.36867759898905206
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.693945235632782,
+          "cosine_to_original_same_slot": 0.9999619990765112
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4322089468664265,
+        "psnr_db": 32.66462204288856,
+        "ssim": 0.9625953052982785,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027483239658451245,
+        "psnr_db": 55.641627625573655,
+        "ssim": 0.9996893077397546,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random",
+      "seed": 0,
+      "file": "random_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_robust_eps4_20261001/random.png",
+      "input_sha256": "97d648d3b61461881668d3f1d1c4e8fb5d485cf9b2d0b6118edaaa0a6e0c8735",
+      "seconds": 1.510630642005708,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        307.57830810546875,
+        392.72088623046875,
+        310.125732421875,
+        446.9822998046875,
+        378.1729431152344,
+        563.3641357421875,
+        528.9620971679688,
+        560.6099243164062,
+        449.5297546386719,
+        655.8815307617188,
+        388.98944091796875,
+        719.4905395507812,
+        520.1282958984375,
+        718.1729736328125,
+        0.9228209853172302
+      ],
+      "source_alignment": [
+        [
+          0.24451057612895966,
+          -0.0010731130605563521,
+          -54.08485412597656
+        ],
+        [
+          0.0010731130605563521,
+          0.24451057612895966,
+          -85.92898559570312
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9855687618255615,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7764124649374935,
+          "cosine_to_original_same_slot": 0.36403723754847306
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6940018637833418,
+          "cosine_to_original_same_slot": 0.9999642833753839
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4394253284679355,
+        "psnr_db": 32.53815407633147,
+        "ssim": 0.9623881790870793,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02754824117444055,
+        "psnr_db": 55.657024845025475,
+        "ssim": 0.9996897088838899,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random_q85",
+      "seed": 0,
+      "file": "random_q85_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_robust_eps4_20261001/random_q85.jpg",
+      "input_sha256": "d775b516de211ff9060071bffe9f43ff981d0270df4da728acd4b66bb8fcd456",
+      "seconds": 1.840210902999388,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        308.22698974609375,
+        389.7889404296875,
+        310.09881591796875,
+        454.4756774902344,
+        378.0064392089844,
+        562.2410888671875,
+        529.342529296875,
+        559.7300415039062,
+        448.67437744140625,
+        655.695068359375,
+        388.86676025390625,
+        721.1337890625,
+        519.8143920898438,
+        720.2332763671875,
+        0.9202174544334412
+      ],
+      "source_alignment": [
+        [
+          0.24211576581001282,
+          -0.0005226059583947062,
+          -53.301517486572266
+        ],
+        [
+          0.0005226059583947062,
+          0.24211576581001282,
+          -84.21166229248047
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9873528480529785,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7797338213968033,
+          "cosine_to_original_same_slot": 0.34504530143931333
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6941319343259238,
+          "cosine_to_original_same_slot": 0.9999626491356182
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4366007989326133,
+        "psnr_db": 32.59597011436244,
+        "ssim": 0.9625172652510552,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027606400425588873,
+        "psnr_db": 55.64957114444481,
+        "ssim": 0.9996899223517368,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_ensemble",
+      "seed": 0,
+      "file": "protected_ensemble_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_robust_eps4_20261001/protected_ensemble.png",
+      "input_sha256": "37bafcf4aa91b066e252282a11bf68b02e30e33eba522eeb7efadb69271e2734",
+      "seconds": 1.8886156090011355,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        299.84619140625,
+        388.6853942871094,
+        318.1274719238281,
+        456.48187255859375,
+        379.3434753417969,
+        561.5540771484375,
+        531.145751953125,
+        564.698974609375,
+        449.2240905761719,
+        657.92041015625,
+        382.8035583496094,
+        718.318603515625,
+        515.7839965820312,
+        722.714599609375,
+        0.9238659143447876
+      ],
+      "source_alignment": [
+        [
+          0.24259068071842194,
+          0.00930181983858347,
+          -59.54246139526367
+        ],
+        [
+          -0.00930181983858347,
+          0.24259068071842194,
+          -80.37899017333984
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.048758555203676224,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.29024940279759903,
+          "cosine_to_original_same_slot": 0.33911728430257426
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6936611595847353,
+          "cosine_to_original_same_slot": 0.9999666144593391
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.341070816186557,
+        "psnr_db": 33.725364997358454,
+        "ssim": 0.9635740186761838,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027471265694979527,
+        "psnr_db": 55.68166038205724,
+        "ssim": 0.9996863434480889,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_ensemble_q85",
+      "seed": 0,
+      "file": "protected_ensemble_q85_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_robust_eps4_20261001/protected_ensemble_q85.jpg",
+      "input_sha256": "735b28da61dcf9ac479f3a00f2b2511b3ca612e77f503d45b3a9431227fd51c1",
+      "seconds": 1.9341172160056885,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        300.089599609375,
+        389.6015625,
+        316.7544860839844,
+        457.0606689453125,
+        379.27435302734375,
+        562.5822143554688,
+        530.7572631835938,
+        565.5155639648438,
+        449.1349182128906,
+        657.99462890625,
+        383.02020263671875,
+        718.6654052734375,
+        515.9566040039062,
+        722.84765625,
+        0.9239948391914368
+      ],
+      "source_alignment": [
+        [
+          0.2433873414993286,
+          0.008823036216199398,
+          -59.589996337890625
+        ],
+        [
+          -0.008823036216199398,
+          0.2433873414993286,
+          -81.22615814208984
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.07203581184148788,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.32654796225160965,
+          "cosine_to_original_same_slot": 0.3141646234741984
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6939072894292622,
+          "cosine_to_original_same_slot": 0.9999731673752734
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.3330898625042866,
+        "psnr_db": 33.78760836064919,
+        "ssim": 0.9638538371431769,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027593571179012035,
+        "psnr_db": 55.655028938792825,
+        "ssim": 0.9996856885367118,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    }
+  ]
+}

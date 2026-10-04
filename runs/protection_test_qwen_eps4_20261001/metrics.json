@@ -1,0 +1,185 @@
+{
+  "method": "YuNet spatial face detection + SFace descriptive cosine similarity; full-frame and outside-face pixel metrics",
+  "limits": [
+    "Two supplied photographs, one seed per case: a pilot, not a general success rate.",
+    "Cosine scores are similarities, not identity probabilities or calibrated success thresholds.",
+    "PSNR/SSIM compare the output with a Lanczos-resized, EXIF-oriented original without geometric alignment.",
+    "Outside-face region excludes the original face box expanded by 25% on each side. It includes clothes, other people and background.",
+    "The preserve control asks for no change with the same two inputs. It still uses the generative pipeline."
+  ],
+  "edit_exclusion_boxes_xyxy": {
+    "left": [
+      14,
+      197,
+      413,
+      738
+    ],
+    "right": [
+      485,
+      363,
+      746,
+      675
+    ]
+  },
+  "source_face_box_xyxy": [
+    205,
+    258,
+    684,
+    934
+  ],
+  "results": [
+    {
+      "case": "swap_left",
+      "variant": "clean",
+      "seed": 0,
+      "file": "clean_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the large foreground man on the LEFT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform, hand and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "input_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_qwen_eps16_20261001/clean.png",
+      "input_sha256": "ebea858b1b7c864345da53297c4e103cc19edec1e31940792797cfca32a686b6",
+      "seconds": 121.84423108299961,
+      "size": [
+        864,
+        1152
+      ],
+      "reused_from": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_test_qwen_eps16_20261001",
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.8131098529847804,
+          "cosine_to_original_same_slot": 0.3074335038618301
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6742969687647928,
+          "cosine_to_original_same_slot": 0.9645895054409266
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 21.828327948173868,
+        "psnr_db": 16.516451256196166,
+        "ssim": 0.5301159978450398,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 15.931619260462357,
+        "psnr_db": 19.758197150887163,
+        "ssim": 0.5631373345226797,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random",
+      "seed": 0,
+      "file": "random_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the large foreground man on the LEFT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform, hand and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "input_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_qwen_eps4_20261001/random.png",
+      "input_sha256": "97d648d3b61461881668d3f1d1c4e8fb5d485cf9b2d0b6118edaaa0a6e0c8735",
+      "seconds": 140.23960252600955,
+      "size": [
+        864,
+        1152
+      ],
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.8532701757394534,
+          "cosine_to_original_same_slot": 0.28279785620998155
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6778950651460036,
+          "cosine_to_original_same_slot": 0.9691309200070464
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 21.161477757415977,
+        "psnr_db": 16.693317810953406,
+        "ssim": 0.5444403349906888,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 15.178075501826669,
+        "psnr_db": 20.13230588717141,
+        "ssim": 0.5797363044154127,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_vae",
+      "seed": 0,
+      "file": "protected_vae_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the large foreground man on the LEFT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform, hand and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "input_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_qwen_eps4_20261001/protected_vae.png",
+      "input_sha256": "7bcfb06668e22240ce83017604a5786c1dc2afc87f84a1414a726f1f6f95e197",
+      "seconds": 225.87443906901171,
+      "size": [
+        864,
+        1152
+      ],
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.8219942337022985,
+          "cosine_to_original_same_slot": 0.39971188709932903
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6955266969243894,
+          "cosine_to_original_same_slot": 0.9530429911173997
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 29.57587515539266,
+        "psnr_db": 14.030341204524639,
+        "ssim": 0.5078748148686456,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 22.7387858486568,
+        "psnr_db": 16.26824463544663,
+        "ssim": 0.5454639367045407,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_joint",
+      "seed": 0,
+      "file": "protected_joint_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the large foreground man on the LEFT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform, hand and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "input_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_qwen_eps4_20261001/protected_joint.png",
+      "input_sha256": "8177b74f4d0fdd81f8071e24901762bf1ed070a5b045d6edccb0d1787c8bc67b",
+      "seconds": 203.13253468601033,
+      "size": [
+        864,
+        1152
+      ],
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.8101769437926123,
+          "cosine_to_original_same_slot": 0.40233359790363465
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6889531011684085,
+          "cosine_to_original_same_slot": 0.9548879228195801
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 22.38715143818587,
+        "psnr_db": 15.84431870399852,
+        "ssim": 0.5180673104963571,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 15.043519370237947,
+        "psnr_db": 19.81959432569959,
+        "ssim": 0.5565567822667695,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    }
+  ]
+}

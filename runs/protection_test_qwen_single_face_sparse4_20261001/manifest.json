@@ -1,0 +1,36 @@
+{
+  "status": "invalid_baseline",
+  "arguments": {
+    "steps": 20,
+    "cfg": 4.0,
+    "seeds": [
+      0
+    ]
+  },
+  "protection_run": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_inswapper_e2e_sparse4_20261001",
+  "gpu_uuid": "GPU-9f64c4fb-e069-aae0-062c-4b0004239391",
+  "pid": 150599,
+  "model_name": "Qwen-Image-Edit-2511",
+  "model_revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+  "prompt": "Edit image 1 using image 2 as the facial identity reference. Replace only the sole visible person's face in image 1 with the face of the main person in image 2. Preserve the target's head pose, expression, hairstyle, clothing, lighting, background and framing. Do not add other people. Make the replacement photorealistic and naturally blended.",
+  "single_target": true,
+  "target_input_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/single_face_fixture_v2_20261001/target_single.png",
+  "target_input_sha256": "3fcd2cfcb1c4c7528f59cf794cab98321e991fa0613fb11d1b720ca615fe28d6",
+  "results": [
+    {
+      "case": "swap_left",
+      "variant": "clean",
+      "seed": 0,
+      "file": "clean_seed0.png",
+      "prompt": "Edit image 1 using image 2 as the facial identity reference. Replace only the sole visible person's face in image 1 with the face of the main person in image 2. Preserve the target's head pose, expression, hairstyle, clothing, lighting, background and framing. Do not add other people. Make the replacement photorealistic and naturally blended.",
+      "input_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_inswapper_e2e_sparse4_20261001/clean.png",
+      "input_sha256": "31e8a14f140bdd3f515914840bc9149f4d4abb204b76afc4935db8df79d5169c",
+      "seconds": 115.29238748300122,
+      "size": [
+        864,
+        1152
+      ]
+    }
+  ],
+  "exclusion_reason": "Clean control reconstructs the source photograph including background and framing, rather than changing the target face. Stopped this experiment after visual baseline review; cannot evaluate protection."
+}

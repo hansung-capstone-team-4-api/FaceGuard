@@ -1,0 +1,91 @@
+{
+  "status": "completed",
+  "arguments": {
+    "run_name": "protection_condition_smoke_20261001",
+    "epsilon": 4,
+    "steps": 2,
+    "step_size": 0.5,
+    "seed": 20261001,
+    "gpu_uuid": "GPU-9f64c4fb-e069-aae0-062c-4b0004239391"
+  },
+  "algorithm_version": "full_qwen_condition_v1",
+  "model_revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+  "source_sha256": "7aaa20bea404d66f4516a113050098923b48d9c1fe31e23f942d7207b71b32cb",
+  "target_sha256": "bda7a978b1f3eccb37f96b8b0a21d5fd01324c3829f52fe531c51ceef51207c7",
+  "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the large foreground man on the LEFT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform, hand and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+  "export_size": [
+    896,
+    1184
+  ],
+  "condition_size": [
+    320,
+    448
+  ],
+  "optimized_encoders": [
+    "Qwen VAE",
+    "Qwen visual tower plus full multimodal language layers"
+  ],
+  "limits": "White-box optimization tied to the exact target photo and prompt; transfer to other tasks is unverified. Bicubic gradient surrogate for PIL Lanczos; saved-image probes use exact PIL resizing. Measures encoder damage, not automatic editing failure.",
+  "progress": [
+    {
+      "step": 1,
+      "vae_relative_mse": 0.00031194466282613575,
+      "condition_cosine_to_clean": 0.950919508934021,
+      "seconds": 0.8523610300035216
+    },
+    {
+      "step": 2,
+      "vae_relative_mse": 0.0812591090798378,
+      "condition_cosine_to_clean": 0.8084365725517273,
+      "seconds": 1.5359013190027326
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "random.png",
+      "linf_pixel": 4.0,
+      "mae_pixel": 3.985968983771718,
+      "psnr_db": 36.10707077677613,
+      "ssim": 0.8580274151067235,
+      "vae_relative_mse": 0.2252582460641861,
+      "condition_cosine_to_clean": 0.8352981209754944
+    },
+    {
+      "file": "protected_condition.png",
+      "linf_pixel": 1.0,
+      "mae_pixel": 0.7926991584218147,
+      "psnr_db": 49.13971963748001,
+      "ssim": 0.9920930997772075,
+      "vae_relative_mse": 0.24625632166862488,
+      "condition_cosine_to_clean": 0.7928701043128967
+    },
+    {
+      "file": "clean_q85.jpg",
+      "linf_pixel": 50.0,
+      "mae_pixel": 1.5191922181668276,
+      "psnr_db": 40.57305764125584,
+      "ssim": 0.9722090927033595,
+      "vae_relative_mse": 0.07067971676588058,
+      "condition_cosine_to_clean": 0.8267534375190735
+    },
+    {
+      "file": "random_q85.jpg",
+      "linf_pixel": 52.0,
+      "mae_pixel": 2.2425878026463963,
+      "psnr_db": 38.38749627500639,
+      "ssim": 0.9389226576852566,
+      "vae_relative_mse": 0.12969419360160828,
+      "condition_cosine_to_clean": 0.8204459547996521
+    },
+    {
+      "file": "protected_condition_q85.jpg",
+      "linf_pixel": 50.0,
+      "mae_pixel": 1.6072053847932755,
+      "psnr_db": 40.345638032451696,
+      "ssim": 0.9696762765927586,
+      "vae_relative_mse": 0.06640977412462234,
+      "condition_cosine_to_clean": 0.7816368937492371
+    }
+  ],
+  "peak_cuda_gib": 33.79103946685791
+}

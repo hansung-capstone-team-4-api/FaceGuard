@@ -1,0 +1,336 @@
+{
+  "status": "completed",
+  "arguments": {
+    "run_name": "protection_robust_eps4_20261001",
+    "input": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/inputs/딥페이크 사진1.jpg",
+    "modes": [
+      "ensemble"
+    ],
+    "epsilon": 4,
+    "steps": 200,
+    "step_size": 0.5,
+    "robust": true,
+    "antelope": true,
+    "min_free_gib": 32.0,
+    "seed": 20261001,
+    "gpu_uuid": "GPU-9f64c4fb-e069-aae0-062c-4b0004239391"
+  },
+  "source_sha256": "7aaa20bea404d66f4516a113050098923b48d9c1fe31e23f942d7207b71b32cb",
+  "export_size": [
+    896,
+    1184
+  ],
+  "condition_size": [
+    320,
+    448
+  ],
+  "model_revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+  "objective": "maximize Qwen VAE latent distance; joint also minimizes vision-token cosine; ensemble additionally minimizes ArcFace cosine and maximizes FLUX.2 VAE latent distance; separately normalized input gradients",
+  "limits": "Vision/FLUX optimization approximates PIL Lanczos using differentiable bicubic; saved-image probes use exact PIL pipeline resizing/cropping. ArcFace probes use fixed clean alignment; synthesis redetects source faces. Robust mode uses JPEG85 with identity backward (BPDA), four random alignment shifts +/-8 source pixels, and smoothed updates; these approximations do not prove actual protection.",
+  "algorithm_version": "v3_pipeline_resize_crop_and_optional_robust_eot",
+  "optimized_encoders": [
+    "Qwen VAE",
+    "Qwen visual tower",
+    "FLUX.2 VAE",
+    "ArcFace buffalo_l w600k_r50",
+    "ArcFace antelopev2 glintr100"
+  ],
+  "models_load_seconds": 12.014616127009504,
+  "progress": [
+    {
+      "mode": "ensemble",
+      "step": 1,
+      "jpeg85_forward": false,
+      "vae_relative_mse": 0.00031194466282613575,
+      "vision_cosine_to_clean": 0.9973939657211304,
+      "arcface_cosine_to_clean": 0.9999809861183167,
+      "flux_vae_relative_mse": 0.00180730817373842,
+      "antelope_cosine_to_clean": 0.9999797344207764,
+      "seconds": 2.1850351370230783
+    },
+    {
+      "mode": "ensemble",
+      "step": 10,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.15502125024795532,
+      "vision_cosine_to_clean": 0.5699623227119446,
+      "arcface_cosine_to_clean": 0.5878217220306396,
+      "flux_vae_relative_mse": 0.5099493265151978,
+      "antelope_cosine_to_clean": 0.5781728029251099,
+      "seconds": 19.545381443022052
+    },
+    {
+      "mode": "ensemble",
+      "step": 20,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.23301750421524048,
+      "vision_cosine_to_clean": 0.42828333377838135,
+      "arcface_cosine_to_clean": 0.4083600640296936,
+      "flux_vae_relative_mse": 0.7692816853523254,
+      "antelope_cosine_to_clean": 0.38425225019454956,
+      "seconds": 38.757466662995284
+    },
+    {
+      "mode": "ensemble",
+      "step": 30,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.2603990435600281,
+      "vision_cosine_to_clean": 0.346230149269104,
+      "arcface_cosine_to_clean": 0.2990056276321411,
+      "flux_vae_relative_mse": 0.9093625545501709,
+      "antelope_cosine_to_clean": 0.24663972854614258,
+      "seconds": 58.094550217996584
+    },
+    {
+      "mode": "ensemble",
+      "step": 40,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.2754843235015869,
+      "vision_cosine_to_clean": 0.3122868537902832,
+      "arcface_cosine_to_clean": 0.22447443008422852,
+      "flux_vae_relative_mse": 1.0012500286102295,
+      "antelope_cosine_to_clean": 0.12115997076034546,
+      "seconds": 77.25604409602238
+    },
+    {
+      "mode": "ensemble",
+      "step": 50,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.28462910652160645,
+      "vision_cosine_to_clean": 0.2900128960609436,
+      "arcface_cosine_to_clean": 0.19913268089294434,
+      "flux_vae_relative_mse": 1.0604443550109863,
+      "antelope_cosine_to_clean": 0.08066511154174805,
+      "seconds": 96.08311046499875
+    },
+    {
+      "mode": "ensemble",
+      "step": 60,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.29221823811531067,
+      "vision_cosine_to_clean": 0.2785003185272217,
+      "arcface_cosine_to_clean": 0.16261005401611328,
+      "flux_vae_relative_mse": 1.1155717372894287,
+      "antelope_cosine_to_clean": 0.0565112829208374,
+      "seconds": 114.91212829900905
+    },
+    {
+      "mode": "ensemble",
+      "step": 70,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.2983255386352539,
+      "vision_cosine_to_clean": 0.26100075244903564,
+      "arcface_cosine_to_clean": 0.11875128746032715,
+      "flux_vae_relative_mse": 1.1486653089523315,
+      "antelope_cosine_to_clean": 0.042903780937194824,
+      "seconds": 134.11451110002236
+    },
+    {
+      "mode": "ensemble",
+      "step": 80,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.3025248646736145,
+      "vision_cosine_to_clean": 0.2608792781829834,
+      "arcface_cosine_to_clean": 0.12511581182479858,
+      "flux_vae_relative_mse": 1.172879934310913,
+      "antelope_cosine_to_clean": 0.018957972526550293,
+      "seconds": 153.50206913001603
+    },
+    {
+      "mode": "ensemble",
+      "step": 90,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.307577908039093,
+      "vision_cosine_to_clean": 0.249331533908844,
+      "arcface_cosine_to_clean": 0.11974650621414185,
+      "flux_vae_relative_mse": 1.1990233659744263,
+      "antelope_cosine_to_clean": 0.049978554248809814,
+      "seconds": 172.90156363000278
+    },
+    {
+      "mode": "ensemble",
+      "step": 100,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.310857355594635,
+      "vision_cosine_to_clean": 0.23698872327804565,
+      "arcface_cosine_to_clean": 0.10105520486831665,
+      "flux_vae_relative_mse": 1.226582407951355,
+      "antelope_cosine_to_clean": 0.04447281360626221,
+      "seconds": 192.28342538201832
+    },
+    {
+      "mode": "ensemble",
+      "step": 110,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.31321656703948975,
+      "vision_cosine_to_clean": 0.22467440366744995,
+      "arcface_cosine_to_clean": 0.1101144552230835,
+      "flux_vae_relative_mse": 1.2380094528198242,
+      "antelope_cosine_to_clean": 0.04637569189071655,
+      "seconds": 211.7823883210076
+    },
+    {
+      "mode": "ensemble",
+      "step": 120,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.3142939805984497,
+      "vision_cosine_to_clean": 0.2228332757949829,
+      "arcface_cosine_to_clean": 0.07769006490707397,
+      "flux_vae_relative_mse": 1.2468585968017578,
+      "antelope_cosine_to_clean": -0.02668893337249756,
+      "seconds": 229.55237538702204
+    },
+    {
+      "mode": "ensemble",
+      "step": 130,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.3175000250339508,
+      "vision_cosine_to_clean": 0.22068315744400024,
+      "arcface_cosine_to_clean": 0.09754002094268799,
+      "flux_vae_relative_mse": 1.2555997371673584,
+      "antelope_cosine_to_clean": -0.027227401733398438,
+      "seconds": 249.04025378799997
+    },
+    {
+      "mode": "ensemble",
+      "step": 140,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.32056713104248047,
+      "vision_cosine_to_clean": 0.22089046239852905,
+      "arcface_cosine_to_clean": 0.09779667854309082,
+      "flux_vae_relative_mse": 1.261207938194275,
+      "antelope_cosine_to_clean": 0.040528178215026855,
+      "seconds": 268.59189370900276
+    },
+    {
+      "mode": "ensemble",
+      "step": 150,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.3218156397342682,
+      "vision_cosine_to_clean": 0.2182217240333557,
+      "arcface_cosine_to_clean": 0.10711586475372314,
+      "flux_vae_relative_mse": 1.2657604217529297,
+      "antelope_cosine_to_clean": -0.0019212961196899414,
+      "seconds": 288.020607139013
+    },
+    {
+      "mode": "ensemble",
+      "step": 160,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.32223525643348694,
+      "vision_cosine_to_clean": 0.23732781410217285,
+      "arcface_cosine_to_clean": 0.08938968181610107,
+      "flux_vae_relative_mse": 1.271447777748108,
+      "antelope_cosine_to_clean": -0.012006521224975586,
+      "seconds": 307.58367483201437
+    },
+    {
+      "mode": "ensemble",
+      "step": 170,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.3238101005554199,
+      "vision_cosine_to_clean": 0.20357745885849,
+      "arcface_cosine_to_clean": 0.10229432582855225,
+      "flux_vae_relative_mse": 1.2668910026550293,
+      "antelope_cosine_to_clean": -0.0016124248504638672,
+      "seconds": 326.87310319099925
+    },
+    {
+      "mode": "ensemble",
+      "step": 180,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.3248581290245056,
+      "vision_cosine_to_clean": 0.22433936595916748,
+      "arcface_cosine_to_clean": 0.09640234708786011,
+      "flux_vae_relative_mse": 1.283438801765442,
+      "antelope_cosine_to_clean": -0.018969058990478516,
+      "seconds": 346.2534387189953
+    },
+    {
+      "mode": "ensemble",
+      "step": 190,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.3260706961154938,
+      "vision_cosine_to_clean": 0.20200812816619873,
+      "arcface_cosine_to_clean": 0.0633973479270935,
+      "flux_vae_relative_mse": 1.2793484926223755,
+      "antelope_cosine_to_clean": -0.027364730834960938,
+      "seconds": 365.56714463501703
+    },
+    {
+      "mode": "ensemble",
+      "step": 200,
+      "jpeg85_forward": true,
+      "vae_relative_mse": 0.33003559708595276,
+      "vision_cosine_to_clean": 0.19163846969604492,
+      "arcface_cosine_to_clean": 0.0703587532043457,
+      "flux_vae_relative_mse": 1.2948133945465088,
+      "antelope_cosine_to_clean": -0.01872432231903076,
+      "seconds": 384.9890992750006
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "random.png",
+      "linf_pixel": 4.0,
+      "mae_pixel": 3.985968983771718,
+      "psnr_db": 36.10707077677613,
+      "ssim": 0.8580274151067235,
+      "vae_relative_mse": 0.2252582460641861,
+      "vision_cosine_to_clean": 0.885673999786377,
+      "arcface_fixed_alignment_cosine": 0.9944820404052734,
+      "flux_vae_relative_mse": 0.2409278005361557,
+      "antelope_fixed_alignment_cosine": 0.9952934980392456
+    },
+    {
+      "file": "clean_q85.jpg",
+      "linf_pixel": 50.0,
+      "mae_pixel": 1.5191922181668276,
+      "psnr_db": 40.57305764125584,
+      "ssim": 0.9722090927033595,
+      "vae_relative_mse": 0.07067971676588058,
+      "vision_cosine_to_clean": 0.9059621095657349,
+      "arcface_fixed_alignment_cosine": 0.9974781274795532,
+      "flux_vae_relative_mse": 0.1546493023633957,
+      "antelope_fixed_alignment_cosine": 0.9975563883781433
+    },
+    {
+      "file": "random_q85.jpg",
+      "linf_pixel": 52.0,
+      "mae_pixel": 2.2425878026463963,
+      "psnr_db": 38.38749627500639,
+      "ssim": 0.9389226576852566,
+      "vae_relative_mse": 0.12969419360160828,
+      "vision_cosine_to_clean": 0.8725374937057495,
+      "arcface_fixed_alignment_cosine": 0.9952470660209656,
+      "flux_vae_relative_mse": 0.3119140863418579,
+      "antelope_fixed_alignment_cosine": 0.99466872215271
+    },
+    {
+      "file": "protected_ensemble.png",
+      "linf_pixel": 4.0,
+      "mae_pixel": 3.5502040475185006,
+      "psnr_db": 36.815928209059216,
+      "ssim": 0.9098331611649338,
+      "vae_relative_mse": 0.5306181907653809,
+      "vision_cosine_to_clean": 0.19273832440376282,
+      "arcface_fixed_alignment_cosine": 0.11379054188728333,
+      "flux_vae_relative_mse": 1.501243233680725,
+      "antelope_fixed_alignment_cosine": 0.0012135542929172516,
+      "optimization_seconds": 387.6038290320139
+    },
+    {
+      "file": "protected_ensemble_q85.jpg",
+      "linf_pixel": 40.0,
+      "mae_pixel": 3.187472035372426,
+      "psnr_db": 36.12822748068345,
+      "ssim": 0.9132148897563965,
+      "vae_relative_mse": 0.3302921652793884,
+      "vision_cosine_to_clean": 0.221269890666008,
+      "arcface_fixed_alignment_cosine": 0.11775356531143188,
+      "flux_vae_relative_mse": 1.2890315055847168,
+      "antelope_fixed_alignment_cosine": 0.007570717483758926
+    }
+  ],
+  "peak_cuda_gib": 21.556410789489746
+}

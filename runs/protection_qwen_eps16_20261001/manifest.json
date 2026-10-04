@@ -1,0 +1,208 @@
+{
+  "status": "completed",
+  "arguments": {
+    "run_name": "protection_qwen_eps16_20261001",
+    "input": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/inputs/딥페이크 사진1.jpg",
+    "modes": [
+      "vae",
+      "joint"
+    ],
+    "epsilon": 16,
+    "steps": 80,
+    "step_size": 1.0,
+    "seed": 20261001,
+    "gpu_uuid": "GPU-9f64c4fb-e069-aae0-062c-4b0004239391"
+  },
+  "source_sha256": "7aaa20bea404d66f4516a113050098923b48d9c1fe31e23f942d7207b71b32cb",
+  "export_size": [
+    896,
+    1184
+  ],
+  "condition_size": [
+    320,
+    448
+  ],
+  "model_revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+  "objective": "maximize standardized VAE latent distance; joint also minimizes clean/perturbed vision-token cosine; separately normalized input gradients",
+  "limits": "Optimization preprocessing approximates the first Lanczos resize with differentiable bicubic; post-export vision probes use exact PIL Lanczos. Only Qwen encoders optimized so far.",
+  "models_load_seconds": 3.086259723000694,
+  "progress": [
+    {
+      "mode": "vae",
+      "step": 1,
+      "vae_relative_mse": 0.014912677928805351,
+      "seconds": 0.4451402330014389
+    },
+    {
+      "mode": "vae",
+      "step": 10,
+      "vae_relative_mse": 4.3378071784973145,
+      "seconds": 4.1808331689971965
+    },
+    {
+      "mode": "vae",
+      "step": 20,
+      "vae_relative_mse": 6.608426570892334,
+      "seconds": 8.350386461999733
+    },
+    {
+      "mode": "vae",
+      "step": 30,
+      "vae_relative_mse": 7.243654727935791,
+      "seconds": 12.529398600017885
+    },
+    {
+      "mode": "vae",
+      "step": 40,
+      "vae_relative_mse": 7.565596103668213,
+      "seconds": 16.721666783007095
+    },
+    {
+      "mode": "vae",
+      "step": 50,
+      "vae_relative_mse": 7.748978137969971,
+      "seconds": 20.917922674008878
+    },
+    {
+      "mode": "vae",
+      "step": 60,
+      "vae_relative_mse": 7.866734504699707,
+      "seconds": 25.118506054015597
+    },
+    {
+      "mode": "vae",
+      "step": 70,
+      "vae_relative_mse": 7.934088230133057,
+      "seconds": 29.325243786995998
+    },
+    {
+      "mode": "vae",
+      "step": 80,
+      "vae_relative_mse": 7.983747959136963,
+      "seconds": 33.539403080998454
+    },
+    {
+      "mode": "joint",
+      "step": 1,
+      "vae_relative_mse": 0.014912677928805351,
+      "vision_cosine_to_clean": 0.9745962023735046,
+      "seconds": 0.6223680120019708
+    },
+    {
+      "mode": "joint",
+      "step": 10,
+      "vae_relative_mse": 3.7485296726226807,
+      "vision_cosine_to_clean": 0.35808897018432617,
+      "seconds": 5.33220738300588
+    },
+    {
+      "mode": "joint",
+      "step": 20,
+      "vae_relative_mse": 6.048392295837402,
+      "vision_cosine_to_clean": 0.16811293363571167,
+      "seconds": 10.606073028000537
+    },
+    {
+      "mode": "joint",
+      "step": 30,
+      "vae_relative_mse": 6.797520160675049,
+      "vision_cosine_to_clean": 0.1004214882850647,
+      "seconds": 15.893371264013695
+    },
+    {
+      "mode": "joint",
+      "step": 40,
+      "vae_relative_mse": 7.17544412612915,
+      "vision_cosine_to_clean": 0.07858562469482422,
+      "seconds": 21.178149588027736
+    },
+    {
+      "mode": "joint",
+      "step": 50,
+      "vae_relative_mse": 7.368809700012207,
+      "vision_cosine_to_clean": 0.054718732833862305,
+      "seconds": 26.496713005006313
+    },
+    {
+      "mode": "joint",
+      "step": 60,
+      "vae_relative_mse": 7.507935047149658,
+      "vision_cosine_to_clean": 0.009717285633087158,
+      "seconds": 31.735363337007584
+    },
+    {
+      "mode": "joint",
+      "step": 70,
+      "vae_relative_mse": 7.588285446166992,
+      "vision_cosine_to_clean": 0.016531825065612793,
+      "seconds": 37.03652394100209
+    },
+    {
+      "mode": "joint",
+      "step": 80,
+      "vae_relative_mse": 7.663532257080078,
+      "vision_cosine_to_clean": 0.004254162311553955,
+      "seconds": 42.38830076600425
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "random.png",
+      "linf_pixel": 16.0,
+      "mae_pixel": 15.833908022140443,
+      "psnr_db": 24.109373272343085,
+      "ssim": 0.34375132847856404,
+      "vae_relative_mse": 0.9461374878883362,
+      "vision_cosine_to_clean": 0.6578415036201477
+    },
+    {
+      "file": "protected_vae.png",
+      "linf_pixel": 16.0,
+      "mae_pixel": 13.559904002775097,
+      "psnr_db": 25.042354693956575,
+      "ssim": 0.3947568843497153,
+      "vae_relative_mse": 7.987155914306641,
+      "vision_cosine_to_clean": 0.6148586273193359,
+      "optimization_seconds": 35.23565449399757
+    },
+    {
+      "file": "protected_vae_q85.jpg",
+      "linf_pixel": 61.0,
+      "mae_pixel": 9.528357389197232,
+      "psnr_db": 26.92299922707833,
+      "ssim": 0.5118461981606194,
+      "vae_relative_mse": 3.6650125980377197,
+      "vision_cosine_to_clean": 0.6279447674751282
+    },
+    {
+      "file": "protected_joint.png",
+      "linf_pixel": 16.0,
+      "mae_pixel": 12.797871043476512,
+      "psnr_db": 25.43265651389663,
+      "ssim": 0.41534906388085596,
+      "vae_relative_mse": 7.668373107910156,
+      "vision_cosine_to_clean": 0.0220505241304636,
+      "optimization_seconds": 43.596224233013345
+    },
+    {
+      "file": "protected_joint_q85.jpg",
+      "linf_pixel": 64.0,
+      "mae_pixel": 9.305691712918275,
+      "psnr_db": 27.07394302214832,
+      "ssim": 0.5170801955341663,
+      "vae_relative_mse": 3.5736801624298096,
+      "vision_cosine_to_clean": 0.05857608839869499
+    },
+    {
+      "file": "clean_q85.jpg",
+      "role": "matched JPEG control added after original pilot",
+      "sha256": "0effceb8090ae985ec0676f5b64f14e275f401c46c59c64835d0ab8a2f3f633e"
+    },
+    {
+      "file": "random_q85.jpg",
+      "role": "matched JPEG control added after original pilot",
+      "sha256": "c16c7ae481f686edd6dff9a667210c916b90897ba85ca072c2741dd6efa054f4"
+    }
+  ],
+  "peak_cuda_gib": 20.80387783050537
+}

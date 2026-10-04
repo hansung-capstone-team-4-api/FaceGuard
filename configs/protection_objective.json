@@ -1,0 +1,56 @@
+{
+  "updated_utc_date": "2026-10-03",
+  "user_direction": "A natural-looking generated face that does not reproduce the protected person's identity can count as identity protection; gross facial corruption is not required.",
+  "objective": "Preserve the appearance of the published reference photograph while reducing reproduction of that reference person's identity in generated outputs.",
+  "success_scope": "Identity protection for the declared model, preprocessing and task. It does not imply that all image editing or all deepfake generation is prevented.",
+  "quality_reference": {
+    "accepted_artifact": "runs/protection_inswapper_e2e_sparse4_20261001/protected_generator_identity.png",
+    "sha256": "e8682183587fd20293c06e1fab050cde79bd37fdf4239e729f4d58b2b39ba8a2",
+    "new_candidate_default_max_native_channel_change": 4,
+    "new_candidate_default_max_changed_native_pixel_fraction": 0.001,
+    "note": "These numeric limits are implementation defaults based on the accepted candidate; they do not automatically grant visual acceptance to new candidates. JPEG and resizing have separate pixel effects."
+  },
+  "evaluation": [
+    "Require a visually successful identity-reproduction clean control for the declared task before attributing failure to protection.",
+    "Compare protected and random references with equally processed clean references under identical prompt, seed and generation settings.",
+    "Separate input appearance preservation, output face naturalness and source-identity reproduction; do not use whole-output corruption as the only success condition.",
+    "Use held-out identity metrics and visual comparison of clean source, clean-generated face and protected-generated face. A small single-metric decrease or a change in expression/hairstyle does not establish a different identity.",
+    "Keep calibrated identity-decision thresholds unset until representative labeled evaluation data are available. Cosines are not probabilities or protection rates.",
+    "Report raw-PNG observations separately from JPEG/resize robustness, additional seeds, prompts and photograph pairs. These further checks are required before broadening a protection claim."
+  ],
+  "optimization_direction": "Penalize reproduction of the clean reference identity in actual generated faces while retaining the accepted input-quality constraints. A different natural-looking face is acceptable; choosing another real person's identity is unnecessary.",
+  "implementation_status": "Evaluation objective clarified and existing results reassessed; a new Qwen identity-output optimizer has not yet been executed.",
+  "all_completed_experiments_reassessment": "runs/identity_all_reassessment_20261003/summary.json",
+  "existing_partial_observation": "INSwapper accepted sparse4 PNG reduced held-out SFace cosine 0.7815 to 0.4100 for the supplied pair, but the effect vanished after JPEG85 and did not establish a calibrated identity nonmatch or Qwen protection.",
+  "appearance_first_followup": {
+    "report": "runs/texture_appearance_final_20261003/summary.json",
+    "completed_generations": 60,
+    "candidate_profiles": [
+      "texture",
+      "texture_cells",
+      "texture_soft"
+    ],
+    "finding": "Native input LPIPS improved. Soft texture amplitude retained partial INSwapper PNG disruption but weakened it versus the accepted candidate; JPEG85 and resize1152 removed the effect.",
+    "new_candidate_appearance_accepted_by_user": false,
+    "new_identity_protection_validated": false,
+    "scope": "Same photo pair and seed0, INSwapper/YuNet only; no new Qwen or ten-generator claim."
+  },
+  "instagram_survival_design": {
+    "protocol": "configs/instagram_survival_pilot_v1.json",
+    "review": "runs/instagram_survival_design_20261003/review.html",
+    "status": "design_and_cpu_fixtures_prepared",
+    "prepared_old_control_inputs": 36,
+    "new_protected_candidates_created": 0,
+    "completed_synthesis_outputs": 0,
+    "planned_phase1_synthesis_outputs": 84,
+    "actual_instagram_delivery_evaluated": false
+  },
+  "strong_native_master_branch": {
+    "protocol": "configs/instagram_strong_master_v2.json",
+    "diagnostic_review": "runs/strong_master_upload_probe_20261003/review.html",
+    "completed_amplitude_probe_generations": 15,
+    "new_native_optimizer_run": false,
+    "actual_instagram_delivery_evaluated": false,
+    "finding": "Scaling accepted sparse4 native delta2x/4x did not preserve INSwapper identity disruption after ICC-managed posting resize and JPEG85."
+  }
+}

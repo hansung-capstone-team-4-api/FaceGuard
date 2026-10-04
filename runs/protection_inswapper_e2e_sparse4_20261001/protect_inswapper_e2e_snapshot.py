@@ -1,0 +1,230 @@
+"""Native-image, face-local comparisons of encoder and generator losses.
+
+An image-specific and target-specific diagnostic; full ONNX synthesis and held-out
+SFace evaluation must follow. No inference of protection from training losses.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import time
+from run_baseline import ROOT,GPU_UUID,dump
+
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--run-name",required=True)
+    ap.add_argument("--steps",type=int,default=128)
+    ap.add_argument("--step-size",type=float,default=.2)
+    ap.add_argument("--epsilon",type=int,choices=[1,2,4],default=1)
+    ap.add_argument("--changed-fraction",type=float,help="Optional hard cap on changed native pixels; sparse higher-amplitude research only")
+    ap.add_argument("--modes",nargs="+",choices=["face_encoder","generator_identity","target_retention"],default=["face_encoder","generator_identity","target_retention"])
+    ap.add_argument("--eot-shift",type=float,default=.75)
+    args=ap.parse_args()
+    if Path(args.run_name).name!=args.run_name or args.steps<1 or not 0<args.step_size<=1:
+        ap.error("Invalid run settings")
+    if args.changed_fraction is not None and not 0<args.changed_fraction<=.001:
+        ap.error("Sparse experiments may change at most 0.1% of native pixels")
+    if args.epsilon>1 and args.changed_fraction is None:
+        ap.error("An epsilon above one requires an explicit <=0.1% sparse budget and unaccepted-quality labeling")
+    os.environ["CUDA_VISIBLE_DEVICES"]=GPU_UUID
+    import cv2
+    import numpy as np
+    import onnx
+    import torch
+    import torch.nn.functional as F
+    from onnx2torch import convert
+    from PIL import Image,ImageOps
+    from native_face_detection import detect_native
+    from run_inswapper_test import align
+    torch.set_num_threads(8);cv2.setNumThreads(4);torch.manual_seed(20261001)
+    torch.backends.cuda.matmul.allow_tf32=False;torch.backends.cudnn.allow_tf32=False
+    if not torch.cuda.is_available() or torch.cuda.mem_get_info()[0]<8*1024**3:
+        raise RuntimeError("Assigned GPU must have at least 8 GiB free")
+    validation=json.loads((ROOT/"models/encoders/inswapper_gradient_check.json").read_text())
+    if validation["onnx_torch_relative_l2"]>1e-4 or validation["device"]!="cuda":
+        raise RuntimeError("Require successful GPU generator conversion validation")
+    run=ROOT/"runs"/args.run_name;run.mkdir(exist_ok=False)
+    for name in ["protect_inswapper_e2e.py","run_inswapper_test.py","native_face_detection.py"]:
+        shutil.copy2(ROOT/"scripts"/name,run/(Path(name).stem+"_snapshot.py"))
+    source_path=ROOT/"inputs/딥페이크 사진1.jpg"
+    target_path=ROOT/"inputs/딥페이크 사진2.jpg"
+    source=ImageOps.exif_transpose(Image.open(source_path)).convert("RGB")
+    clean=np.asarray(source).copy();height,width=clean.shape[:2]
+    profile=source.info.get("icc_profile")
+    source.save(run/"clean.png",icc_profile=profile)
+    source.save(run/"clean_q85.jpg",quality=85,icc_profile=profile)
+    detector=cv2.FaceDetectorYN.create(str(ROOT/"models/evaluation/face_detection_yunet_2023mar.onnx"),"",(864,1152),.7,.3,5000)
+    clean_bgr=cv2.cvtColor(clean,cv2.COLOR_RGB2BGR)
+    def main_face(rgb):
+        faces=detect_native(detector,cv2.cvtColor(rgb,cv2.COLOR_RGB2BGR))
+        if faces is None:raise RuntimeError("No source face: detection failure is not counted as protection")
+        return max(faces,key=lambda f:f[2]*f[3])
+    face=main_face(clean)
+    x,y,w,h=face[:4]
+    box=[max(0,int(x)),max(0,int(y)),min(width,int(x+w)+1),min(height,int(y+h)+1)]
+    x0,y0,x1,y1=box;rh,rw=y1-y0,x1-x0
+    if rh*rw/(height*width)>.25:raise RuntimeError("Face ROI exceeds 25% global pixel budget")
+    eligible=np.zeros((height,width),np.uint8);eligible[y0:y1,x0:x1]=255
+    Image.fromarray(eligible).save(run/"eligible_texture_mask.png")
+    region=clean[y0:y1,x0:x1].astype(np.int16)
+    lower=torch.tensor(np.maximum(-args.epsilon,-region.min(2)),device="cuda",dtype=torch.float32)[None,None]
+    upper=torch.tensor(np.minimum(args.epsilon,255-region.max(2)),device="cuda",dtype=torch.float32)[None,None]
+    selection_importance=None
+    max_changed=int(height*width*args.changed_fraction) if args.changed_fraction else None
+    def clip(d):return torch.maximum(torch.minimum(d,upper),lower)
+    def project(d):
+        value=clip(d)
+        if max_changed is not None:
+            importance=torch.ones_like(value) if selection_importance is None else selection_importance
+            score=value.detach().abs()*importance.detach()
+            indices=torch.topk(score.flatten(),max_changed,sorted=False).indices
+            keep=torch.zeros_like(value).flatten();keep[indices]=1
+            value=value*keep.reshape_as(value)
+        return value
+    def integer_delta(d):return project(d).round()[0,0].detach().cpu().numpy().astype(np.int8)
+    def native(delta):
+        rgb=clean.copy();rgb[y0:y1,x0:x1]=(region+delta[...,None]).astype(np.uint8)
+        return rgb
+    yy,xx=np.meshgrid(np.arange(112),np.arange(112),indexing="ij")
+    homogeneous=np.stack([xx,yy,np.ones_like(xx)],axis=-1)
+    def sampling(matrix):
+        coords=homogeneous@cv2.invertAffineTransform(matrix).T-np.array([x0,y0])
+        grid=np.stack([2*coords[...,0]/(rw-1)-1,2*coords[...,1]/(rh-1)-1],axis=-1)
+        return torch.tensor(grid,device="cuda",dtype=torch.float32)[None],coords
+    clean_crop,clean_matrix=align(clean_bgr,face,112)
+    _,coords=sampling(clean_matrix)
+    initial_support=np.zeros((rh,rw),bool)
+    for sx,sy in [(0,0),(-1,-1),(1,1),(-1,1),(1,-1)]:
+        p=np.floor(coords+np.array([sx,sy])).astype(int)
+        for ox,oy in [(0,0),(0,1),(1,0),(1,1)]:
+            px,py=p[...,0]+ox,p[...,1]+oy
+            valid=(px>=0)&(px<rw)&(py>=0)&(py<rh)
+            initial_support[py[valid],px[valid]]=True
+    rng=np.random.default_rng(20261001)
+    initial=rng.choice([-1.,1.],size=(rh,rw)).astype(np.float32)*initial_support*args.epsilon
+    initial=clip(torch.tensor(initial,device="cuda")[None,None])
+    arc_path=ROOT/"models/encoders/buffalo_l_w600k_r50.onnx"
+    swap_path=ROOT/"models/encoders/inswapper_128.onnx"
+    arc=convert(str(arc_path)).float().eval().requires_grad_(False).cuda()
+    swap=convert(str(swap_path)).float().eval().requires_grad_(False).cuda()
+    graph=onnx.load(str(swap_path))
+    emap=torch.tensor(onnx.numpy_helper.to_array(graph.graph.initializer[-1]).copy(),device="cuda")
+    del graph
+    assert emap.shape==(512,512)
+    def tensor_bgr(bgr):return torch.tensor(bgr[:,:,::-1].copy(),device="cuda",dtype=torch.float32).permute(2,0,1)[None]
+    def feature(chip):return F.normalize(arc(chip/127.5-1),dim=-1)
+    target=ImageOps.exif_transpose(Image.open(target_path)).convert("RGB").resize((864,1152),Image.Resampling.LANCZOS)
+    target_bgr=cv2.cvtColor(np.asarray(target),cv2.COLOR_RGB2BGR)
+    center=np.array([864*.25,1152*.41])
+    target_face=min(detect_native(detector,target_bgr),key=lambda f:np.linalg.norm(f[:2]+f[2:4]/2-center))
+    target_crop,_=align(target_bgr,target_face,128)
+    target_112,_=align(target_bgr,target_face,112)
+    target_tensor=tensor_bgr(target_crop)/255
+    with torch.no_grad():
+        source_reference=feature(tensor_bgr(clean_crop))
+        target_reference=feature(tensor_bgr(target_112))
+    def generator(source_feature):
+        return swap(target_tensor,F.normalize(source_feature@emap,dim=-1))
+    def output_feature(output):
+        value=output.clamp(0,1)*255
+        # The actual ONNX runner floors float output to uint8 before paste-back.
+        quantized=value+(value.floor()-value).detach()
+        return feature(quantized[:,:,:112,8:120])
+    with torch.no_grad():
+        clean_generated=generator(source_reference)
+        clean_output_feature=output_feature(clean_generated)
+    meta={"status":"optimizing","arguments":{**vars(args),"input":str(source_path),"quality_profile":"face_sparse_luma","robust":False},
+          "gpu_uuid":GPU_UUID,"model_revision":"6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+          "source_sha256":hashlib.sha256(source_path.read_bytes()).hexdigest(),"target_sha256":hashlib.sha256(target_path.read_bytes()).hexdigest(),
+          "source_icc_sha256":hashlib.sha256(profile).hexdigest() if profile else None,"export_size":[width,height],
+          "roi_xyxy":box,"quality_constraint":{"png_max_channel_change":args.epsilon,"shared_rgb_delta":True,"eligible_fraction":rh*rw/(height*width),"maximum_changed_pixels":max_changed,"mask_kind":"clean-face bounding rectangle; updates start at sampled face pixels","human_acceptance":"pending; prior dense epsilon2 was rejected, sparse higher amplitude is not presumed acceptable"},
+          "algorithm":"native quantized shared-luma perturbation, exact fresh YuNet/OpenCV forward views, differentiable bilinear warp surrogate, momentum projected ascent",
+          "tf32_enabled":False,"generator_conversion_check":validation,
+          "clean_generator_arcface_cosine_to_source":float((clean_output_feature*source_reference).sum()),
+          "clean_generator_arcface_cosine_to_target":float((clean_output_feature*target_reference).sum()),
+          "scope":"Encoder loss is reference-specific. Generator losses also depend on the supplied target photograph and INSwapper. Not universal or proof of transfer to Qwen/other models. JPEG is evaluation-only in this run. SFace is never used in optimization.",
+          "comparison_note":"Compare the three losses within this run with the same face ROI, initial noise and steps. Compared with the prior ten-encoder experiment, mask placement also changed.","progress":[],"artifacts":[]}
+    if max_changed is not None:
+        meta["sparse_projection"]="Hard top-k of abs(shadow delta)*abs(momentum); dense shadow variables retain updates outside the current support; straight-through backward approximates discrete quantization and support selection. The exact saved PNG is separately audited."
+    dump(run/"manifest.json",meta)
+    def save_variant(name,delta):
+        rgb=native(delta)
+        diff=rgb.astype(np.int16)-clean.astype(np.int16)
+        assert abs(diff).max()<=args.epsilon and np.ptp(diff,axis=2).max()==0
+        if max_changed is not None:assert np.any(diff,axis=2).sum()<=max_changed
+        assert not np.any(diff[eligible==0])
+        image=Image.fromarray(rgb)
+        for suffix in [".png","_q85.jpg"]:
+            path=run/(name+suffix)
+            if suffix.endswith("jpg"):image.save(path,quality=85,icc_profile=profile)
+            else:image.save(path,icc_profile=profile)
+            reopened=Image.open(path).convert("RGB")
+            assert reopened.info.get("icc_profile")==profile and reopened.size==source.size
+            d=np.asarray(reopened).astype(np.float32)-clean.astype(np.float32)
+            mse=float(np.square(d).mean())
+            meta["artifacts"].append({"file":path.name,"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"linf_pixel":float(abs(d).max()),"mae_pixel":float(abs(d).mean()),"psnr_db":float(10*np.log10(255**2/mse)) if mse else None,"changed_pixel_fraction":float(np.any(d,axis=2).mean())})
+        np.save(run/(name+"_roi_delta.npy"),delta)
+        dump(run/"manifest.json",meta)
+    save_variant("random",integer_delta(initial))
+    clean_jpeg=run/"clean_q85.jpg"
+    meta["artifacts"].append({"file":clean_jpeg.name,"sha256":hashlib.sha256(clean_jpeg.read_bytes()).hexdigest()})
+    offsets=[(0.,0.)]
+    if args.eot_shift:offsets += [(-args.eot_shift,args.eot_shift),(args.eot_shift,-args.eot_shift)]
+    try:
+        for mode in args.modes:
+            selection_importance=None
+            delta=initial.detach().clone();momentum=torch.zeros_like(delta)
+            best_loss=-float("inf");best_delta=None;began=time.monotonic()
+            for step in range(args.steps):
+                discrete=integer_delta(delta)
+                rgb=native(discrete);face_now=main_face(rgb)
+                # Prevent a different detected face from masquerading as defense.
+                if np.linalg.norm(face_now[:2]+face_now[2:4]/2-(face[:2]+face[2:4]/2))>.25*max(w,h):
+                    raise RuntimeError("Source face detection jumped to a different region")
+                bgr=cv2.cvtColor(rgb,cv2.COLOR_RGB2BGR)
+                _,matrix=align(bgr,face_now,112)
+                delta.requires_grad_(True);combined=torch.zeros_like(delta)
+                total=0.;details=[]
+                for dx,dy in offsets:
+                    # A source-coordinate shift modifies the affine translation.
+                    shifted=matrix.copy();shifted[:,2]-=shifted[:,:2]@np.array([dx,dy],np.float32)
+                    crop=cv2.warpAffine(bgr,shifted,(112,112))
+                    exact=tensor_bgr(crop)
+                    grid,_=sampling(shifted)
+                    rounded=delta+(project(delta).round()-delta).detach()
+                    sampled=F.grid_sample(rounded,grid,mode="bilinear",padding_mode="zeros",align_corners=True).expand(-1,3,-1,-1)
+                    chip=exact+(sampled-sampled.detach())
+                    f=feature(chip);encoder_cos=(f*source_reference).sum()
+                    item={"encoder_cosine":float(encoder_cos.detach())}
+                    if mode=="face_encoder":loss=1-encoder_cos
+                    else:
+                        output=generator(f);g=output_feature(output)
+                        cs=(g*source_reference).sum();ct=(g*target_reference).sum()
+                        item.update(generated_source_cosine=float(cs.detach()),generated_target_cosine=float(ct.detach()))
+                        loss=1-cs if mode=="generator_identity" else ct-.5*cs-.1*(output-target_tensor).square().mean()
+                    grad=torch.autograd.grad(loss,delta)[0]
+                    if not torch.isfinite(grad).all():raise RuntimeError("Nonfinite objective gradient")
+                    combined.add_(grad/len(offsets));total+=float(loss.detach())/len(offsets);details.append(item)
+                if total>best_loss:best_loss=total;best_delta=discrete.copy()
+                with torch.no_grad():
+                    scale=combined.abs().sum()/(combined!=0).sum().clamp_min(1)
+                    if scale==0:raise RuntimeError("Objective has no input gradient")
+                    momentum=.75*momentum+combined/scale.clamp_min(1e-20)
+                    delta=clip(delta+args.step_size*momentum.sign()).detach()
+                    if max_changed is not None:selection_importance=momentum.abs().detach()
+                if step==0 or (step+1)%16==0 or step+1==args.steps:
+                    record={"mode":mode,"step":step+1,"loss":total,"best_loss":best_loss,"seconds":time.monotonic()-began,"views":details}
+                    meta["progress"].append(record);dump(run/"manifest.json",meta);print(json.dumps(record),flush=True)
+                del rgb,bgr
+            save_variant("protected_"+mode,best_delta)
+            print("SAVED "+mode,flush=True)
+        meta["status"]="completed";meta["peak_cuda_gib"]=torch.cuda.max_memory_allocated()/1024**3
+    except Exception as e:
+        meta.update(status="failed",error=repr(e));raise
+    finally:dump(run/"manifest.json",meta)
+
+
+if __name__=="__main__":main()

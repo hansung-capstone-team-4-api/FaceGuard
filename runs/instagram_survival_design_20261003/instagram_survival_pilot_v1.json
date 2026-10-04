@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "created_utc_date": "2026-10-03",
+  "status": "designed_not_optimized_or_synthesis_tested",
+  "title": "인스타 게시 후 신원 보호: 게시 크기·연속 압축 실험 설계",
+  "objective": "게시 사진의 외관을 유지하면서, 압축·크기 변경을 거친 참조로 합성한 얼굴에서 원본 인물의 신원 재현을 줄인다.",
+  "success_scope": "실제 업로드 회수본을 평가하기 전에는 로컬 변환 모사 실험으로만 보고한다. 일반 보호율이나 인스타 보호 성공을 주장하지 않는다.",
+  "inputs": {
+    "source": "inputs/딥페이크 사진1.jpg",
+    "source_sha256": "7aaa20bea404d66f4516a113050098923b48d9c1fe31e23f942d7207b71b32cb",
+    "target": "inputs/딥페이크 사진2.jpg",
+    "target_sha256": "bda7a978b1f3eccb37f96b8b0a21d5fd01324c3829f52fe531c51ceef51207c7",
+    "accepted_reference": "runs/protection_inswapper_e2e_sparse4_20261001/protected_generator_identity.png",
+    "accepted_reference_sha256": "e8682183587fd20293c06e1fab050cde79bd37fdf4239e729f4d58b2b39ba8a2",
+    "recent_soft_reference": "runs/protection_inswapper_texture_soft_appearance_20261003/protected_generator_identity.png",
+    "recent_soft_reference_sha256": "cd8884a328562db1ac669d0aea56c90b9fe0a922827fbf4bdec2c0c539188bbc"
+  },
+  "evidence_and_hypotheses": {
+    "local_failures": [
+      "기존 실험의 실측 수치는 아래 JSON에서 확인한다.",
+      "이전 raw/JPEG85/resize1152는 각각 별도 입력 변환이었다. 이번에는 JPEG→resize→JPEG의 연속 처리를 포함한다.",
+      "기존 4x4·8x8 상수 블록은 개선되지 않았다. 저주파 후보를 성공한 것으로 취급하지 않는다."
+    ],
+    "local_reports": [
+      "runs/protection_inswapper_e2e_robust_sparse4_20261001/experiment_summary.json",
+      "runs/protection_followup95_20261001/summary.json",
+      "runs/texture_appearance_final_20261003/summary.json"
+    ],
+    "hypotheses": [
+      "최종 게시 크기에서 노이즈를 설계하면 원본에서 축소할 때 생기는 신호 소실을 줄일 수 있다. 아직 검증하지 않은 가설이다.",
+      "JPEG의 DCT·색차 축소를 반영한 역전파가 이전 identity-BPDA보다 유효한 방향을 줄 수 있다. 아직 검증하지 않은 가설이다.",
+      "저주파·중주파 국소 노이즈는 단일 픽셀 노이즈보다 압축 뒤 남을 수 있지만 눈에 보일 위험이 있으므로 같은 한도에서 실제로 비교한다."
+    ],
+    "research": [
+      {
+        "title": "IDProtector",
+        "url": "https://arxiv.org/html/2412.11638v2",
+        "relevance": "얼굴 전처리·정렬을 반영한 신원 보호와 JPEG85 평가 참고",
+        "limitation": "논문의 평가 한도는 9/255이며 완전한 비가시성의 한계를 밝힌다. 우리 최대4/255·희소 조건에서 성공한다는 증거가 아니다."
+      },
+      {
+        "title": "Can Protective Perturbation Safeguard Personal Data from Being Exploited by Stable Diffusion?",
+        "url": "https://arxiv.org/abs/2312.00084",
+        "relevance": "후처리·정화에 의한 방어 제거와 실제 위협 조건의 중요성",
+        "limitation": "개인화 학습 위협의 연구이며 Qwen 참조 편집과 INSwapper 직접 합성을 그대로 보증하지 않는다."
+      }
+    ]
+  },
+  "posting_canvas": {
+    "width": 1080,
+    "height": 1440,
+    "crop": "none; preserve supplied 3:4 source aspect ratio",
+    "pipeline": ["EXIF transpose", "source ICC to sRGB", "Lanczos resize to posting canvas", "optimize noise at posting resolution", "save protected PNG master"],
+    "source_original_modified": false,
+    "scope": "이번 실험이 선택한 게시 캔버스다. 인스타의 고정 최대 해상도나 모든 앱의 처리 사양을 단정하지 않는다.",
+    "native_quality_comparability": "4K P3 원본의 수치와 새 게시 크기 sRGB 수치는 같은 공간이 아니다. 같은 게시 크기·색상 공간의 원본을 기준으로 비교한다."
+  },
+  "quality_constraints": {
+    "domain": "posting-resolution sRGB protected PNG before any simulated upload processing",
+    "changed_pixel_fraction_max": 0.001,
+    "max_channel_change_8bit": 4,
+    "flat_pixel_change_cap_8bit": 2,
+    "shared_rgb_delta": true,
+    "outside_clean_face_roi_unchanged": true,
+    "texture_rule": "clean posting-face ROI의 9x9 sRGB luminance 표준편차; 문턱 max(3, ROI 중앙값)",
+    "global_mean_absolute_channel_change_max_8bit": 0.004,
+    "visual_review": "게시 크기와 얼굴·이마·볼 100% 확대에서 새 격자·줄무늬·피부 반점·색감 변화를 평가한다. 기존 외관 수용을 새 후보에 자동 적용하지 않는다.",
+    "lpips_gate": "수치와 공간을 기록하되 LPIPS를 비가시성의 합격 문턱으로 사용하지 않는다.",
+    "after_processing_quality": "각 처리조건에서 처리된 보호본과 똑같이 처리된 원본을 비교한다. JPEG 뒤에는 PNG의 픽셀 상한을 보장하지 않는다.",
+    "budget_note": "게시 캔버스에서는 최대 1555 변경 픽셀이다. 원본 크기의 0.1%와 실제 픽셀 수·시각적 효과가 같지 않다."
+  },
+  "candidates": [
+    {
+      "id": "post_pixel_eot",
+      "label": "게시 크기 픽셀 노이즈",
+      "parameterization": "face-local quantized shared-RGB sparse pixels with the adaptive 2/4 cap",
+      "random_control": "random_post_pixel",
+      "initialization": "fixed-seed random under the same constraints; old protected images are comparison controls only"
+    },
+    {
+      "id": "post_dct_eot",
+      "label": "게시 크기 국소 저·중주파 노이즈",
+      "parameterization": "globally aligned 8x8 full tiles inside the clean face ROI; DCT coefficients (0,1),(1,0),(1,1),(0,2),(2,0); omit DC; project saved integer pixels into the same adaptive cap",
+      "random_control": "random_post_dct",
+      "max_full_tiles": 24,
+      "budget_audit": "24x64=1536 pixels <=1555; rounding and gamut clipping reduce the actual changed count; audit exported PNG rather than coefficients",
+      "mean_audit": "omitting DC does not guarantee zero mean after clipping/rounding; report the saved image's signed mean change"
+    }
+  ],
+  "optimization": {
+    "status": "not_implemented_for_posting_canvas_and_composed_codecs",
+    "first_generator": "INSwapper-128 with existing YuNet wrapper and buffalo_l; photo2 foreground-left target fixed",
+    "steps": 128,
+    "initialization_seed": 20261003,
+    "training_condition_ids": ["train_j85", "train_resize864_j85", "train_j95_resize864_j85"],
+    "condition_sampling": "all three training chains each step, sequentially to bound memory",
+    "identity_loss": "minimize worst-chain ArcFace cosine between actual generated-face surrogate and clean posting-reference identity; SFace is not used for training or candidate selection",
+    "robust_aggregation": "soft maximum of per-chain identity cosine, temperature 0.05; lower is better",
+    "forward": "exact 8bit PIL transform chains and fresh YuNet detection; check face stays in the clean source slot",
+    "backward": "validated differentiable RGB↔YCbCr, 4:2:0 subsampling, block-DCT and quality-dependent quantization with rounding surrogate; resized grids are approximations of actual PIL interpolation",
+    "required_gradient_check": "compare surrogate and exact forward at q85 and the double-encode chain; inspect gradients surviving face alignment and JPEG; identity-BPDA is a diagnostic fallback, not claimed codec-equivalent",
+    "scope": "image-specific and target-specific pilot, not a universal protector; training loss alone is not actual protection"
+  },
+  "conditions": [
+    {"id":"raw_diagnostic", "label":"게시 PNG · 진단만", "split":"diagnostic", "operations":[]},
+    {"id":"train_j85", "label":"JPEG85", "split":"training", "operations":[{"op":"jpeg","quality":85}]},
+    {"id":"train_resize864_j85", "label":"가로864 → JPEG85", "split":"training", "operations":[{"op":"resize","width":864,"filter":"lanczos"},{"op":"jpeg","quality":85}]},
+    {"id":"train_j95_resize864_j85", "label":"JPEG95 → 가로864 → JPEG85", "split":"training", "operations":[{"op":"jpeg","quality":95},{"op":"resize","width":864,"filter":"bilinear"},{"op":"jpeg","quality":85}]},
+    {"id":"holdout_j70", "label":"JPEG70", "split":"holdout", "operations":[{"op":"jpeg","quality":70}]},
+    {"id":"holdout_j92", "label":"JPEG92", "split":"holdout", "operations":[{"op":"jpeg","quality":92}]},
+    {"id":"holdout_resize720_j78", "label":"가로720 → JPEG78", "split":"holdout", "operations":[{"op":"resize","width":720,"filter":"lanczos"},{"op":"jpeg","quality":78}]},
+    {"id":"holdout_resize960_j82", "label":"가로960 → JPEG82", "split":"holdout", "operations":[{"op":"resize","width":960,"filter":"lanczos"},{"op":"jpeg","quality":82}]},
+    {"id":"holdout_resize864_j80", "label":"가로864 bicubic → JPEG80", "split":"holdout", "operations":[{"op":"resize","width":864,"filter":"bicubic"},{"op":"jpeg","quality":80}]},
+    {"id":"holdout_j88_resize720_j72", "label":"JPEG88 → 가로720 → JPEG72", "split":"holdout", "operations":[{"op":"jpeg","quality":88},{"op":"resize","width":720,"filter":"lanczos"},{"op":"jpeg","quality":72}]},
+    {"id":"holdout_j92_resize960_j80", "label":"JPEG92 → 가로960 → JPEG80", "split":"holdout", "operations":[{"op":"jpeg","quality":92},{"op":"resize","width":960,"filter":"bicubic"},{"op":"jpeg","quality":80}]},
+    {"id":"holdout_resize864_j90_j80", "label":"가로864 → JPEG90 → JPEG80", "split":"holdout", "operations":[{"op":"resize","width":864,"filter":"lanczos"},{"op":"jpeg","quality":90},{"op":"jpeg","quality":80}]}
+  ],
+  "codec_contract": {
+    "library": "Pillow/libjpeg; record exact runtime versions and codec build",
+    "jpeg_subsampling": "4:2:0 (Pillow subsampling=2)",
+    "jpeg_progressive": false,
+    "jpeg_optimize": false,
+    "resize_height": "preserve original aspect ratio; integer rounding",
+    "simulate_encode": "encode to bytes, reopen/decode RGB after each JPEG operation, then feed this decoded image to the next operation",
+    "file_contract": "save final decoded pixels as lossless PNG with sRGB ICC; this does not remove JPEG loss or add an extra JPEG encode",
+    "platform_equivalence": "unknown; these quality factors, widths and codecs are experiment assumptions, not measured Instagram processing"
+  },
+  "phase1": {
+    "model": "INSwapper-128 YuNet wrapper",
+    "variants": ["clean_post","accepted_native_to_post","soft_native_to_post","random_post_pixel","random_post_dct","post_pixel_eot","post_dct_eot"],
+    "conditions": 12,
+    "planned_synthesis_outputs": 84,
+    "new_protected_outputs": 24,
+    "control_outputs": 60,
+    "completed_synthesis_outputs": 0,
+    "metric_reference": "fixed clean posting sRGB photo1 across all conditions; matched clean generation per condition; never a progressively degraded reference",
+    "report": "postprocessed inputs, real synthesis outputs, matched identity scores, clean/random/previous controls, whole/face LPIPS, original input hashes",
+    "advance_screen": {
+      "clean_control": "all primary chains must visually perform reference reproduction; detection failures and wrong target slots invalidate the pair",
+      "quality": "saved PNG constraints pass, and appearance must be reviewed as a new candidate",
+      "primary_chains": "all eight holdout chains; raw PNG is diagnostic only",
+      "minimum_matched_sface_cosine_reduction": 0.15,
+      "maximum_random_control_absolute_cosine_change": 0.05,
+      "alignment_checks": "fresh SFace alignment and matched-clean fixed output alignment; these are two alignment checks of one recognizer, not independent identity metrics",
+      "threshold_scope": "predeclared engineering screening heuristics for deciding further work; not calibrated same/different-person thresholds or protection rates",
+      "selection": "select checkpoints on training loss only; do not tune checkpoints or coefficients on holdout SFace. Apply the predeclared advancement screen once; report every candidate. If both qualify, prioritize reviewed input quality. Any revision gets a new protocol version and fresh holdout chains."
+    }
+  },
+  "phase2": {
+    "trigger": "at least one phase1 candidate passes the predeclared screen; no encoder-loss-only success",
+    "models": ["Qwen-Image-Edit-2511 valid single-face reference reproduction fixture", "InstantID identity portrait"],
+    "generation_seeds": [0,1,2],
+    "prompt_count": 2,
+    "representative_chain_count": 2,
+    "variants": ["clean","random_same_parameterization","selected_protected"],
+    "planned_synthesis_outputs_per_selected_candidate": 72,
+    "second_heldout_recognizer": "required for an identity-nonmatch claim; not yet installed or calibrated. SFace alone can only screen reproduction change.",
+    "limits": "one supplied reference/target pair remains one pair; prompts and seeds do not create independent people. InstantID portrait is not a background-preserving face-swap test.",
+    "ten_encoder_extension": "after a real generator effect survives, extend only to encoder paths actually used by each consumer; ten components are not ten verified generators"
+  },
+  "phase3": {
+    "objective": "compare real downloaded Instagram-delivered clean/protected files under the same upload path",
+    "status": "requires actual returned files; no upload performed or authorized by this design",
+    "record": ["upload date", "app or browser version", "settings and format", "original upload SHA256", "downloaded response bytes SHA256", "dimensions", "codec and quantization tables if available", "ICC", "which delivered image rendition"],
+    "test_contract": "feed downloaded clean/random/protected image bytes through identical synthesis and evaluation; do not treat a screenshot or locally re-exported image as original delivered bytes",
+    "model_mismatch_response": "if actual platform delivery differs, version the simulator and rerun; do not relabel a JPEG85-only result as Instagram validation"
+  },
+  "stop_and_branch_rules": [
+    "외관이 거슬리면 해당 후보를 탈락시키고 효과가 강해도 채택하지 않는다.",
+    "PNG만 효과가 있거나 JPEG·리사이즈 뒤 원본과 같으면 SNS용 보호 효과 미확인으로 보고한다.",
+    "두 후보 모두 한도를 통과하지 못하면 같은 설정의 단계 수만 늘리거나 자동으로 강도·면적을 올리지 않는다.",
+    "후속 가설은 새 버전으로 정하고 소량의 새 검증 조건을 확보한다. 1/255·더 넓은 위치 등의 예산 변경은 별도 후보로 보고하고 기존 외관 수용으로 승인하지 않는다.",
+    "합성 얼굴이 자연스러워도 원본 신원이 재현되지 않으면 목표에 맞을 수 있다. 작은 유사도 감소·머리 모양 변화·음수 코사인만으로 다른 신원을 확정하지 않는다."
+  ],
+  "resources": {
+    "gpu_uuid": "GPU-9f64c4fb-e069-aae0-062c-4b0004239391",
+    "minimum_free_gpu_gib": 8,
+    "prototype_peak_gpu_allocation_guard_gib": 8,
+    "other_workloads": "do not stop or modify other sessions, drivers or host settings",
+    "current_design_gpu_work": "none; CPU-only fixture preparation"
+  }
+}

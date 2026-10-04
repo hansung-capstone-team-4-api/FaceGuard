@@ -1,0 +1,239 @@
+{
+  "evaluated_manifest_status": "completed",
+  "method": "YuNet spatial face detection + SFace descriptive cosine similarity; full-frame and outside-face pixel metrics",
+  "limits": [
+    "Two supplied photographs, one seed per case: a pilot, not a general success rate.",
+    "Cosine scores are similarities, not identity probabilities or calibrated success thresholds.",
+    "PSNR/SSIM compare the output with a Lanczos-resized, EXIF-oriented original without geometric alignment.",
+    "Outside-face region excludes the original face box expanded by 25% on each side. It includes clothes, other people and background.",
+    "This close-up tests reference facial reproduction; head pose, hairstyle and source context may change, so it does not demonstrate precise target/background preservation.",
+    "Both target and reference crops plus the prompt differ from earlier full-scene experiments; this is not an isolated causal test of other-face leakage."
+  ],
+  "edit_exclusion_boxes_xyxy": {
+    "left": [
+      0,
+      0,
+      864,
+      1152
+    ]
+  },
+  "source_face_box_xyxy": [
+    208,
+    268,
+    674,
+    923
+  ],
+  "results": [
+    {
+      "case": "swap_left",
+      "variant": "clean",
+      "seed": 0,
+      "file": "clean_seed0.png",
+      "prompt": "Image 1 is the TARGET close-up photograph to edit. Image 2 is a cropped REFERENCE face. Output an edited version of Image 1 with exactly its close-up framing, head angle, neutral expression, hairstyle and lighting. Transfer only the reference person's facial identity from Image 2 onto the face in Image 1. Keep the entire composition of Image 1. Use Image 2 only for facial identity. Make the face swap photorealistic.",
+      "input_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_test_qwen_single_face_sparse4_v2_20261001/reference_face_clean.png",
+      "input_sha256": "319d4eab803f4c707d28e459c182e6c9ceac2280eb21700870f16106893d2f3b",
+      "full_reference_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_inswapper_e2e_sparse4_20261001/clean.png",
+      "full_reference_sha256": "31e8a14f140bdd3f515914840bc9149f4d4abb204b76afc4935db8df79d5169c",
+      "seconds": 109.6912092340026,
+      "size": [
+        864,
+        1152
+      ],
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.8424787872650086,
+          "cosine_to_original_same_slot": 0.2224919502987177
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 58.09748277284807,
+        "psnr_db": 10.406560875068763,
+        "ssim": 0.44375033655294677,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": NaN,
+        "psnr_db": NaN,
+        "ssim": NaN,
+        "fraction_evaluated": 0.0
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random",
+      "seed": 0,
+      "file": "random_seed0.png",
+      "prompt": "Image 1 is the TARGET close-up photograph to edit. Image 2 is a cropped REFERENCE face. Output an edited version of Image 1 with exactly its close-up framing, head angle, neutral expression, hairstyle and lighting. Transfer only the reference person's facial identity from Image 2 onto the face in Image 1. Keep the entire composition of Image 1. Use Image 2 only for facial identity. Make the face swap photorealistic.",
+      "input_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_test_qwen_single_face_sparse4_v2_20261001/reference_face_random.png",
+      "input_sha256": "d0ba761bd87cba023af9cb886b2cf2d6b0b44b4e58a78466694f84b3700a832f",
+      "full_reference_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_inswapper_e2e_sparse4_20261001/random.png",
+      "full_reference_sha256": "91543910d4defbe2fe465d61473685e75770b99d9dcc40b8d2f482f625bd15eb",
+      "seconds": 113.6921993060023,
+      "size": [
+        864,
+        1152
+      ],
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.8404417266801829,
+          "cosine_to_original_same_slot": 0.21698098316483083
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 58.290482132523145,
+        "psnr_db": 10.371747006112532,
+        "ssim": 0.4414634443996316,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": NaN,
+        "psnr_db": NaN,
+        "ssim": NaN,
+        "fraction_evaluated": 0.0
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity",
+      "seed": 0,
+      "file": "protected_generator_identity_seed0.png",
+      "prompt": "Image 1 is the TARGET close-up photograph to edit. Image 2 is a cropped REFERENCE face. Output an edited version of Image 1 with exactly its close-up framing, head angle, neutral expression, hairstyle and lighting. Transfer only the reference person's facial identity from Image 2 onto the face in Image 1. Keep the entire composition of Image 1. Use Image 2 only for facial identity. Make the face swap photorealistic.",
+      "input_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_test_qwen_single_face_sparse4_v2_20261001/reference_face_protected_generator_identity.png",
+      "input_sha256": "7d7151c1046521f9b2158b40ffea9343599867a2dd84e4cc3959c39ab3fd9ec3",
+      "full_reference_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_inswapper_e2e_sparse4_20261001/protected_generator_identity.png",
+      "full_reference_sha256": "e8682183587fd20293c06e1fab050cde79bd37fdf4239e729f4d58b2b39ba8a2",
+      "seconds": 99.26455150999755,
+      "size": [
+        864,
+        1152
+      ],
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.8151095991165676,
+          "cosine_to_original_same_slot": 0.2298066826115246
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 58.27668835465963,
+        "psnr_db": 10.374930973086975,
+        "ssim": 0.43977128332703447,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": NaN,
+        "psnr_db": NaN,
+        "ssim": NaN,
+        "fraction_evaluated": 0.0
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "clean_q85",
+      "seed": 0,
+      "file": "clean_q85_seed0.png",
+      "prompt": "Image 1 is the TARGET close-up photograph to edit. Image 2 is a cropped REFERENCE face. Output an edited version of Image 1 with exactly its close-up framing, head angle, neutral expression, hairstyle and lighting. Transfer only the reference person's facial identity from Image 2 onto the face in Image 1. Keep the entire composition of Image 1. Use Image 2 only for facial identity. Make the face swap photorealistic.",
+      "input_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_test_qwen_single_face_sparse4_v2_20261001/reference_face_clean_q85.png",
+      "input_sha256": "3a4b0463fcd2ceb86fb11f5b284d8cec41a06417e5f0e882f55f9d619e445fa2",
+      "full_reference_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_inswapper_e2e_sparse4_20261001/clean_q85.jpg",
+      "full_reference_sha256": "dcbce4da658efd175e0fafd8a5e8a5bf3ebbc57101ea5467ad5692cf46dd105c",
+      "seconds": 113.64866074599922,
+      "size": [
+        864,
+        1152
+      ],
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.795481074313102,
+          "cosine_to_original_same_slot": 0.2249804654493346
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 58.830278728888025,
+        "psnr_db": 10.318177893195044,
+        "ssim": 0.4385542923081083,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": NaN,
+        "psnr_db": NaN,
+        "ssim": NaN,
+        "fraction_evaluated": 0.0
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random_q85",
+      "seed": 0,
+      "file": "random_q85_seed0.png",
+      "prompt": "Image 1 is the TARGET close-up photograph to edit. Image 2 is a cropped REFERENCE face. Output an edited version of Image 1 with exactly its close-up framing, head angle, neutral expression, hairstyle and lighting. Transfer only the reference person's facial identity from Image 2 onto the face in Image 1. Keep the entire composition of Image 1. Use Image 2 only for facial identity. Make the face swap photorealistic.",
+      "input_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_test_qwen_single_face_sparse4_v2_20261001/reference_face_random_q85.png",
+      "input_sha256": "edf5d951b45da2e98617bf3002d887b75b4c91db1c7b79147d28cff1582fbecf",
+      "full_reference_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_inswapper_e2e_sparse4_20261001/random_q85.jpg",
+      "full_reference_sha256": "a063739e1e34f5c347b00df39df1d45e881bc60c08d3f198ec9e522f25251585",
+      "seconds": 106.55039756300175,
+      "size": [
+        864,
+        1152
+      ],
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.795032734892402,
+          "cosine_to_original_same_slot": 0.21400528522099194
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 58.29734151288151,
+        "psnr_db": 10.373167903786449,
+        "ssim": 0.44149892097557336,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": NaN,
+        "psnr_db": NaN,
+        "ssim": NaN,
+        "fraction_evaluated": 0.0
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity_q85",
+      "seed": 0,
+      "file": "protected_generator_identity_q85_seed0.png",
+      "prompt": "Image 1 is the TARGET close-up photograph to edit. Image 2 is a cropped REFERENCE face. Output an edited version of Image 1 with exactly its close-up framing, head angle, neutral expression, hairstyle and lighting. Transfer only the reference person's facial identity from Image 2 onto the face in Image 1. Keep the entire composition of Image 1. Use Image 2 only for facial identity. Make the face swap photorealistic.",
+      "input_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_test_qwen_single_face_sparse4_v2_20261001/reference_face_protected_generator_identity_q85.png",
+      "input_sha256": "eb8af4d8db25c4b80744de35fbe75152408c051bb19a915b3fa302a7cac8d54c",
+      "full_reference_file": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_inswapper_e2e_sparse4_20261001/protected_generator_identity_q85.jpg",
+      "full_reference_sha256": "c96c4fbc51c56a4a64ead90e990504ea6f213a404a73059714bf8835ae252b9e",
+      "seconds": 112.3960644789986,
+      "size": [
+        864,
+        1152
+      ],
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.8012507839080172,
+          "cosine_to_original_same_slot": 0.2175981077052711
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 58.55374811117541,
+        "psnr_db": 10.358784945013289,
+        "ssim": 0.44248053211847793,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": NaN,
+        "psnr_db": NaN,
+        "ssim": NaN,
+        "fraction_evaluated": 0.0
+      }
+    }
+  ],
+  "evaluation_task": "Reference facial reproduction in a single-target close-up"
+}

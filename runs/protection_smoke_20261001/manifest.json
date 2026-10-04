@@ -1,0 +1,107 @@
+{
+  "status": "completed",
+  "arguments": {
+    "run_name": "protection_smoke_20261001",
+    "input": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/inputs/딥페이크 사진1.jpg",
+    "modes": [
+      "vae",
+      "joint"
+    ],
+    "epsilon": 16,
+    "steps": 2,
+    "step_size": 1.0,
+    "seed": 20261001,
+    "gpu_uuid": "GPU-9f64c4fb-e069-aae0-062c-4b0004239391"
+  },
+  "source_sha256": "7aaa20bea404d66f4516a113050098923b48d9c1fe31e23f942d7207b71b32cb",
+  "export_size": [
+    896,
+    1184
+  ],
+  "condition_size": [
+    320,
+    448
+  ],
+  "model_revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+  "objective": "maximize standardized VAE latent distance; joint also minimizes clean/perturbed vision-token cosine; separately normalized input gradients",
+  "limits": "Optimization preprocessing approximates the first Lanczos resize with differentiable bicubic; post-export vision probes use exact PIL Lanczos. Only Qwen encoders optimized so far.",
+  "models_load_seconds": 4.1939256099867634,
+  "progress": [
+    {
+      "mode": "vae",
+      "step": 1,
+      "vae_relative_mse": 0.014912677928805351,
+      "seconds": 0.45555277299718
+    },
+    {
+      "mode": "vae",
+      "step": 2,
+      "vae_relative_mse": 0.35033220052719116,
+      "seconds": 0.8627614520082716
+    },
+    {
+      "mode": "joint",
+      "step": 1,
+      "vae_relative_mse": 0.014912677928805351,
+      "vision_cosine_to_clean": 0.9745962023735046,
+      "seconds": 0.5735303380060941
+    },
+    {
+      "mode": "joint",
+      "step": 2,
+      "vae_relative_mse": 0.2983875274658203,
+      "vision_cosine_to_clean": 0.8325616121292114,
+      "seconds": 1.0743658400024287
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "random.png",
+      "linf_pixel": 16.0,
+      "mae_pixel": 15.833908022140443,
+      "psnr_db": 24.109373272343085,
+      "ssim": 0.34375132847856404,
+      "vae_relative_mse": 0.9461374878883362,
+      "vision_cosine_to_clean": 0.6578415036201477
+    },
+    {
+      "file": "protected_vae.png",
+      "linf_pixel": 4.0,
+      "mae_pixel": 1.900868223133848,
+      "psnr_db": 41.45293659803018,
+      "ssim": 0.9523045161474762,
+      "vae_relative_mse": 0.8450337648391724,
+      "vision_cosine_to_clean": 0.9259725213050842,
+      "optimization_seconds": 2.6945415940135717
+    },
+    {
+      "file": "protected_vae_q85.jpg",
+      "linf_pixel": 52.0,
+      "mae_pixel": 1.787266479649292,
+      "psnr_db": 39.76492738141107,
+      "ssim": 0.9616879341197621,
+      "vae_relative_mse": 0.08896580338478088,
+      "vision_cosine_to_clean": 0.8904606699943542
+    },
+    {
+      "file": "protected_joint.png",
+      "linf_pixel": 4.0,
+      "mae_pixel": 1.833421311936937,
+      "psnr_db": 41.675013039327794,
+      "ssim": 0.9565908709140295,
+      "vae_relative_mse": 0.7120898365974426,
+      "vision_cosine_to_clean": 0.7314281463623047,
+      "optimization_seconds": 3.056050729996059
+    },
+    {
+      "file": "protected_joint_q85.jpg",
+      "linf_pixel": 53.0,
+      "mae_pixel": 1.8530125759129665,
+      "psnr_db": 39.604391765419464,
+      "ssim": 0.9605190395954307,
+      "vae_relative_mse": 0.08870381116867065,
+      "vision_cosine_to_clean": 0.7871186137199402
+    }
+  ],
+  "peak_cuda_gib": 20.80387783050537
+}

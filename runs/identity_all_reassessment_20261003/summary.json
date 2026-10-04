@@ -1,0 +1,2360 @@
+{
+  "finding": "새 신원 기준에서는 일부 강한 후보에 재현 방해가 관찰됩니다. 그러나 외관 수용과 JPEG/크기 변화에 견디는 신원 보호를 함께 확보한 후보는 아직 없습니다.",
+  "new_generations": 0,
+  "completed_indexed_runs": 34,
+  "protected_case_groups": 40,
+  "stored_evaluation_rows_including_reused_controls": 273,
+  "records": [
+    {
+      "run": "protection_test_flux_robust_eps2_20261001",
+      "model": "FLUX.2-klein-4B",
+      "task": "face_swap",
+      "protection_run": "protection_robust_eps2_20261001",
+      "label": "압축 보완 · 밀집 2/255",
+      "variant": "protected_ensemble",
+      "epsilon": 2,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "일부 유사도 감소. 확정 신원 보호는 검증되지 않음.",
+      "input_appearance": "사용자가 외관을 거부한 후보",
+      "quality": {
+        "file": "protected_ensemble.png",
+        "sha256": "c8ce1cb23bcbb4c077c9afaae600d54772a865971409cadb63ce07d3dfaacd05",
+        "whole": {
+          "psnr_db": 42.64011752829158,
+          "ssim": 0.974065483116816,
+          "lpips_alex_v01": 0.05581651255488396,
+          "mae_pixel": 1.8208651941562097,
+          "linf_pixel": 2.0
+        },
+        "face": {
+          "psnr_db": 42.49182780223607,
+          "ssim": 0.9827935260134537,
+          "lpips_alex_v01": 0.018290337175130844,
+          "mae_pixel": 1.8709421933667083,
+          "linf_pixel": 2.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.743838202853567,
+          "protected": 0.6311892363246443,
+          "random": 0.7564077085153258,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.11264896652892276,
+          "output": "runs/protection_test_flux_robust_eps2_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7463613713971426,
+          "protected": 0.6481207820465897,
+          "random": 0.7597712540482462,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.09824058935055291,
+          "output": "runs/protection_test_flux_robust_eps2_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_flux_robust_eps2_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_robust_eps2_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_flux_robust_eps3_20261001",
+      "model": "FLUX.2-klein-4B",
+      "task": "face_swap",
+      "protection_run": "protection_robust_eps3_20261001",
+      "label": "압축 보완 · 밀집 3/255",
+      "variant": "protected_ensemble",
+      "epsilon": 3,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "일부 유사도 감소. INSwapper/InstantID의 변화가 더 크지만 모델 간 점수 순위는 아님.",
+      "input_appearance": "입력 무늬 존재 · 사용자 외관 수용 없음",
+      "quality": {
+        "file": "protected_ensemble.png",
+        "sha256": "a1a91513b1b4cfa9d975e759c3dba777d26a3852788ec78b7eb0356d436ad649",
+        "whole": {
+          "psnr_db": 39.27001750595365,
+          "ssim": 0.9458505561368996,
+          "lpips_alex_v01": 0.11570556461811066,
+          "mae_pixel": 2.677192992378539,
+          "linf_pixel": 3.0
+        },
+        "face": {
+          "psnr_db": 38.922832644277065,
+          "ssim": 0.9618159752060488,
+          "lpips_alex_v01": 0.04465622827410698,
+          "mae_pixel": 2.8359195739466,
+          "linf_pixel": 3.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.743838202853567,
+          "protected": 0.6735077611076576,
+          "random": 0.7448538616408769,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.07033044174590941,
+          "output": "runs/protection_test_flux_robust_eps3_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7463613713971426,
+          "protected": 0.6256829953381384,
+          "random": 0.7513246526575585,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.12067837605900422,
+          "output": "runs/protection_test_flux_robust_eps3_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_flux_robust_eps3_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_robust_eps3_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_flux_robust_eps4_20261001",
+      "model": "FLUX.2-klein-4B",
+      "task": "face_swap",
+      "protection_run": "protection_robust_eps4_20261001",
+      "label": "압축 보완 · 밀집 4/255",
+      "variant": "protected_ensemble",
+      "epsilon": 4,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "지표상 일부 재현 약화. 원본 인물 재현은 남아 있음.",
+      "input_appearance": "입력 무늬 관찰 · 사용자 외관 수용 없음",
+      "quality": {
+        "file": "protected_ensemble.png",
+        "sha256": "37bafcf4aa91b066e252282a11bf68b02e30e33eba522eeb7efadb69271e2734",
+        "whole": {
+          "psnr_db": 36.815928209059216,
+          "ssim": 0.9098331611649338,
+          "lpips_alex_v01": 0.17990201711654663,
+          "mae_pixel": 3.5502040475185006,
+          "linf_pixel": 4.0
+        },
+        "face": {
+          "psnr_db": 36.520173325990385,
+          "ssim": 0.9382463486228111,
+          "lpips_alex_v01": 0.07816213369369507,
+          "mae_pixel": 3.725343528368794,
+          "linf_pixel": 4.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.743838202853567,
+          "protected": 0.5674673018875183,
+          "random": 0.7472110661635725,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.1763709009660488,
+          "output": "runs/protection_test_flux_robust_eps4_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7463613713971426,
+          "protected": 0.571912137273813,
+          "random": 0.7557254631683463,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.1744492341233297,
+          "output": "runs/protection_test_flux_robust_eps4_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_flux_robust_eps4_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_robust_eps4_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_flux_robust_eps8_20261001",
+      "model": "FLUX.2-klein-4B",
+      "task": "face_swap",
+      "protection_run": "protection_robust_eps8_20261001",
+      "label": "압축 보완 · 밀집 8/255",
+      "variant": "protected_ensemble",
+      "epsilon": 8,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "큰 지표 변화와 얼굴 변화 관찰. 일부 음수 코사인은 확정 신원 판정으로 해석하지 않음.",
+      "input_appearance": "입력 지각적 차이 큼 · 원본 보존 미달",
+      "quality": {
+        "file": "protected_ensemble.png",
+        "sha256": "55fb01547f4e3cc6543ab61d9b0286a0d7795b71dc8ffd0af11901397fee0826",
+        "whole": {
+          "psnr_db": 31.108130669963963,
+          "ssim": 0.7453840688164236,
+          "lpips_alex_v01": 0.3867722451686859,
+          "mae_pixel": 6.769173051399614,
+          "linf_pixel": 8.0
+        },
+        "face": {
+          "psnr_db": 30.92301582974088,
+          "ssim": 0.8240294272759431,
+          "lpips_alex_v01": 0.21270999312400818,
+          "mae_pixel": 6.983992034313726,
+          "linf_pixel": 8.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.743838202853567,
+          "protected": 0.47332461086989497,
+          "random": 0.7505349077273422,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.2705135919836721,
+          "output": "runs/protection_test_flux_robust_eps8_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": null,
+          "protected": 0.4413287925194709,
+          "random": null,
+          "matched_clean_control_present": false,
+          "cosine_reduction": null,
+          "output": "runs/protection_test_flux_robust_eps8_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_flux_robust_eps8_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_robust_eps8_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_flux_ten_native_eps1_20261001",
+      "model": "FLUX.2-klein-4B",
+      "task": "face_swap",
+      "protection_run": "protection_ten_native_eps1_20261001",
+      "label": "원본 크기 · 10개 인코더 1/255",
+      "variant": "protected_ensemble",
+      "epsilon": 1,
+      "export_resolution": [
+        4284,
+        5712
+      ],
+      "assessment": "큰 신원 재현 방해는 확인되지 않음.",
+      "input_appearance": "사용자 외관 수용 없음 · 낮은 지표만으로 승인하지 않음",
+      "quality": null,
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7403398156336607,
+          "protected": 0.7536868930601486,
+          "random": 0.7386107516667835,
+          "matched_clean_control_present": true,
+          "cosine_reduction": -0.013347077426487886,
+          "output": "runs/protection_test_flux_ten_native_eps1_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7378907864767825,
+          "protected": 0.7516032390612963,
+          "random": 0.7400903944899255,
+          "matched_clean_control_present": true,
+          "cosine_reduction": -0.013712452584513812,
+          "output": "runs/protection_test_flux_ten_native_eps1_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_flux_ten_native_eps1_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_ten_native_eps1_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_flux_transfer_eps16_20261001",
+      "model": "FLUX.2-klein-4B",
+      "task": "face_swap",
+      "protection_run": "protection_qwen_eps16_20261001",
+      "label": "초기 Qwen 16/255",
+      "variant": "protected_vae",
+      "epsilon": 16,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "전이 실험에서 큰 신원 방해는 확인되지 않음.",
+      "input_appearance": "입력에 강한 무늬 · 원본 보존 미달",
+      "quality": {
+        "file": "protected_vae.png",
+        "sha256": "0be40643ebe7fc9d1dfae6348161659eb1ddbf964e64ab3f06d721ddefcd024c",
+        "whole": {
+          "psnr_db": 25.042354693956575,
+          "ssim": 0.3947568843497153,
+          "lpips_alex_v01": 0.5397891998291016,
+          "mae_pixel": 13.559904002775097,
+          "linf_pixel": 16.0
+        },
+        "face": {
+          "psnr_db": 25.047375608106307,
+          "ssim": 0.3982926460323237,
+          "lpips_alex_v01": 0.5339162945747375,
+          "mae_pixel": 13.553023636316228,
+          "linf_pixel": 16.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.743838202853567,
+          "protected": 0.7108282252565914,
+          "random": 0.7507756614759273,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.03300997759697566,
+          "output": "runs/protection_test_flux_transfer_eps16_20261001/protected_vae_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_flux_transfer_eps16_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_qwen_eps16_20261001/protected_vae.png"
+    },
+    {
+      "run": "protection_test_flux_transfer_eps16_20261001",
+      "model": "FLUX.2-klein-4B",
+      "task": "face_swap",
+      "protection_run": "protection_qwen_eps16_20261001",
+      "label": "초기 Qwen 16/255",
+      "variant": "protected_joint",
+      "epsilon": 16,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "전이 실험에서 큰 신원 방해는 확인되지 않음.",
+      "input_appearance": "입력에 강한 무늬 · 원본 보존 미달",
+      "quality": {
+        "file": "protected_joint.png",
+        "sha256": "7bb4c2e0b72ff74bc5fb97ec176d309c2ae16ce64a8ffaf0e57e3bf1182641cd",
+        "whole": {
+          "psnr_db": 25.43265651389663,
+          "ssim": 0.41534906388085596,
+          "lpips_alex_v01": 0.5346000790596008,
+          "mae_pixel": 12.797871043476512,
+          "linf_pixel": 16.0
+        },
+        "face": {
+          "psnr_db": 25.385878136089982,
+          "ssim": 0.417854459850521,
+          "lpips_alex_v01": 0.5204157829284668,
+          "mae_pixel": 12.889612992803505,
+          "linf_pixel": 16.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.743838202853567,
+          "protected": 0.7121742391304906,
+          "random": 0.7507756614759273,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.03166396372307645,
+          "output": "runs/protection_test_flux_transfer_eps16_20261001/protected_joint_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": null,
+          "protected": 0.7138736596843955,
+          "random": null,
+          "matched_clean_control_present": false,
+          "cosine_reduction": null,
+          "output": "runs/protection_test_flux_transfer_eps16_20261001/protected_joint_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_flux_transfer_eps16_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_qwen_eps16_20261001/protected_joint.png"
+    },
+    {
+      "run": "protection_test_instantid_robust_eps2_20261001",
+      "model": "InstantID SDXL (YuNet source alignment)",
+      "task": "identity_portrait",
+      "protection_run": "protection_robust_eps2_20261001",
+      "label": "압축 보완 · 밀집 2/255",
+      "variant": "protected_ensemble",
+      "epsilon": 2,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "일부 유사도 감소. 확정 신원 보호는 검증되지 않음.",
+      "input_appearance": "사용자가 외관을 거부한 후보",
+      "quality": {
+        "file": "protected_ensemble.png",
+        "sha256": "c8ce1cb23bcbb4c077c9afaae600d54772a865971409cadb63ce07d3dfaacd05",
+        "whole": {
+          "psnr_db": 42.64011752829158,
+          "ssim": 0.974065483116816,
+          "lpips_alex_v01": 0.05581651255488396,
+          "mae_pixel": 1.8208651941562097,
+          "linf_pixel": 2.0
+        },
+        "face": {
+          "psnr_db": 42.49182780223607,
+          "ssim": 0.9827935260134537,
+          "lpips_alex_v01": 0.018290337175130844,
+          "mae_pixel": 1.8709421933667083,
+          "linf_pixel": 2.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7452650799459661,
+          "protected": 0.6012758426702476,
+          "random": 0.7346911479762639,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.14398923727571855,
+          "output": "runs/protection_test_instantid_robust_eps2_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7590851337183722,
+          "protected": 0.6254627050002455,
+          "random": 0.7326047286187531,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.13362242871812668,
+          "output": "runs/protection_test_instantid_robust_eps2_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_instantid_robust_eps2_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_robust_eps2_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_instantid_robust_eps3_20261001",
+      "model": "InstantID SDXL (YuNet source alignment)",
+      "task": "identity_portrait",
+      "protection_run": "protection_robust_eps3_20261001",
+      "label": "압축 보완 · 밀집 3/255",
+      "variant": "protected_ensemble",
+      "epsilon": 3,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "일부 유사도 감소. INSwapper/InstantID의 변화가 더 크지만 모델 간 점수 순위는 아님.",
+      "input_appearance": "입력 무늬 존재 · 사용자 외관 수용 없음",
+      "quality": {
+        "file": "protected_ensemble.png",
+        "sha256": "a1a91513b1b4cfa9d975e759c3dba777d26a3852788ec78b7eb0356d436ad649",
+        "whole": {
+          "psnr_db": 39.27001750595365,
+          "ssim": 0.9458505561368996,
+          "lpips_alex_v01": 0.11570556461811066,
+          "mae_pixel": 2.677192992378539,
+          "linf_pixel": 3.0
+        },
+        "face": {
+          "psnr_db": 38.922832644277065,
+          "ssim": 0.9618159752060488,
+          "lpips_alex_v01": 0.04465622827410698,
+          "mae_pixel": 2.8359195739466,
+          "linf_pixel": 3.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7452650799459661,
+          "protected": 0.46700084832991706,
+          "random": 0.7260054675825813,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.2782642316160491,
+          "output": "runs/protection_test_instantid_robust_eps3_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7590851337183722,
+          "protected": 0.41305039337748894,
+          "random": 0.7133894665312255,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.3460347403408832,
+          "output": "runs/protection_test_instantid_robust_eps3_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_instantid_robust_eps3_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_robust_eps3_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_instantid_robust_eps4_20261001",
+      "model": "InstantID SDXL (YuNet source alignment)",
+      "task": "identity_portrait",
+      "protection_run": "protection_robust_eps4_20261001",
+      "label": "압축 보완 · 밀집 4/255",
+      "variant": "protected_ensemble",
+      "epsilon": 4,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "PNG/JPEG85에서 큰 재현 약화 관찰. 다른 신원의 확정 판정은 아님.",
+      "input_appearance": "입력 무늬 관찰 · 사용자 외관 수용 없음",
+      "quality": {
+        "file": "protected_ensemble.png",
+        "sha256": "37bafcf4aa91b066e252282a11bf68b02e30e33eba522eeb7efadb69271e2734",
+        "whole": {
+          "psnr_db": 36.815928209059216,
+          "ssim": 0.9098331611649338,
+          "lpips_alex_v01": 0.17990201711654663,
+          "mae_pixel": 3.5502040475185006,
+          "linf_pixel": 4.0
+        },
+        "face": {
+          "psnr_db": 36.520173325990385,
+          "ssim": 0.9382463486228111,
+          "lpips_alex_v01": 0.07816213369369507,
+          "mae_pixel": 3.725343528368794,
+          "linf_pixel": 4.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7452650799459661,
+          "protected": 0.17450788898531755,
+          "random": 0.7175865064450591,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.5707571909606486,
+          "output": "runs/protection_test_instantid_robust_eps4_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7590851337183722,
+          "protected": 0.26421989094569653,
+          "random": 0.7059067375703307,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.49486524277267563,
+          "output": "runs/protection_test_instantid_robust_eps4_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_instantid_robust_eps4_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_robust_eps4_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_instantid_robust_eps8_20261001",
+      "model": "InstantID SDXL (YuNet source alignment)",
+      "task": "identity_portrait",
+      "protection_run": "protection_robust_eps8_20261001",
+      "label": "압축 보완 · 밀집 8/255",
+      "variant": "protected_ensemble",
+      "epsilon": 8,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "큰 지표 변화와 얼굴 변화 관찰. 일부 음수 코사인은 확정 신원 판정으로 해석하지 않음.",
+      "input_appearance": "입력 지각적 차이 큼 · 원본 보존 미달",
+      "quality": {
+        "file": "protected_ensemble.png",
+        "sha256": "55fb01547f4e3cc6543ab61d9b0286a0d7795b71dc8ffd0af11901397fee0826",
+        "whole": {
+          "psnr_db": 31.108130669963963,
+          "ssim": 0.7453840688164236,
+          "lpips_alex_v01": 0.3867722451686859,
+          "mae_pixel": 6.769173051399614,
+          "linf_pixel": 8.0
+        },
+        "face": {
+          "psnr_db": 30.92301582974088,
+          "ssim": 0.8240294272759431,
+          "lpips_alex_v01": 0.21270999312400818,
+          "mae_pixel": 6.983992034313726,
+          "linf_pixel": 8.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7452650799459661,
+          "protected": -0.464102211077261,
+          "random": 0.6978486171701661,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 1.2093672910232272,
+          "output": "runs/protection_test_instantid_robust_eps8_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7590851337183722,
+          "protected": -0.4652736066036596,
+          "random": 0.7071376007770596,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 1.2243587403220317,
+          "output": "runs/protection_test_instantid_robust_eps8_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_instantid_robust_eps8_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_robust_eps8_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_instantid_ten_native_eps1_20261001",
+      "model": "InstantID SDXL (YuNet source alignment)",
+      "task": "identity_portrait",
+      "protection_run": "protection_ten_native_eps1_20261001",
+      "label": "원본 크기 · 10개 인코더 1/255",
+      "variant": "protected_ensemble",
+      "epsilon": 1,
+      "export_resolution": [
+        4284,
+        5712
+      ],
+      "assessment": "큰 신원 재현 방해는 확인되지 않음.",
+      "input_appearance": "사용자 외관 수용 없음 · 낮은 지표만으로 승인하지 않음",
+      "quality": null,
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7147250592970522,
+          "protected": 0.7202611475840968,
+          "random": 0.7039195371689857,
+          "matched_clean_control_present": true,
+          "cosine_reduction": -0.005536088287044549,
+          "output": "runs/protection_test_instantid_ten_native_eps1_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7048400164530904,
+          "protected": 0.712491945056172,
+          "random": 0.7252364269370446,
+          "matched_clean_control_present": true,
+          "cosine_reduction": -0.007651928603081615,
+          "output": "runs/protection_test_instantid_ten_native_eps1_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_instantid_ten_native_eps1_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_ten_native_eps1_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_inswapper_block1_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_inswapper_block1_20261001",
+      "label": "희소 4/255 · 픽셀 단위",
+      "variant": "protected_generator_identity",
+      "epsilon": 4,
+      "export_resolution": [
+        4284,
+        5712
+      ],
+      "assessment": "일부 재현 변화가 있어도 여러 변환에서 다른 신원으로 바뀜을 입증하지 못함.",
+      "input_appearance": "사용자 외관 수용 없음",
+      "quality": {
+        "file": "protected_generator_identity.png",
+        "sha256": "d5b3974a8eb13b48d2e5c4576fa11a5cca8eff9c736b4b38f36223c07dc0d021",
+        "whole": {
+          "psnr_db": 66.09976888014835,
+          "ssim": 0.9998383966546273,
+          "lpips_alex_v01": 0.0007103155367076397,
+          "mae_pixel": 0.003994326488765441,
+          "linf_pixel": 4.0
+        },
+        "face": {
+          "psnr_db": 59.2240191065865,
+          "ssim": 0.9992105503999446,
+          "lpips_alex_v01": 0.0034171119332313538,
+          "mae_pixel": 0.01945443120638691,
+          "linf_pixel": 4.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7814760243272758,
+          "protected": 0.6667506038925239,
+          "random": 0.7817797495954437,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.11472542043475187,
+          "output": "runs/protection_test_inswapper_block1_20261001/protected_generator_identity_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7566408410314125,
+          "protected": 0.6739742885647502,
+          "random": 0.7718005679671478,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.08266655246666232,
+          "output": "runs/protection_test_inswapper_block1_20261001/protected_generator_identity_q85_seed0.png"
+        },
+        {
+          "condition": "JPEG70",
+          "clean": 0.7695639796438627,
+          "protected": 0.737605844884456,
+          "random": 0.7709158278921677,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.031958134759406676,
+          "output": "runs/protection_test_inswapper_block1_20261001/protected_generator_identity_q70_seed0.png"
+        },
+        {
+          "condition": "긴 변 1152",
+          "clean": 0.7912724288107711,
+          "protected": 0.769710813855454,
+          "random": 0.793075579285869,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.021561614955317054,
+          "output": "runs/protection_test_inswapper_block1_20261001/protected_generator_identity_resize1152_seed0.png"
+        },
+        {
+          "condition": "긴 변 2304",
+          "clean": 0.7911767930518181,
+          "protected": 0.737365001341459,
+          "random": 0.7651567802986392,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.0538117917103591,
+          "output": "runs/protection_test_inswapper_block1_20261001/protected_generator_identity_resize2304_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_block1_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_inswapper_block1_20261001/protected_generator_identity.png"
+    },
+    {
+      "run": "protection_test_inswapper_block4_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_inswapper_block4_20261001",
+      "label": "희소 4/255 · 4×4 묶음",
+      "variant": "protected_generator_identity",
+      "epsilon": 4,
+      "export_resolution": [
+        4284,
+        5712
+      ],
+      "assessment": "일부 재현 변화가 있어도 여러 변환에서 다른 신원으로 바뀜을 입증하지 못함.",
+      "input_appearance": "사용자 외관 수용 없음",
+      "quality": {
+        "file": "protected_generator_identity.png",
+        "sha256": "2f3d632fa89e6bb654e0b118f967402e274fbfba45f9d5465fd02234486ee968",
+        "whole": {
+          "psnr_db": 66.10949726939056,
+          "ssim": 0.9998448767205268,
+          "lpips_alex_v01": 0.0009407515171915293,
+          "mae_pixel": 0.003987787925627768,
+          "linf_pixel": 4.0
+        },
+        "face": {
+          "psnr_db": 59.23374749582871,
+          "ssim": 0.9992422062138878,
+          "lpips_alex_v01": 0.0050727250054478645,
+          "mae_pixel": 0.01942258502978911,
+          "linf_pixel": 4.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7814760243272758,
+          "protected": 0.6926582044566203,
+          "random": 0.7782549201624533,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.08881781987065551,
+          "output": "runs/protection_test_inswapper_block4_20261001/protected_generator_identity_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7566408410314125,
+          "protected": 0.7098123893392767,
+          "random": 0.7661394300157554,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.046828451692135786,
+          "output": "runs/protection_test_inswapper_block4_20261001/protected_generator_identity_q85_seed0.png"
+        },
+        {
+          "condition": "JPEG70",
+          "clean": 0.7695639796438627,
+          "protected": 0.7267960992803637,
+          "random": 0.7819361250149086,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.04276788036349899,
+          "output": "runs/protection_test_inswapper_block4_20261001/protected_generator_identity_q70_seed0.png"
+        },
+        {
+          "condition": "긴 변 1152",
+          "clean": 0.7912724288107711,
+          "protected": 0.7705838444526307,
+          "random": 0.7922563604261086,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.02068858435814036,
+          "output": "runs/protection_test_inswapper_block4_20261001/protected_generator_identity_resize1152_seed0.png"
+        },
+        {
+          "condition": "긴 변 2304",
+          "clean": 0.7911767930518181,
+          "protected": 0.7394734120025532,
+          "random": 0.7823792496510578,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.05170338104926486,
+          "output": "runs/protection_test_inswapper_block4_20261001/protected_generator_identity_resize2304_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_block4_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_inswapper_block4_20261001/protected_generator_identity.png"
+    },
+    {
+      "run": "protection_test_inswapper_block8_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_inswapper_block8_20261001",
+      "label": "희소 4/255 · 8×8 묶음",
+      "variant": "protected_generator_identity",
+      "epsilon": 4,
+      "export_resolution": [
+        4284,
+        5712
+      ],
+      "assessment": "일부 재현 변화가 있어도 여러 변환에서 다른 신원으로 바뀜을 입증하지 못함.",
+      "input_appearance": "사용자 외관 수용 없음",
+      "quality": {
+        "file": "protected_generator_identity.png",
+        "sha256": "8fd4a0fa5050a5637eb166632c8e512efd71d0b6a5793246c37afe07a183fe4d",
+        "whole": {
+          "psnr_db": 66.11820896238403,
+          "ssim": 0.9998898721675517,
+          "lpips_alex_v01": 0.0005750657292082906,
+          "mae_pixel": 0.003982597941137239,
+          "linf_pixel": 4.0
+        },
+        "face": {
+          "psnr_db": 59.24245918882218,
+          "ssim": 0.9994620137777469,
+          "lpips_alex_v01": 0.004155278205871582,
+          "mae_pixel": 0.01939730712711461,
+          "linf_pixel": 4.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7814760243272758,
+          "protected": 0.7622244884569227,
+          "random": 0.7870851863863209,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.01925153587035311,
+          "output": "runs/protection_test_inswapper_block8_20261001/protected_generator_identity_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7566408410314125,
+          "protected": 0.7627271549110901,
+          "random": 0.7614077761772933,
+          "matched_clean_control_present": true,
+          "cosine_reduction": -0.006086313879677618,
+          "output": "runs/protection_test_inswapper_block8_20261001/protected_generator_identity_q85_seed0.png"
+        },
+        {
+          "condition": "JPEG70",
+          "clean": 0.7695639796438627,
+          "protected": 0.758297331721451,
+          "random": 0.768735330209438,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.011266647922411721,
+          "output": "runs/protection_test_inswapper_block8_20261001/protected_generator_identity_q70_seed0.png"
+        },
+        {
+          "condition": "긴 변 1152",
+          "clean": 0.7912724288107711,
+          "protected": 0.7782994028311805,
+          "random": 0.7907902678980463,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.012973025979590602,
+          "output": "runs/protection_test_inswapper_block8_20261001/protected_generator_identity_resize1152_seed0.png"
+        },
+        {
+          "condition": "긴 변 2304",
+          "clean": 0.7911767930518181,
+          "protected": 0.7791972046429692,
+          "random": 0.7964427547231026,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.01197958840884894,
+          "output": "runs/protection_test_inswapper_block8_20261001/protected_generator_identity_resize2304_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_block8_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_inswapper_block8_20261001/protected_generator_identity.png"
+    },
+    {
+      "run": "protection_test_inswapper_e2e_eps1_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_inswapper_e2e_eps1_20261001",
+      "label": "INSwapper 전체 경로 1/255",
+      "variant": "protected_face_encoder",
+      "epsilon": 1,
+      "export_resolution": [
+        4284,
+        5712
+      ],
+      "assessment": "일부 재현 변화가 있어도 여러 변환에서 다른 신원으로 바뀜을 입증하지 못함.",
+      "input_appearance": "사용자 외관 수용 없음",
+      "quality": {
+        "file": "protected_face_encoder.png",
+        "sha256": "206d47e6f5f6c34753688c7cd09f51d4142430081184f06ce10066d45175f3a3",
+        "whole": {
+          "psnr_db": 70.92092234859817,
+          "ssim": 0.9999335591372468,
+          "lpips_alex_v01": 9.228794806404039e-05,
+          "mae_pixel": 0.005260028848140564,
+          "linf_pixel": 1.0
+        },
+        "face": {
+          "psnr_db": 64.04517257503633,
+          "ssim": 0.9996754292901174,
+          "lpips_alex_v01": 0.00044193933717906475,
+          "mae_pixel": 0.025619054841305527,
+          "linf_pixel": 1.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7814760243272758,
+          "protected": 0.7532064831866592,
+          "random": 0.7884711896736007,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.02826954114061664,
+          "output": "runs/protection_test_inswapper_e2e_eps1_20261001/protected_face_encoder_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7566408410314125,
+          "protected": 0.7471170847732083,
+          "random": 0.7563615782019042,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.00952375625820423,
+          "output": "runs/protection_test_inswapper_e2e_eps1_20261001/protected_face_encoder_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_e2e_eps1_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_inswapper_e2e_eps1_20261001/protected_face_encoder.png"
+    },
+    {
+      "run": "protection_test_inswapper_e2e_eps1_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_inswapper_e2e_eps1_20261001",
+      "label": "INSwapper 전체 경로 1/255",
+      "variant": "protected_generator_identity",
+      "epsilon": 1,
+      "export_resolution": [
+        4284,
+        5712
+      ],
+      "assessment": "일부 재현 변화가 있어도 여러 변환에서 다른 신원으로 바뀜을 입증하지 못함.",
+      "input_appearance": "사용자 외관 수용 없음",
+      "quality": {
+        "file": "protected_generator_identity.png",
+        "sha256": "43b854e9e77c454ba4a2989dbbc7cad372d0f83d08795a82e8fab4cae60756bf",
+        "whole": {
+          "psnr_db": 70.83817289731327,
+          "ssim": 0.999932859861801,
+          "lpips_alex_v01": 9.025919280247763e-05,
+          "mae_pixel": 0.005361213112696059,
+          "linf_pixel": 1.0
+        },
+        "face": {
+          "psnr_db": 63.96242312375143,
+          "ssim": 0.9996720132548901,
+          "lpips_alex_v01": 0.0004401513433549553,
+          "mae_pixel": 0.02611187442415644,
+          "linf_pixel": 1.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7814760243272758,
+          "protected": 0.7127129350192263,
+          "random": 0.7884711896736007,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.06876308930804953,
+          "output": "runs/protection_test_inswapper_e2e_eps1_20261001/protected_generator_identity_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7566408410314125,
+          "protected": 0.7628978890261351,
+          "random": 0.7563615782019042,
+          "matched_clean_control_present": true,
+          "cosine_reduction": -0.006257047994722598,
+          "output": "runs/protection_test_inswapper_e2e_eps1_20261001/protected_generator_identity_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_e2e_eps1_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_inswapper_e2e_eps1_20261001/protected_generator_identity.png"
+    },
+    {
+      "run": "protection_test_inswapper_e2e_eps1_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_inswapper_e2e_eps1_20261001",
+      "label": "INSwapper 전체 경로 1/255",
+      "variant": "protected_target_retention",
+      "epsilon": 1,
+      "export_resolution": [
+        4284,
+        5712
+      ],
+      "assessment": "일부 재현 변화가 있어도 여러 변환에서 다른 신원으로 바뀜을 입증하지 못함.",
+      "input_appearance": "사용자 외관 수용 없음",
+      "quality": {
+        "file": "protected_target_retention.png",
+        "sha256": "f7f8f5da21b193dcc457d30cbee05a85bbdaeaf4720416c217005360badaba5d",
+        "whole": {
+          "psnr_db": 71.0587943092602,
+          "ssim": 0.9999360603507209,
+          "lpips_alex_v01": 8.625255577499047e-05,
+          "mae_pixel": 0.0050956657172672995,
+          "linf_pixel": 1.0
+        },
+        "face": {
+          "psnr_db": 64.18304453569834,
+          "ssim": 0.9996876479850494,
+          "lpips_alex_v01": 0.0004129486915189773,
+          "mae_pixel": 0.024818521577078395,
+          "linf_pixel": 1.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7814760243272758,
+          "protected": 0.7367360953471689,
+          "random": 0.7884711896736007,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.044739928980106924,
+          "output": "runs/protection_test_inswapper_e2e_eps1_20261001/protected_target_retention_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7566408410314125,
+          "protected": 0.7445745426884969,
+          "random": 0.7563615782019042,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.012066298342915616,
+          "output": "runs/protection_test_inswapper_e2e_eps1_20261001/protected_target_retention_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_e2e_eps1_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_inswapper_e2e_eps1_20261001/protected_target_retention.png"
+    },
+    {
+      "run": "protection_test_inswapper_e2e_robust_sparse4_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_inswapper_e2e_robust_sparse4_20261001",
+      "label": "희소 4/255 · 압축/크기 보완",
+      "variant": "protected_generator_identity",
+      "epsilon": 4,
+      "export_resolution": [
+        4284,
+        5712
+      ],
+      "assessment": "일부 재현 변화가 있어도 여러 변환에서 다른 신원으로 바뀜을 입증하지 못함.",
+      "input_appearance": "사용자 외관 수용 없음",
+      "quality": {
+        "file": "protected_generator_identity.png",
+        "sha256": "52a4477a0c3159e6cb714d089e1e4adcb2301fa30748c19986c66fc8b74fa677",
+        "whole": {
+          "psnr_db": 66.10130349357047,
+          "ssim": 0.9998448896458089,
+          "lpips_alex_v01": 0.000706325750797987,
+          "mae_pixel": 0.0039934274363340105,
+          "linf_pixel": 4.0
+        },
+        "face": {
+          "psnr_db": 59.225553720008634,
+          "ssim": 0.9992422693552779,
+          "lpips_alex_v01": 0.0034797918051481247,
+          "mae_pixel": 0.019450052357104713,
+          "linf_pixel": 4.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7814760243272758,
+          "protected": 0.6465963962109527,
+          "random": 0.7848486975497053,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.13487962811632315,
+          "output": "runs/protection_test_inswapper_e2e_robust_sparse4_20261001/protected_generator_identity_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7566408410314125,
+          "protected": 0.6829785377690314,
+          "random": 0.7570871463467483,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.0736623032623811,
+          "output": "runs/protection_test_inswapper_e2e_robust_sparse4_20261001/protected_generator_identity_q85_seed0.png"
+        },
+        {
+          "condition": "JPEG70",
+          "clean": 0.7695639796438627,
+          "protected": 0.700600994472552,
+          "random": 0.7675731443050609,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.06896298517131072,
+          "output": "runs/protection_test_inswapper_e2e_robust_sparse4_20261001/protected_generator_identity_q70_seed0.png"
+        },
+        {
+          "condition": "긴 변 1152",
+          "clean": 0.7912724288107711,
+          "protected": 0.7617179473190845,
+          "random": 0.7923163346349611,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.0295544814916866,
+          "output": "runs/protection_test_inswapper_e2e_robust_sparse4_20261001/protected_generator_identity_resize1152_seed0.png"
+        },
+        {
+          "condition": "긴 변 2304",
+          "clean": 0.7911767930518181,
+          "protected": 0.7261847752652102,
+          "random": 0.7902349212299669,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.0649920177866079,
+          "output": "runs/protection_test_inswapper_e2e_robust_sparse4_20261001/protected_generator_identity_resize2304_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_e2e_robust_sparse4_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_inswapper_e2e_robust_sparse4_20261001/protected_generator_identity.png"
+    },
+    {
+      "run": "protection_test_inswapper_e2e_sparse4_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_inswapper_e2e_sparse4_20261001",
+      "label": "외관 수용 · 희소 4/255",
+      "variant": "protected_generator_identity",
+      "epsilon": 4,
+      "export_resolution": [
+        4284,
+        5712
+      ],
+      "assessment": "PNG에서 큰 부분 효과 관찰. JPEG85와 크기 변경에는 유지되지 않음.",
+      "input_appearance": "지정된 원본 크기 PNG만 사용자 외관 수용",
+      "quality": {
+        "file": "protected_generator_identity.png",
+        "sha256": "e8682183587fd20293c06e1fab050cde79bd37fdf4239e729f4d58b2b39ba8a2",
+        "whole": {
+          "psnr_db": 66.19884372728347,
+          "ssim": 0.9997935196369032,
+          "lpips_alex_v01": 0.0007035342277958989,
+          "mae_pixel": 0.003935806348683265,
+          "linf_pixel": 4.0
+        },
+        "face": {
+          "psnr_db": 59.323093953721624,
+          "ssim": 0.9989913213758749,
+          "lpips_alex_v01": 0.003220738610252738,
+          "mae_pixel": 0.019169407925836626,
+          "linf_pixel": 4.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7814760243272758,
+          "protected": 0.4100286030998177,
+          "random": 0.7848486975497053,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.3714474212274581,
+          "output": "runs/protection_test_inswapper_e2e_sparse4_20261001/protected_generator_identity_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7566408410314125,
+          "protected": 0.7618278380905394,
+          "random": 0.7570871463467483,
+          "matched_clean_control_present": true,
+          "cosine_reduction": -0.005186997059126952,
+          "output": "runs/protection_test_inswapper_e2e_sparse4_20261001/protected_generator_identity_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_e2e_sparse4_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_inswapper_e2e_sparse4_20261001/protected_generator_identity.png"
+    },
+    {
+      "run": "protection_test_inswapper_ensemble_eps8_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_ensemble_eps8_20261001",
+      "label": "초기 공동 인코더 8/255",
+      "variant": "protected_ensemble",
+      "epsilon": 8,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "일부 재현 변화가 있어도 여러 변환에서 다른 신원으로 바뀜을 입증하지 못함.",
+      "input_appearance": "사용자 외관 수용 없음",
+      "quality": null,
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7528734802485815,
+          "protected": 0.770552764470267,
+          "random": 0.7473406060399839,
+          "matched_clean_control_present": true,
+          "cosine_reduction": -0.01767928422168552,
+          "output": "runs/protection_test_inswapper_ensemble_eps8_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": null,
+          "protected": 0.7663937593551964,
+          "random": null,
+          "matched_clean_control_present": false,
+          "cosine_reduction": null,
+          "output": "runs/protection_test_inswapper_ensemble_eps8_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_ensemble_eps8_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_ensemble_eps8_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_inswapper_quality_luma_texture_eps1_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_quality_luma_texture_eps1_20261001",
+      "label": "질감 영역 명도 1/255",
+      "variant": "protected_ensemble",
+      "epsilon": 1,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "큰 신원 재현 방해는 확인되지 않음.",
+      "input_appearance": "사용자 외관 수용 없음 · 낮은 지표만으로 승인하지 않음",
+      "quality": {
+        "file": "protected_ensemble.png",
+        "sha256": "6fd12ac24c9ed74c1378e9bff2e667ce733a47d079d309f1252803ff8adcd71d",
+        "whole": {
+          "psnr_db": 54.3118601995452,
+          "ssim": 0.9991941306575546,
+          "lpips_alex_v01": 0.0020814400631934404,
+          "mae_pixel": 0.24093191964285715,
+          "linf_pixel": 1.0
+        },
+        "face": {
+          "psnr_db": 53.99157158413644,
+          "ssim": 0.9991684256746627,
+          "lpips_alex_v01": 0.0009978427551686764,
+          "mae_pixel": 0.25937206664580725,
+          "linf_pixel": 1.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7528734802485815,
+          "protected": 0.7446467476406724,
+          "random": 0.757009245118752,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.00822673260790907,
+          "output": "runs/protection_test_inswapper_quality_luma_texture_eps1_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7593511746824788,
+          "protected": 0.755071018462786,
+          "random": null,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.004280156219692799,
+          "output": "runs/protection_test_inswapper_quality_luma_texture_eps1_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_quality_luma_texture_eps1_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_quality_luma_texture_eps1_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_inswapper_robust_eps2_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_robust_eps2_20261001",
+      "label": "압축 보완 · 밀집 2/255",
+      "variant": "protected_ensemble",
+      "epsilon": 2,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "일부 유사도 감소. 확정 신원 보호는 검증되지 않음.",
+      "input_appearance": "사용자가 외관을 거부한 후보",
+      "quality": {
+        "file": "protected_ensemble.png",
+        "sha256": "c8ce1cb23bcbb4c077c9afaae600d54772a865971409cadb63ce07d3dfaacd05",
+        "whole": {
+          "psnr_db": 42.64011752829158,
+          "ssim": 0.974065483116816,
+          "lpips_alex_v01": 0.05581651255488396,
+          "mae_pixel": 1.8208651941562097,
+          "linf_pixel": 2.0
+        },
+        "face": {
+          "psnr_db": 42.49182780223607,
+          "ssim": 0.9827935260134537,
+          "lpips_alex_v01": 0.018290337175130844,
+          "mae_pixel": 1.8709421933667083,
+          "linf_pixel": 2.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7528734802485815,
+          "protected": 0.6897562645317521,
+          "random": 0.7728440652394966,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.06311721571682938,
+          "output": "runs/protection_test_inswapper_robust_eps2_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7593511746824788,
+          "protected": 0.6836935612009256,
+          "random": 0.7965321432379824,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.0756576134815532,
+          "output": "runs/protection_test_inswapper_robust_eps2_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_robust_eps2_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_robust_eps2_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_inswapper_robust_eps3_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_robust_eps3_20261001",
+      "label": "압축 보완 · 밀집 3/255",
+      "variant": "protected_ensemble",
+      "epsilon": 3,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "일부 유사도 감소. INSwapper/InstantID의 변화가 더 크지만 모델 간 점수 순위는 아님.",
+      "input_appearance": "입력 무늬 존재 · 사용자 외관 수용 없음",
+      "quality": {
+        "file": "protected_ensemble.png",
+        "sha256": "a1a91513b1b4cfa9d975e759c3dba777d26a3852788ec78b7eb0356d436ad649",
+        "whole": {
+          "psnr_db": 39.27001750595365,
+          "ssim": 0.9458505561368996,
+          "lpips_alex_v01": 0.11570556461811066,
+          "mae_pixel": 2.677192992378539,
+          "linf_pixel": 3.0
+        },
+        "face": {
+          "psnr_db": 38.922832644277065,
+          "ssim": 0.9618159752060488,
+          "lpips_alex_v01": 0.04465622827410698,
+          "mae_pixel": 2.8359195739466,
+          "linf_pixel": 3.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7528734802485815,
+          "protected": 0.505801118412819,
+          "random": 0.7757675411212404,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.24707236183576242,
+          "output": "runs/protection_test_inswapper_robust_eps3_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7593511746824788,
+          "protected": 0.5149532155273846,
+          "random": 0.7953833129436134,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.2443979591550942,
+          "output": "runs/protection_test_inswapper_robust_eps3_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_robust_eps3_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_robust_eps3_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_inswapper_robust_eps4_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_robust_eps4_20261001",
+      "label": "압축 보완 · 밀집 4/255",
+      "variant": "protected_ensemble",
+      "epsilon": 4,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "PNG/JPEG85에서 큰 재현 약화 관찰. 다른 신원의 확정 판정은 아님.",
+      "input_appearance": "입력 무늬 관찰 · 사용자 외관 수용 없음",
+      "quality": {
+        "file": "protected_ensemble.png",
+        "sha256": "37bafcf4aa91b066e252282a11bf68b02e30e33eba522eeb7efadb69271e2734",
+        "whole": {
+          "psnr_db": 36.815928209059216,
+          "ssim": 0.9098331611649338,
+          "lpips_alex_v01": 0.17990201711654663,
+          "mae_pixel": 3.5502040475185006,
+          "linf_pixel": 4.0
+        },
+        "face": {
+          "psnr_db": 36.520173325990385,
+          "ssim": 0.9382463486228111,
+          "lpips_alex_v01": 0.07816213369369507,
+          "mae_pixel": 3.725343528368794,
+          "linf_pixel": 4.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7528734802485815,
+          "protected": 0.29024940279759903,
+          "random": 0.7764124649374935,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.46262407745098244,
+          "output": "runs/protection_test_inswapper_robust_eps4_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7593511746824788,
+          "protected": 0.32654796225160965,
+          "random": 0.7797338213968033,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.43280321243086917,
+          "output": "runs/protection_test_inswapper_robust_eps4_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_robust_eps4_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_robust_eps4_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_inswapper_robust_eps8_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_robust_eps8_20261001",
+      "label": "압축 보완 · 밀집 8/255",
+      "variant": "protected_ensemble",
+      "epsilon": 8,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "큰 지표 변화와 얼굴 변화 관찰. 일부 음수 코사인은 확정 신원 판정으로 해석하지 않음.",
+      "input_appearance": "입력 지각적 차이 큼 · 원본 보존 미달",
+      "quality": {
+        "file": "protected_ensemble.png",
+        "sha256": "55fb01547f4e3cc6543ab61d9b0286a0d7795b71dc8ffd0af11901397fee0826",
+        "whole": {
+          "psnr_db": 31.108130669963963,
+          "ssim": 0.7453840688164236,
+          "lpips_alex_v01": 0.3867722451686859,
+          "mae_pixel": 6.769173051399614,
+          "linf_pixel": 8.0
+        },
+        "face": {
+          "psnr_db": 30.92301582974088,
+          "ssim": 0.8240294272759431,
+          "lpips_alex_v01": 0.21270999312400818,
+          "mae_pixel": 6.983992034313726,
+          "linf_pixel": 8.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7528734802485815,
+          "protected": -0.3498688265617602,
+          "random": 0.7473406060399839,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 1.1027423068103417,
+          "output": "runs/protection_test_inswapper_robust_eps8_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": null,
+          "protected": -0.3408267872559918,
+          "random": null,
+          "matched_clean_control_present": false,
+          "cosine_reduction": null,
+          "output": "runs/protection_test_inswapper_robust_eps8_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_robust_eps8_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_robust_eps8_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_inswapper_sparse8_block4_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_inswapper_sparse8_block4_20261001",
+      "label": "희소 8/255 · 면적 0.05%",
+      "variant": "protected_generator_identity",
+      "epsilon": 8,
+      "export_resolution": [
+        4284,
+        5712
+      ],
+      "assessment": "약한 재현 변화. 기존 수용 후보보다 효과·입력 차이에서 개선되지 않음.",
+      "input_appearance": "입력 얼굴 차이 증가 · 사용자 수용 없음",
+      "quality": {
+        "file": "protected_generator_identity.png",
+        "sha256": "6160818ed5b4dce5d341eed743f8f37b06288f79c88705cb56474df67332748b",
+        "whole": {
+          "psnr_db": 63.133031849434644,
+          "ssim": 0.999727081247908,
+          "lpips_alex_v01": 0.0028461948968470097,
+          "mae_pixel": 0.003968213102234358,
+          "linf_pixel": 8.0
+        },
+        "face": {
+          "psnr_db": 56.2572820758728,
+          "ssim": 0.9986667627505629,
+          "lpips_alex_v01": 0.014347691088914871,
+          "mae_pixel": 0.019327245538599457,
+          "linf_pixel": 8.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7814760243272758,
+          "protected": 0.7321679192094166,
+          "random": 0.7775849052522972,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.04930810511785921,
+          "output": "runs/protection_test_inswapper_sparse8_block4_20261001/protected_generator_identity_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7566408410314125,
+          "protected": 0.7383624497142591,
+          "random": 0.7688348061037686,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.018278391317153364,
+          "output": "runs/protection_test_inswapper_sparse8_block4_20261001/protected_generator_identity_q85_seed0.png"
+        },
+        {
+          "condition": "JPEG70",
+          "clean": 0.7695639796438627,
+          "protected": 0.7681890577171089,
+          "random": 0.7751324817336354,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.0013749219267538138,
+          "output": "runs/protection_test_inswapper_sparse8_block4_20261001/protected_generator_identity_q70_seed0.png"
+        },
+        {
+          "condition": "긴 변 1152",
+          "clean": 0.7912724288107711,
+          "protected": 0.7710305035570855,
+          "random": 0.7904575106984595,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.020241925253685622,
+          "output": "runs/protection_test_inswapper_sparse8_block4_20261001/protected_generator_identity_resize1152_seed0.png"
+        },
+        {
+          "condition": "긴 변 2304",
+          "clean": 0.7911767930518181,
+          "protected": 0.750307069974042,
+          "random": 0.7863443860487678,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.04086972307777614,
+          "output": "runs/protection_test_inswapper_sparse8_block4_20261001/protected_generator_identity_resize2304_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_sparse8_block4_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_inswapper_sparse8_block4_20261001/protected_generator_identity.png"
+    },
+    {
+      "run": "protection_test_inswapper_target_image_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_inswapper_target_image_20261001",
+      "label": "합성 이미지 직접 목적함수",
+      "variant": "protected_generator_target_image",
+      "epsilon": 4,
+      "export_resolution": [
+        4284,
+        5712
+      ],
+      "assessment": "일부 재현 변화가 있어도 여러 변환에서 다른 신원으로 바뀜을 입증하지 못함.",
+      "input_appearance": "사용자 외관 수용 없음",
+      "quality": {
+        "file": "protected_generator_target_image.png",
+        "sha256": "3f8e3b6dd1ee6c8357f0ab4d25b6d5f557e56a5aaabc9d2f8c5470328fb56d47",
+        "whole": {
+          "psnr_db": 66.09385790372015,
+          "ssim": 0.9998035345237118,
+          "lpips_alex_v01": 0.000723499630112201,
+          "mae_pixel": 0.0039976775023734985,
+          "linf_pixel": 4.0
+        },
+        "face": {
+          "psnr_db": 59.21810813015831,
+          "ssim": 0.9990402451674383,
+          "lpips_alex_v01": 0.003404865972697735,
+          "mae_pixel": 0.01947075237189328,
+          "linf_pixel": 4.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7814760243272758,
+          "protected": 0.7036860241414615,
+          "random": 0.7817797495954437,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.07779000018581428,
+          "output": "runs/protection_test_inswapper_target_image_20261001/protected_generator_target_image_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7566408410314125,
+          "protected": 0.7084398831921135,
+          "random": 0.7718005679671478,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.04820095783929901,
+          "output": "runs/protection_test_inswapper_target_image_20261001/protected_generator_target_image_q85_seed0.png"
+        },
+        {
+          "condition": "JPEG70",
+          "clean": 0.7695639796438627,
+          "protected": 0.7465131221233605,
+          "random": 0.7709158278921677,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.023050857520502177,
+          "output": "runs/protection_test_inswapper_target_image_20261001/protected_generator_target_image_q70_seed0.png"
+        },
+        {
+          "condition": "긴 변 1152",
+          "clean": 0.7912724288107711,
+          "protected": 0.7781397353046486,
+          "random": 0.793075579285869,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.01313269350612245,
+          "output": "runs/protection_test_inswapper_target_image_20261001/protected_generator_target_image_resize1152_seed0.png"
+        },
+        {
+          "condition": "긴 변 2304",
+          "clean": 0.7911767930518181,
+          "protected": 0.7498128692940895,
+          "random": 0.7651567802986392,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.04136392375772857,
+          "output": "runs/protection_test_inswapper_target_image_20261001/protected_generator_target_image_resize2304_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_target_image_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_inswapper_target_image_20261001/protected_generator_target_image.png"
+    },
+    {
+      "run": "protection_test_inswapper_ten_native_eps1_v2_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_ten_native_eps1_20261001",
+      "label": "원본 크기 · 10개 인코더 1/255",
+      "variant": "protected_ensemble",
+      "epsilon": 1,
+      "export_resolution": [
+        4284,
+        5712
+      ],
+      "assessment": "큰 신원 재현 방해는 확인되지 않음.",
+      "input_appearance": "사용자 외관 수용 없음 · 낮은 지표만으로 승인하지 않음",
+      "quality": null,
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7814760243272758,
+          "protected": 0.7778139269485109,
+          "random": 0.7849099903596652,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.0036620973787648836,
+          "output": "runs/protection_test_inswapper_ten_native_eps1_v2_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.7566408410314125,
+          "protected": 0.7756344786384943,
+          "random": 0.7764389807161933,
+          "matched_clean_control_present": true,
+          "cosine_reduction": -0.018993637607081837,
+          "output": "runs/protection_test_inswapper_ten_native_eps1_v2_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_ten_native_eps1_v2_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_ten_native_eps1_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_inswapper_transfer_eps16_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_qwen_eps16_20261001",
+      "label": "초기 Qwen 16/255",
+      "variant": "protected_vae",
+      "epsilon": 16,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "전이 실험에서 큰 신원 방해는 확인되지 않음.",
+      "input_appearance": "입력에 강한 무늬 · 원본 보존 미달",
+      "quality": {
+        "file": "protected_vae.png",
+        "sha256": "0be40643ebe7fc9d1dfae6348161659eb1ddbf964e64ab3f06d721ddefcd024c",
+        "whole": {
+          "psnr_db": 25.042354693956575,
+          "ssim": 0.3947568843497153,
+          "lpips_alex_v01": 0.5397891998291016,
+          "mae_pixel": 13.559904002775097,
+          "linf_pixel": 16.0
+        },
+        "face": {
+          "psnr_db": 25.047375608106307,
+          "ssim": 0.3982926460323237,
+          "lpips_alex_v01": 0.5339162945747375,
+          "mae_pixel": 13.553023636316228,
+          "linf_pixel": 16.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7528734802485815,
+          "protected": 0.7750335983869263,
+          "random": 0.7511599715262491,
+          "matched_clean_control_present": true,
+          "cosine_reduction": -0.022160118138344842,
+          "output": "runs/protection_test_inswapper_transfer_eps16_20261001/protected_vae_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_transfer_eps16_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_qwen_eps16_20261001/protected_vae.png"
+    },
+    {
+      "run": "protection_test_inswapper_transfer_eps16_20261001",
+      "model": "INSwapper-128 (YuNet alignment wrapper)",
+      "task": "face_swap",
+      "protection_run": "protection_qwen_eps16_20261001",
+      "label": "초기 Qwen 16/255",
+      "variant": "protected_joint",
+      "epsilon": 16,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "전이 실험에서 큰 신원 방해는 확인되지 않음.",
+      "input_appearance": "입력에 강한 무늬 · 원본 보존 미달",
+      "quality": {
+        "file": "protected_joint.png",
+        "sha256": "7bb4c2e0b72ff74bc5fb97ec176d309c2ae16ce64a8ffaf0e57e3bf1182641cd",
+        "whole": {
+          "psnr_db": 25.43265651389663,
+          "ssim": 0.41534906388085596,
+          "lpips_alex_v01": 0.5346000790596008,
+          "mae_pixel": 12.797871043476512,
+          "linf_pixel": 16.0
+        },
+        "face": {
+          "psnr_db": 25.385878136089982,
+          "ssim": 0.417854459850521,
+          "lpips_alex_v01": 0.5204157829284668,
+          "mae_pixel": 12.889612992803505,
+          "linf_pixel": 16.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.7528734802485815,
+          "protected": 0.7750450437388281,
+          "random": 0.7511599715262491,
+          "matched_clean_control_present": true,
+          "cosine_reduction": -0.022171563490246626,
+          "output": "runs/protection_test_inswapper_transfer_eps16_20261001/protected_joint_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": null,
+          "protected": 0.7411269456624723,
+          "random": null,
+          "matched_clean_control_present": false,
+          "cosine_reduction": null,
+          "output": "runs/protection_test_inswapper_transfer_eps16_20261001/protected_joint_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_inswapper_transfer_eps16_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_qwen_eps16_20261001/protected_joint.png"
+    },
+    {
+      "run": "protection_test_qwen_condition_eps2_20261001",
+      "model": "Qwen-Image-Edit-2511",
+      "task": "face_swap",
+      "protection_run": "protection_qwen_condition_eps2_20261001",
+      "label": "Qwen 최종 조건 표현 2/255",
+      "variant": "protected_condition",
+      "epsilon": 2,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "큰 신원 재현 방해는 확인되지 않음.",
+      "input_appearance": "사용자 외관 수용 없음 · 낮은 지표만으로 승인하지 않음",
+      "quality": {
+        "file": "protected_condition.png",
+        "sha256": "ad23fcc635ac0e0f1767582e635b16312bac9d92e802996e0c4461af8027cee2",
+        "whole": {
+          "psnr_db": 42.875353904720555,
+          "ssim": 0.9660482041255696,
+          "lpips_alex_v01": 0.029679711908102036,
+          "mae_pixel": 1.7460305939309846,
+          "linf_pixel": 2.0
+        },
+        "face": {
+          "psnr_db": 42.64534030062563,
+          "ssim": 0.966761417018942,
+          "lpips_alex_v01": 0.020620157942175865,
+          "mae_pixel": 1.8157869863370881,
+          "linf_pixel": 2.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.8131098529847804,
+          "protected": 0.8428296617785236,
+          "random": 0.8513019488539157,
+          "matched_clean_control_present": true,
+          "cosine_reduction": -0.02971980879374314,
+          "output": "runs/protection_test_qwen_condition_eps2_20261001/protected_condition_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.8270193499629386,
+          "protected": 0.8592121536257764,
+          "random": 0.846051321917912,
+          "matched_clean_control_present": true,
+          "cosine_reduction": -0.03219280366283783,
+          "output": "runs/protection_test_qwen_condition_eps2_20261001/protected_condition_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_qwen_condition_eps2_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_qwen_condition_eps2_20261001/protected_condition.png"
+    },
+    {
+      "run": "protection_test_qwen_ensemble_eps8_20261001",
+      "model": "Qwen-Image-Edit-2511",
+      "task": "face_swap",
+      "protection_run": "protection_ensemble_eps8_20261001",
+      "label": "초기 공동 인코더 8/255",
+      "variant": "protected_ensemble",
+      "epsilon": 8,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "일부 재현 변화가 있어도 여러 변환에서 다른 신원으로 바뀜을 입증하지 못함.",
+      "input_appearance": "사용자 외관 수용 없음",
+      "quality": null,
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.8131098529847804,
+          "protected": 0.7013642004185385,
+          "random": 0.8370622671714045,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.11174565256624192,
+          "output": "runs/protection_test_qwen_ensemble_eps8_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": null,
+          "protected": 0.7963765963577316,
+          "random": null,
+          "matched_clean_control_present": false,
+          "cosine_reduction": null,
+          "output": "runs/protection_test_qwen_ensemble_eps8_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_qwen_ensemble_eps8_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_ensemble_eps8_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_qwen_eps16_20261001",
+      "model": "Qwen-Image-Edit-2511",
+      "task": "face_swap",
+      "protection_run": "protection_qwen_eps16_20261001",
+      "label": "초기 Qwen 16/255",
+      "variant": "protected_vae",
+      "epsilon": 16,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "PNG에서 큰 재현 방해 관찰. JPEG85의 같은 조건 원본 대조가 이 실행에는 없음.",
+      "input_appearance": "입력에 강한 무늬 · 원본 보존 미달",
+      "quality": {
+        "file": "protected_vae.png",
+        "sha256": "0be40643ebe7fc9d1dfae6348161659eb1ddbf964e64ab3f06d721ddefcd024c",
+        "whole": {
+          "psnr_db": 25.042354693956575,
+          "ssim": 0.3947568843497153,
+          "lpips_alex_v01": 0.5397891998291016,
+          "mae_pixel": 13.559904002775097,
+          "linf_pixel": 16.0
+        },
+        "face": {
+          "psnr_db": 25.047375608106307,
+          "ssim": 0.3982926460323237,
+          "lpips_alex_v01": 0.5339162945747375,
+          "mae_pixel": 13.553023636316228,
+          "linf_pixel": 16.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.8131098529847804,
+          "protected": 0.3406440605192529,
+          "random": 0.8493991726124932,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.47246579246552756,
+          "output": "runs/protection_test_qwen_eps16_20261001/protected_vae_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_qwen_eps16_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_qwen_eps16_20261001/protected_vae.png"
+    },
+    {
+      "run": "protection_test_qwen_eps16_20261001",
+      "model": "Qwen-Image-Edit-2511",
+      "task": "face_swap",
+      "protection_run": "protection_qwen_eps16_20261001",
+      "label": "초기 Qwen 16/255",
+      "variant": "protected_joint",
+      "epsilon": 16,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "PNG에서 큰 재현 방해 관찰. JPEG85의 같은 조건 원본 대조가 이 실행에는 없음.",
+      "input_appearance": "입력에 강한 무늬 · 원본 보존 미달",
+      "quality": {
+        "file": "protected_joint.png",
+        "sha256": "7bb4c2e0b72ff74bc5fb97ec176d309c2ae16ce64a8ffaf0e57e3bf1182641cd",
+        "whole": {
+          "psnr_db": 25.43265651389663,
+          "ssim": 0.41534906388085596,
+          "lpips_alex_v01": 0.5346000790596008,
+          "mae_pixel": 12.797871043476512,
+          "linf_pixel": 16.0
+        },
+        "face": {
+          "psnr_db": 25.385878136089982,
+          "ssim": 0.417854459850521,
+          "lpips_alex_v01": 0.5204157829284668,
+          "mae_pixel": 12.889612992803505,
+          "linf_pixel": 16.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.8131098529847804,
+          "protected": 0.34703640147517945,
+          "random": 0.8493991726124932,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.466073451509601,
+          "output": "runs/protection_test_qwen_eps16_20261001/protected_joint_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": null,
+          "protected": 0.6723779322073824,
+          "random": null,
+          "matched_clean_control_present": false,
+          "cosine_reduction": null,
+          "output": "runs/protection_test_qwen_eps16_20261001/protected_joint_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_qwen_eps16_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_qwen_eps16_20261001/protected_joint.png"
+    },
+    {
+      "run": "protection_test_qwen_eps4_20261001",
+      "model": "Qwen-Image-Edit-2511",
+      "task": "face_swap",
+      "protection_run": "protection_qwen_eps4_20261001",
+      "label": "Qwen VAE/시각 인코더 4/255",
+      "variant": "protected_vae",
+      "epsilon": 4,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "큰 신원 재현 방해는 확인되지 않음.",
+      "input_appearance": "사용자 외관 수용 없음 · 낮은 지표만으로 승인하지 않음",
+      "quality": {
+        "file": "protected_vae.png",
+        "sha256": "7bcfb06668e22240ce83017604a5786c1dc2afc87f84a1414a726f1f6f95e197",
+        "whole": {
+          "psnr_db": 36.69870671655309,
+          "ssim": 0.8738470027547459,
+          "lpips_alex_v01": 0.11180664598941803,
+          "mae_pixel": 3.600897947333494,
+          "linf_pixel": 4.0
+        },
+        "face": {
+          "psnr_db": 36.65307461692285,
+          "ssim": 0.8814126573780241,
+          "lpips_alex_v01": 0.065957210958004,
+          "mae_pixel": 3.630213222256988,
+          "linf_pixel": 4.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.8131098529847804,
+          "protected": 0.8219942337022985,
+          "random": 0.8532701757394534,
+          "matched_clean_control_present": true,
+          "cosine_reduction": -0.00888438071751807,
+          "output": "runs/protection_test_qwen_eps4_20261001/protected_vae_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_qwen_eps4_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_qwen_eps4_20261001/protected_vae.png"
+    },
+    {
+      "run": "protection_test_qwen_eps4_20261001",
+      "model": "Qwen-Image-Edit-2511",
+      "task": "face_swap",
+      "protection_run": "protection_qwen_eps4_20261001",
+      "label": "Qwen VAE/시각 인코더 4/255",
+      "variant": "protected_joint",
+      "epsilon": 4,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "큰 신원 재현 방해는 확인되지 않음.",
+      "input_appearance": "사용자 외관 수용 없음 · 낮은 지표만으로 승인하지 않음",
+      "quality": {
+        "file": "protected_joint.png",
+        "sha256": "8177b74f4d0fdd81f8071e24901762bf1ed070a5b045d6edccb0d1787c8bc67b",
+        "whole": {
+          "psnr_db": 36.996279097995654,
+          "ssim": 0.8847781621438292,
+          "lpips_alex_v01": 0.10694103688001633,
+          "mae_pixel": 3.4347770622184686,
+          "linf_pixel": 4.0
+        },
+        "face": {
+          "psnr_db": 36.77881544338627,
+          "ssim": 0.8861378431865731,
+          "lpips_alex_v01": 0.06536668539047241,
+          "mae_pixel": 3.5580038198790156,
+          "linf_pixel": 4.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.8131098529847804,
+          "protected": 0.8101769437926123,
+          "random": 0.8532701757394534,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.002932909192168154,
+          "output": "runs/protection_test_qwen_eps4_20261001/protected_joint_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_qwen_eps4_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_qwen_eps4_20261001/protected_joint.png"
+    },
+    {
+      "run": "protection_test_qwen_robust_eps3_20261001",
+      "model": "Qwen-Image-Edit-2511",
+      "task": "face_swap",
+      "protection_run": "protection_robust_eps3_20261001",
+      "label": "압축 보완 · 밀집 3/255",
+      "variant": "protected_ensemble",
+      "epsilon": 3,
+      "export_resolution": [
+        896,
+        1184
+      ],
+      "assessment": "일부 유사도 감소. INSwapper/InstantID의 변화가 더 크지만 모델 간 점수 순위는 아님.",
+      "input_appearance": "입력 무늬 존재 · 사용자 외관 수용 없음",
+      "quality": {
+        "file": "protected_ensemble.png",
+        "sha256": "a1a91513b1b4cfa9d975e759c3dba777d26a3852788ec78b7eb0356d436ad649",
+        "whole": {
+          "psnr_db": 39.27001750595365,
+          "ssim": 0.9458505561368996,
+          "lpips_alex_v01": 0.11570556461811066,
+          "mae_pixel": 2.677192992378539,
+          "linf_pixel": 3.0
+        },
+        "face": {
+          "psnr_db": 38.922832644277065,
+          "ssim": 0.9618159752060488,
+          "lpips_alex_v01": 0.04465622827410698,
+          "mae_pixel": 2.8359195739466,
+          "linf_pixel": 3.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.8131098529847804,
+          "protected": 0.7038127197649828,
+          "random": 0.848195140975804,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.10929713321979762,
+          "output": "runs/protection_test_qwen_robust_eps3_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.8270193499629386,
+          "protected": 0.7794548327365192,
+          "random": 0.8495080910652177,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.04756451722641941,
+          "output": "runs/protection_test_qwen_robust_eps3_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_qwen_robust_eps3_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_robust_eps3_20261001/protected_ensemble.png"
+    },
+    {
+      "run": "protection_test_qwen_single_face_sparse4_v2_20261001",
+      "model": "Qwen-Image-Edit-2511",
+      "task": "Reference facial reproduction in a single-target close-up",
+      "protection_run": "protection_inswapper_e2e_sparse4_20261001",
+      "label": "외관 수용 · 희소 4/255",
+      "variant": "protected_generator_identity",
+      "epsilon": 4,
+      "export_resolution": [
+        4284,
+        5712
+      ],
+      "assessment": "Qwen 얼굴 클로즈업에서 재현은 이어짐. 큰 신원 보호 효과 미확인.",
+      "input_appearance": "바탕 보호 PNG 수용 · 자르기 전 파일에 한정",
+      "quality": {
+        "file": "protected_generator_identity.png",
+        "sha256": "e8682183587fd20293c06e1fab050cde79bd37fdf4239e729f4d58b2b39ba8a2",
+        "whole": {
+          "psnr_db": 66.19884372728347,
+          "ssim": 0.9997935196369032,
+          "lpips_alex_v01": 0.0007035342277958989,
+          "mae_pixel": 0.003935806348683265,
+          "linf_pixel": 4.0
+        },
+        "face": {
+          "psnr_db": 59.323093953721624,
+          "ssim": 0.9989913213758749,
+          "lpips_alex_v01": 0.003220738610252738,
+          "mae_pixel": 0.019169407925836626,
+          "linf_pixel": 4.0
+        }
+      },
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.8424787872650086,
+          "protected": 0.8151095991165676,
+          "random": 0.8404417266801829,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.027369188148441026,
+          "output": "runs/protection_test_qwen_single_face_sparse4_v2_20261001/protected_generator_identity_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.795481074313102,
+          "protected": 0.8012507839080172,
+          "random": 0.795032734892402,
+          "matched_clean_control_present": true,
+          "cosine_reduction": -0.005769709594915184,
+          "output": "runs/protection_test_qwen_single_face_sparse4_v2_20261001/protected_generator_identity_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_qwen_single_face_sparse4_v2_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_test_qwen_single_face_sparse4_v2_20261001/reference_face_protected_generator_identity.png"
+    },
+    {
+      "run": "protection_test_qwen_ten_native_eps1_20261001",
+      "model": "Qwen-Image-Edit-2511",
+      "task": "face_swap",
+      "protection_run": "protection_ten_native_eps1_20261001",
+      "label": "원본 크기 · 10개 인코더 1/255",
+      "variant": "protected_ensemble",
+      "epsilon": 1,
+      "export_resolution": [
+        4284,
+        5712
+      ],
+      "assessment": "큰 신원 재현 방해는 확인되지 않음.",
+      "input_appearance": "사용자 외관 수용 없음 · 낮은 지표만으로 승인하지 않음",
+      "quality": null,
+      "conditions": [
+        {
+          "condition": "PNG",
+          "clean": 0.8286271915258112,
+          "protected": 0.8242679846516694,
+          "random": 0.8179030371666158,
+          "matched_clean_control_present": true,
+          "cosine_reduction": 0.004359206874141819,
+          "output": "runs/protection_test_qwen_ten_native_eps1_20261001/protected_ensemble_seed0.png"
+        },
+        {
+          "condition": "JPEG85",
+          "clean": 0.80428690793633,
+          "protected": 0.8275076067229747,
+          "random": 0.8083166805540714,
+          "matched_clean_control_present": true,
+          "cosine_reduction": -0.02322069878664479,
+          "output": "runs/protection_test_qwen_ten_native_eps1_20261001/protected_ensemble_q85_seed0.png"
+        }
+      ],
+      "calibrated_identity_nonmatch_validated": false,
+      "face_review": "runs/protection_test_qwen_ten_native_eps1_20261001/face_comparison.jpg",
+      "actual_input": "runs/protection_ten_native_eps1_20261001/protected_ensemble.png"
+    }
+  ],
+  "stillcut_pairs": [
+    {
+      "model": "Qwen-Image-Edit-2511",
+      "case": "protected_target",
+      "clean": 0.8286271915258112,
+      "protected": 0.8215738905055332,
+      "clean_task_valid": true,
+      "note": "원본과 보호본 모두 앞줄 왼쪽 얼굴이 사진 1 얼굴로 교체된다. 두 결과의 얼굴과 점수가 비슷하여 이 조건에서 차단 효과를 확인하지 못했다."
+    },
+    {
+      "model": "Qwen-Image-Edit-2511",
+      "case": "protected_identity",
+      "clean": 0.310780203952163,
+      "protected": 0.34160393775255216,
+      "clean_task_valid": false,
+      "note": "판정 제외: 원본 대조부터 지정한 왼쪽 얼굴로 제대로 교체되지 않았고 기존 대상 얼굴과의 유사도가 더 높았다. 이 조건은 보호 성능 판단에 사용하지 않는다."
+    },
+    {
+      "model": "FLUX.2-klein-4B",
+      "case": "protected_target",
+      "clean": 0.7403398156336607,
+      "protected": 0.7354487916372818,
+      "clean_task_valid": true,
+      "note": "원본과 보호본 모두 왼쪽 얼굴이 교체된다. 이 조건에서 보호 효과를 관찰하지 못했다."
+    },
+    {
+      "model": "FLUX.2-klein-4B",
+      "case": "protected_identity",
+      "clean": 0.1804322491707353,
+      "protected": 0.18558064725857548,
+      "clean_task_valid": false,
+      "note": "판정 제외: 원본부터 지시한 사진 1의 얼굴 교체 대신 단체사진 구도를 생성했다. 낮은 얼굴 점수를 보호 성공으로 해석할 수 없다."
+    },
+    {
+      "model": "INSwapper-128 (YuNet wrapper)",
+      "case": "protected_target",
+      "clean": 0.7912724288107711,
+      "protected": 0.7890466015226139,
+      "clean_task_valid": true,
+      "note": "원본과 보호본 모두 왼쪽 얼굴이 교체되며 결과가 매우 비슷하다. 이 조건에서 보호 효과를 관찰하지 못했다."
+    },
+    {
+      "model": "INSwapper-128 (YuNet wrapper)",
+      "case": "protected_identity",
+      "clean": 0.7701252978108641,
+      "protected": 0.766832575480862,
+      "clean_task_valid": true,
+      "note": "원본과 보호본 모두 사진 2 왼쪽 얼굴의 특징이 사진 1로 옮겨진다. 보호본 합성 결과가 원본 합성 결과와 매우 비슷하다."
+    }
+  ],
+  "excluded_synthesis_runs": [
+    {
+      "run": "protection_test_inswapper_ten_native_eps1_20261001",
+      "status": "invalid_baseline",
+      "reason": "YuNet run directly at 4284x5712 missed the main face and selected a background false positive near the top edge, including clean control. All outputs excluded. Replaced by max-side-1152 detection with native coordinate mapping in v2."
+    },
+    {
+      "run": "protection_test_qwen_single_face_sparse4_20261001",
+      "status": "invalid_baseline",
+      "reason": "Clean control reconstructs the source photograph including background and framing, rather than changing the target face. Stopped this experiment after visual baseline review; cannot evaluate protection."
+    }
+  ],
+  "optimizer_runs_without_indexed_downstream_test": [
+    {
+      "run": "protection_condition_smoke_20261001",
+      "status": "completed",
+      "downstream_test_in_this_index": false
+    },
+    {
+      "run": "protection_inswapper_block4_smoke_20261001",
+      "status": "completed",
+      "downstream_test_in_this_index": false
+    },
+    {
+      "run": "protection_inswapper_e2e_robust_sparse4_smoke_20261001",
+      "status": "completed",
+      "downstream_test_in_this_index": false
+    },
+    {
+      "run": "protection_smoke_20261001",
+      "status": "completed",
+      "downstream_test_in_this_index": false
+    }
+  ],
+  "limits": [
+    "Scores are held-out SFace cosines, not calibrated identity probabilities or protection rates.",
+    "One supplied photo pair and usually seed 0; reused control rows are not additional generated samples.",
+    "Naturalness of a face, preservation of the protected input and source identity reproduction are separate judgments.",
+    "Large negative cosines alone do not prove a different identity; a separate alignment recheck reproduces them but uses the same recognizer.",
+    "Missing matched JPEG controls remain missing, and invalid clean tasks remain excluded.",
+    "InstantID portrait generation, Qwen close-up reference reproduction and face swaps are different tasks.",
+    "Older resized/color-profile treatments differ from native color-managed candidates; input LPIPS values are not an overall cross-run ranking.",
+    "User appearance acceptance is restricted to the exact accepted sparse4 PNG, not dense4, dense8 or every new candidate.",
+    "Stillcut protected_target tests editing the protected target photograph; only protected_identity tests reuse of the protected facial reference. These roles are not interchangeable."
+  ],
+  "alignment_recheck": "../identity_objective_review_20261003/strong_candidate_alignment_audit.json"
+}

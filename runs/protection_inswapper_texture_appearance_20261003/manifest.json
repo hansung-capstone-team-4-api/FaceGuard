@@ -1,0 +1,519 @@
+{
+  "status": "completed",
+  "arguments": {
+    "run_name": "protection_inswapper_texture_appearance_20261003",
+    "steps": 96,
+    "step_size": 0.2,
+    "epsilon": 4,
+    "changed_fraction": 0.001,
+    "modes": [
+      "generator_identity"
+    ],
+    "eot_shift": 0.75,
+    "training_views": [
+      "raw"
+    ],
+    "warm_start": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/runs/protection_inswapper_e2e_sparse4_20261001/protected_generator_identity.png",
+    "robust_objective": "mean",
+    "block_size": 1,
+    "random_start": false,
+    "placement_profile": "texture",
+    "texture_fraction": 0.5,
+    "input": "/data/VI001/vi004/workspace/PROJECTS/딥페이크/inputs/딥페이크 사진1.jpg",
+    "quality_profile": "face_sparse_luma",
+    "robust": false
+  },
+  "gpu_uuid": "GPU-9f64c4fb-e069-aae0-062c-4b0004239391",
+  "model_revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+  "model_revision_role": "Qwen evaluation compatibility revision only; it is not the INSwapper optimizer revision.",
+  "optimizer_model_sha256": {
+    "buffalo_l": "4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43",
+    "inswapper_128": "e4a3f08c753cb72d04e10aa0f7dbe3deebbf39567d4ead6dce08e98aa49e16af"
+  },
+  "source_sha256": "7aaa20bea404d66f4516a113050098923b48d9c1fe31e23f942d7207b71b32cb",
+  "target_sha256": "bda7a978b1f3eccb37f96b8b0a21d5fd01324c3829f52fe531c51ceef51207c7",
+  "source_icc_sha256": "0ff6958f98684c61f6bbdce1368ddeaf3873baf84545baba482e920d92a914c0",
+  "export_size": [
+    4284,
+    5712
+  ],
+  "roi_xyxy": [
+    1431,
+    1852,
+    3000,
+    4079
+  ],
+  "quality_constraint": {
+    "png_max_channel_change": 4,
+    "shared_rgb_delta": true,
+    "eligible_fraction": 0.14279253368013872,
+    "maximum_changed_pixels": 24470,
+    "mask_kind": "clean-face bounding rectangle; updates start at sampled face pixels",
+    "human_acceptance": "pending; prior dense epsilon2 was rejected, sparse higher amplitude is not presumed acceptable",
+    "candidate_placement_mask": "candidate_placement_mask.png",
+    "global_mean_absolute_channel_change_upper_bound": 0.004
+  },
+  "algorithm": "native quantized shared-luma perturbation, exact fresh YuNet/OpenCV forward views, differentiable bilinear warp surrogate, momentum projected ascent",
+  "tf32_enabled": false,
+  "generator_conversion_check": {
+    "model_sha256": "e4a3f08c753cb72d04e10aa0f7dbe3deebbf39567d4ead6dce08e98aa49e16af",
+    "onnx_torch_relative_l2": 1.2815254422093858e-06,
+    "max_abs_error": 6.020069122314453e-06,
+    "latent_gradient_max_abs": 0.012080342508852482,
+    "device": "cuda",
+    "tf32_enabled": false,
+    "cuda_peak_gib": 0.8472123146057129,
+    "scope": "Full INSwapper generator conversion on a target face and random normalized latent; not a protection result."
+  },
+  "clean_generator_arcface_cosine_to_source": 0.9178284406661987,
+  "clean_generator_arcface_cosine_to_target": 0.22586320340633392,
+  "scope": "Encoder loss is reference-specific. Generator losses also depend on the supplied target photograph and INSwapper. Not universal or proof of transfer to Qwen/other models. SFace is never used in optimization.",
+  "transform_gradient": "Exact PIL JPEG85 and Lanczos resize forward, fresh face detection in each transformed view. JPEG backward uses identity BPDA; resize backward uses antialiased bilinear interpolation and bilinear alignment, a surrogate for PIL Lanczos. Raw alignment uses the existing bilinear surrogate.",
+  "robust_objective_note": "soft_worst uses negative log-mean-exp of per-transform protection losses at temperature 0.05, focusing gradients and saved-candidate selection on transformations where protection is weakest. It does not establish actual synthesis failure.",
+  "target_image_objective": "generator_target_image minimizes 100x RGB MSE in a fixed central face ellipse against a same-target, target-identity INSwapper output. This compares rendered faces directly; it does not optimize SFace. Target photograph remains part of the optimization.",
+  "comparison_note": "Compare the requested loss modes with the same face ROI, initialization and steps. A warm-start run includes the previous PNG as a separately synthesized control. Compared with the prior ten-encoder experiment, mask placement also changed. Amplitude-versus-area pilots compare different pointwise bounds at the same global absolute-change bound; prior visual acceptance applies only to the reviewed PNG.",
+  "progress": [
+    {
+      "mode": "generator_identity",
+      "step": 1,
+      "loss": 0.11761967092752457,
+      "best_loss": 0.11761967092752457,
+      "transform_losses": {
+        "raw": 0.11761967341105145
+      },
+      "transform_weights": [
+        1.0
+      ],
+      "seconds": 0.9740581540008861,
+      "views": [
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9785121083259583,
+          "generated_source_cosine": 0.8866205215454102,
+          "generated_target_cosine": 0.23461656272411346
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9721439480781555,
+          "generated_source_cosine": 0.8892762064933777,
+          "generated_target_cosine": 0.2406090348958969
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9693151712417603,
+          "generated_source_cosine": 0.8712442517280579,
+          "generated_target_cosine": 0.2204163372516632
+        }
+      ]
+    },
+    {
+      "mode": "generator_identity",
+      "step": 16,
+      "loss": 0.16137392818927765,
+      "best_loss": 0.16137392818927765,
+      "transform_losses": {
+        "raw": 0.1613739331563314
+      },
+      "transform_weights": [
+        1.0
+      ],
+      "seconds": 13.21930346100089,
+      "views": [
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9625425934791565,
+          "generated_source_cosine": 0.8470532894134521,
+          "generated_target_cosine": 0.24021436274051666
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9518933296203613,
+          "generated_source_cosine": 0.8431438207626343,
+          "generated_target_cosine": 0.24924160540103912
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9457067251205444,
+          "generated_source_cosine": 0.8256810903549194,
+          "generated_target_cosine": 0.21675202250480652
+        }
+      ]
+    },
+    {
+      "mode": "generator_identity",
+      "step": 32,
+      "loss": 0.18582160770893097,
+      "best_loss": 0.18582160770893097,
+      "transform_losses": {
+        "raw": 0.18582161267598468
+      },
+      "transform_weights": [
+        1.0
+      ],
+      "seconds": 26.29691374400136,
+      "views": [
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9512618780136108,
+          "generated_source_cosine": 0.8241496682167053,
+          "generated_target_cosine": 0.24076855182647705
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9373648166656494,
+          "generated_source_cosine": 0.8151348829269409,
+          "generated_target_cosine": 0.2511330842971802
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9339814186096191,
+          "generated_source_cosine": 0.8032506108283997,
+          "generated_target_cosine": 0.2141198068857193
+        }
+      ]
+    },
+    {
+      "mode": "generator_identity",
+      "step": 48,
+      "loss": 0.19681669771671295,
+      "best_loss": 0.19681669771671295,
+      "transform_losses": {
+        "raw": 0.19681670268376666
+      },
+      "transform_weights": [
+        1.0
+      ],
+      "seconds": 39.78139629100042,
+      "views": [
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9451735615730286,
+          "generated_source_cosine": 0.8113986253738403,
+          "generated_target_cosine": 0.23838895559310913
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9343138933181763,
+          "generated_source_cosine": 0.8058783411979675,
+          "generated_target_cosine": 0.253612756729126
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9272887706756592,
+          "generated_source_cosine": 0.7922729253768921,
+          "generated_target_cosine": 0.21467678248882294
+        }
+      ]
+    },
+    {
+      "mode": "generator_identity",
+      "step": 64,
+      "loss": 0.198716402053833,
+      "best_loss": 0.19897323846817017,
+      "transform_losses": {
+        "raw": 0.198716402053833
+      },
+      "transform_weights": [
+        1.0
+      ],
+      "seconds": 52.31441830100084,
+      "views": [
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9457203149795532,
+          "generated_source_cosine": 0.81150221824646,
+          "generated_target_cosine": 0.2423551082611084
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9326620697975159,
+          "generated_source_cosine": 0.8028582334518433,
+          "generated_target_cosine": 0.2537892758846283
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9261883497238159,
+          "generated_source_cosine": 0.7894903421401978,
+          "generated_target_cosine": 0.21191486716270447
+        }
+      ]
+    },
+    {
+      "mode": "generator_identity",
+      "step": 80,
+      "loss": 0.2000400573015213,
+      "best_loss": 0.20132899284362793,
+      "transform_losses": {
+        "raw": 0.20004006226857507
+      },
+      "transform_weights": [
+        1.0
+      ],
+      "seconds": 64.54987215800065,
+      "views": [
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9443142414093018,
+          "generated_source_cosine": 0.8099789619445801,
+          "generated_target_cosine": 0.24310731887817383
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9329401254653931,
+          "generated_source_cosine": 0.8025178909301758,
+          "generated_target_cosine": 0.25244513154029846
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9252777695655823,
+          "generated_source_cosine": 0.787382960319519,
+          "generated_target_cosine": 0.20954693853855133
+        }
+      ]
+    },
+    {
+      "mode": "generator_identity",
+      "step": 96,
+      "loss": 0.20161469280719757,
+      "best_loss": 0.20161469280719757,
+      "transform_losses": {
+        "raw": 0.20161469777425128
+      },
+      "transform_weights": [
+        1.0
+      ],
+      "seconds": 76.67166927700055,
+      "views": [
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9429497718811035,
+          "generated_source_cosine": 0.8080425262451172,
+          "generated_target_cosine": 0.24086995422840118
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9336901903152466,
+          "generated_source_cosine": 0.8013947606086731,
+          "generated_target_cosine": 0.250834584236145
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9246601462364197,
+          "generated_source_cosine": 0.7857186198234558,
+          "generated_target_cosine": 0.21080264449119568
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "random.png",
+      "sha256": "99cdda9cc32d0d6c9e2e77d27872acdc53ea94a3a0e9f84896db2c7261969638",
+      "linf_pixel": 4.0,
+      "mae_pixel": 0.003999966196715832,
+      "psnr_db": 66.0896404837244,
+      "changed_pixel_fraction": 0.0009999914998679211
+    },
+    {
+      "file": "random_q85.jpg",
+      "sha256": "0a84fa48972e2ad60fde04a937b0130c0adee98e1d4e6fbbc40e5a7831afe8c1",
+      "linf_pixel": 17.0,
+      "mae_pixel": 0.8712195158004761,
+      "psnr_db": 46.03720049247785,
+      "changed_pixel_fraction": 0.68967893529961
+    },
+    {
+      "file": "previous.png",
+      "sha256": "e8682183587fd20293c06e1fab050cde79bd37fdf4239e729f4d58b2b39ba8a2",
+      "linf_pixel": 4.0,
+      "mae_pixel": 0.003935806453227997,
+      "psnr_db": 66.19884375958753,
+      "changed_pixel_fraction": 0.0009998689018090898
+    },
+    {
+      "file": "previous_q85.jpg",
+      "sha256": "c96c4fbc51c56a4a64ead90e990504ea6f213a404a73059714bf8835ae252b9e",
+      "linf_pixel": 17.0,
+      "mae_pixel": 0.8728277087211609,
+      "psnr_db": 46.02748915283891,
+      "changed_pixel_fraction": 0.6903827298893414
+    },
+    {
+      "file": "clean_q85.jpg",
+      "sha256": "dcbce4da658efd175e0fafd8a5e8a5bf3ebbc57101ea5467ad5692cf46dd105c"
+    },
+    {
+      "file": "protected_generator_identity.png",
+      "sha256": "fe99fbe956046dd677f43b3366e5742ec9f1fac19dc5f4f4016ec76012159243",
+      "linf_pixel": 4.0,
+      "mae_pixel": 0.0037516639567911625,
+      "psnr_db": 66.47001163869808,
+      "changed_pixel_fraction": 0.000988222086220109
+    },
+    {
+      "file": "protected_generator_identity_q85.jpg",
+      "sha256": "8d0742e9f62a748e49b913f69d69e86a20461b8945ca46d7eb4d2f1a1301f5a4",
+      "linf_pixel": 17.0,
+      "mae_pixel": 0.8720924258232117,
+      "psnr_db": 46.02167899916945,
+      "changed_pixel_fraction": 0.6896628749539031
+    },
+    {
+      "file": "clean_q70.jpg",
+      "sha256": "fc9bb4b4a9c39a2c44eab42dc1610563ec85c48ba18ae0cc5162e065518d64ee",
+      "size": [
+        4284,
+        5712
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "clean_resize1152.png",
+      "sha256": "65e46dbaa56b2b13077f630a4dc9f0be06c1aa7dc05c023539d3e8f8b2c39b9f",
+      "size": [
+        864,
+        1152
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "clean_resize2304.png",
+      "sha256": "a2edc7768588c9243c643cc8f5221e2d6927b48ddd7a6620c90fb5c71f5d2616",
+      "size": [
+        1728,
+        2304
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "random_q70.jpg",
+      "sha256": "84f949e869045845bb21ea4e91fa9415cd53c5be98fb7461935ff1602194f64f",
+      "size": [
+        4284,
+        5712
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "random_resize1152.png",
+      "sha256": "5900aebb9efd20191c5dc32c26dd9cfb2337b856ee343956904938074319fe20",
+      "size": [
+        864,
+        1152
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "random_resize2304.png",
+      "sha256": "9a0814ca1fe84fd17a1492678ca51a4ae133b93e6b2acb5d28b42f481ffc6a3d",
+      "size": [
+        1728,
+        2304
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "previous_q70.jpg",
+      "sha256": "a01db7de539030f279d075df6e454e9fd549f3f19121473ae28489f0f4620af0",
+      "size": [
+        4284,
+        5712
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "previous_resize1152.png",
+      "sha256": "7a92dfcaf8b22462cf7230e44a1bf3bd997da8e199954312dfd28fe7b40fba87",
+      "size": [
+        864,
+        1152
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "previous_resize2304.png",
+      "sha256": "156e50b36f9bbf165cfd998c863ddeadb1f038e8c63220d24b63d251167243ab",
+      "size": [
+        1728,
+        2304
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "protected_generator_identity_q70.jpg",
+      "sha256": "a61c57a5b3cdf1a866d8565285e678a34385f57f6aa76be5540a51f9cd86cd53",
+      "size": [
+        4284,
+        5712
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "protected_generator_identity_resize1152.png",
+      "sha256": "b29ab1866a1eba2724e5afae39ce8cc3ae7e00bd7e8a5f8e5bcd9d12ac0909b8",
+      "size": [
+        864,
+        1152
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "protected_generator_identity_resize2304.png",
+      "sha256": "86c87a9a7241c5eed50d4e88be40b2f6b85f4a4c7756dd83c5f7e4f5e35a2dca",
+      "size": [
+        1728,
+        2304
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    }
+  ],
+  "candidate_placement": {
+    "profile": "texture",
+    "texture_definition": "9x9 luminance standard deviation on the clean native face crop after source ICC to sRGB conversion; minimum 3 of 255",
+    "threshold_srgb_pixel": 3.0,
+    "eligible_face_roi_fraction": 0.270950439346991,
+    "highest_fraction_requested": 0.5,
+    "cell_size": null,
+    "rule": "No candidate changes outside the texture mask",
+    "scope": "Applies to random and new protected candidates. The previous accepted PNG is an unchanged comparison control and is not constrained to this new placement mask. No human invisibility guarantee."
+  },
+  "initialization": "Random candidate follows the new texture/cell rules; optimizer warm start is projected into the new constraints. Original accepted PNG remains a separate unchanged control.",
+  "sparse_projection": "Hard top-k of abs(shadow delta)*abs(momentum); dense shadow variables retain updates outside the current support; straight-through backward approximates discrete quantization and support selection. The exact saved PNG is separately audited.",
+  "peak_cuda_gib": 1.3508648872375488,
+  "stress_conditions": [
+    {
+      "suffix": "",
+      "label": "PNG"
+    },
+    {
+      "suffix": "_q85",
+      "label": "JPEG85 (미사용 검증 조건)"
+    },
+    {
+      "suffix": "_q70",
+      "label": "JPEG70 (미사용 조건)"
+    },
+    {
+      "suffix": "_resize1152",
+      "label": "긴 변 1152 (미사용 검증 조건)"
+    },
+    {
+      "suffix": "_resize2304",
+      "label": "긴 변 2304 (미사용 조건)"
+    }
+  ],
+  "stress_control_bases": [
+    "clean",
+    "random",
+    "previous",
+    "protected_generator_identity"
+  ],
+  "previous_candidate_human_review": {
+    "source": "User feedback in this conversation",
+    "user_statement": "눈에 거슬리지는않아",
+    "appearance_accepted_by_user": true,
+    "scope": "Only the reviewed sparse4 candidate PNG; does not automatically approve new optimized variants",
+    "artifact": "protected_generator_identity.png",
+    "artifact_sha256": "e8682183587fd20293c06e1fab050cde79bd37fdf4239e729f4d58b2b39ba8a2"
+  }
+}

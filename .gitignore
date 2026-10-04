@@ -1,0 +1,51 @@
+# Local environments, credentials and original photographs
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.pem
+*.key
+inputs/**
+!inputs/README.md
+logs/
+.cache/
+.DS_Store
+
+# Weights and large runtime artifacts stay outside Git
+*.safetensors
+*.onnx
+*.pt
+*.pth
+*.bin
+*.npy
+*.npz
+*.zip
+*.tar
+*.gz
+!third_party/PuLID_encoders/eva_clip/bpe_simple_vocab_16e6.txt.gz
+
+# Retain only the original model source/provenance records
+models/**
+!models/**/
+!models/model_manifest.json
+!models/**/manifest.json
+!models/**/source_manifest.json
+!models/encoders/*_manifest.json
+!models/encoders/*.source.json
+
+# All experiment numeric records and code snapshots; no images/logs/HTML
+runs/**
+!runs/**/
+!runs/**/*.json
+!runs/**/*.csv
+!runs/**/*.py
+
+# The deck embeds its selected photos; local render assets and old revisions do not travel
+presentations/**/assets/
+presentations/**/revisions/
+presentations/**/검수_*.jpg
+results.html
+*.log
+*.tmp

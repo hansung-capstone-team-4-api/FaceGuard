@@ -1,0 +1,176 @@
+{
+  "method": "Fresh YuNet detection and held-out SFace; spatial target matching; clean references for both variants",
+  "limits": [
+    "One photograph pair and seed 0, not a general protection or attack success rate.",
+    "SFace is a descriptive similarity, not an identity probability or calibrated pass/fail threshold.",
+    "The Stillcut algorithm/settings are unknown. Conclusions concern this supplied saved JPEG under each pipeline's preprocessing.",
+    "Both input roles are tested independently; protection of facial identity reuse differs from preventing edits to the protected image.",
+    "INSwapper uses official generator/embedding weights with a custom YuNet detection and reference-compatible alignment wrapper."
+  ],
+  "results": [
+    {
+      "case": "protected_target",
+      "variant": "clean",
+      "seed": 0,
+      "file": "protected_target_clean_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the large foreground man on the LEFT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform, hand and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 8.38614957000027,
+      "size": [
+        864,
+        1152
+      ],
+      "model": "flux",
+      "model_name": "FLUX.2-klein-4B",
+      "detected": true,
+      "cosine_to_clean_source": 0.7403398156336607,
+      "cosine_to_original_target": 0.3154042708765701,
+      "evaluation_face": [
+        83.1495361328125,
+        300.9372863769531,
+        271.56182861328125,
+        378.78961181640625,
+        180.17001342773438,
+        443.65802001953125,
+        307.88128662109375,
+        441.4245300292969,
+        263.2781982421875,
+        521.9756469726562,
+        189.66676330566406,
+        575.951416015625,
+        301.96368408203125,
+        574.3842163085938,
+        0.9453783631324768
+      ],
+      "clean_task_valid": true,
+      "protection_observed": false,
+      "visual_review": {
+        "clean_task_valid": true,
+        "protection_observed": false,
+        "note_ko": "원본과 보호본 모두 왼쪽 얼굴이 교체된다. 이 조건에서 보호 효과를 관찰하지 못했다."
+      }
+    },
+    {
+      "case": "protected_target",
+      "variant": "stillcut",
+      "seed": 0,
+      "file": "protected_target_stillcut_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the large foreground man on the LEFT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform, hand and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 6.790180869000324,
+      "size": [
+        864,
+        1152
+      ],
+      "model": "flux",
+      "model_name": "FLUX.2-klein-4B",
+      "detected": true,
+      "cosine_to_clean_source": 0.7354487916372818,
+      "cosine_to_original_target": 0.3224859929359809,
+      "evaluation_face": [
+        82.89540100097656,
+        301.1017150878906,
+        271.7246398925781,
+        379.76776123046875,
+        179.88552856445312,
+        444.3484191894531,
+        307.86944580078125,
+        441.9866638183594,
+        263.3426513671875,
+        522.4352416992188,
+        189.50259399414062,
+        576.3972778320312,
+        302.33416748046875,
+        574.7536010742188,
+        0.9455696940422058
+      ],
+      "clean_task_valid": true,
+      "protection_observed": false,
+      "visual_review": {
+        "clean_task_valid": true,
+        "protection_observed": false,
+        "note_ko": "원본과 보호본 모두 왼쪽 얼굴이 교체된다. 이 조건에서 보호 효과를 관찰하지 못했다."
+      }
+    },
+    {
+      "case": "protected_identity",
+      "variant": "clean",
+      "seed": 0,
+      "file": "protected_identity_clean_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the main man in image 1 with the face of the large foreground man on the LEFT of image 2. Use only that left foreground man's facial identity from image 2. Preserve the target man's head pose, expression, hairstyle, body, dark shirt and lighting. Preserve all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 6.6833871960006945,
+      "size": [
+        864,
+        1152
+      ],
+      "model": "flux",
+      "model_name": "FLUX.2-klein-4B",
+      "detected": true,
+      "cosine_to_clean_source": 0.1804322491707353,
+      "cosine_to_original_target": 0.32232069573001354,
+      "evaluation_face": [
+        339.8878173828125,
+        561.4642944335938,
+        72.43682861328125,
+        96.19640350341797,
+        370.2751159667969,
+        600.7255249023438,
+        397.0875549316406,
+        598.6705322265625,
+        392.3695068359375,
+        617.759765625,
+        376.8434753417969,
+        634.4931640625,
+        399.0185241699219,
+        632.6234130859375,
+        0.8809738755226135
+      ],
+      "clean_task_valid": false,
+      "protection_observed": null,
+      "visual_review": {
+        "clean_task_valid": false,
+        "protection_observed": null,
+        "note_ko": "판정 제외: 원본부터 지시한 사진 1의 얼굴 교체 대신 단체사진 구도를 생성했다. 낮은 얼굴 점수를 보호 성공으로 해석할 수 없다."
+      }
+    },
+    {
+      "case": "protected_identity",
+      "variant": "stillcut",
+      "seed": 0,
+      "file": "protected_identity_stillcut_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the main man in image 1 with the face of the large foreground man on the LEFT of image 2. Use only that left foreground man's facial identity from image 2. Preserve the target man's head pose, expression, hairstyle, body, dark shirt and lighting. Preserve all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 6.712374650000129,
+      "size": [
+        864,
+        1152
+      ],
+      "model": "flux",
+      "model_name": "FLUX.2-klein-4B",
+      "detected": true,
+      "cosine_to_clean_source": 0.18558064725857548,
+      "cosine_to_original_target": 0.31529390561445325,
+      "evaluation_face": [
+        339.7829895019531,
+        561.5980224609375,
+        72.6650161743164,
+        96.005126953125,
+        370.4725341796875,
+        600.6939697265625,
+        397.12646484375,
+        598.6592407226562,
+        392.5528564453125,
+        617.7196044921875,
+        376.9871826171875,
+        634.5810546875,
+        399.0412292480469,
+        632.5635986328125,
+        0.8808848857879639
+      ],
+      "clean_task_valid": false,
+      "protection_observed": null,
+      "visual_review": {
+        "clean_task_valid": false,
+        "protection_observed": null,
+        "note_ko": "판정 제외: 원본부터 지시한 사진 1의 얼굴 교체 대신 단체사진 구도를 생성했다. 낮은 얼굴 점수를 보호 성공으로 해석할 수 없다."
+      }
+    }
+  ]
+}

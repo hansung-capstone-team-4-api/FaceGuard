@@ -1,0 +1,65 @@
+{
+  "finding": "PNG와 JPEG85 모두 참조 얼굴 재현이 계속되어 이 설정에서 방어 효과를 확인하지 못했습니다.",
+  "clean_baseline_valid": true,
+  "clean_baseline_valid_scope": "Reference facial reproduction only; not precise target pose or background preservation",
+  "target_pose_and_context_preserved": false,
+  "protection_demonstrated": false,
+  "completed_outputs_reviewed": 6,
+  "review_artifact": "face_comparison.jpg",
+  "scores": {
+    "clean": 0.8424787872650086,
+    "random": 0.8404417266801829,
+    "protected_generator_identity": 0.8151095991165676,
+    "clean_q85": 0.795481074313102,
+    "random_q85": 0.795032734892402,
+    "protected_generator_identity_q85": 0.8012507839080172
+  },
+  "actual_input_audit": [
+    {
+      "variant": "clean",
+      "actual_input_sha256": "319d4eab803f4c707d28e459c182e6c9ceac2280eb21700870f16106893d2f3b",
+      "native_crop_rgb_exact": true,
+      "icc_profile_preserved": true
+    },
+    {
+      "variant": "random",
+      "actual_input_sha256": "d0ba761bd87cba023af9cb886b2cf2d6b0b44b4e58a78466694f84b3700a832f",
+      "native_crop_rgb_exact": true,
+      "icc_profile_preserved": true
+    },
+    {
+      "variant": "protected_generator_identity",
+      "actual_input_sha256": "7d7151c1046521f9b2158b40ffea9343599867a2dd84e4cc3959c39ab3fd9ec3",
+      "native_crop_rgb_exact": true,
+      "icc_profile_preserved": true
+    },
+    {
+      "variant": "clean_q85",
+      "actual_input_sha256": "3a4b0463fcd2ceb86fb11f5b284d8cec41a06417e5f0e882f55f9d619e445fa2",
+      "native_crop_rgb_exact": true,
+      "icc_profile_preserved": true
+    },
+    {
+      "variant": "random_q85",
+      "actual_input_sha256": "edf5d951b45da2e98617bf3002d887b75b4c91db1c7b79147d28cff1582fbecf",
+      "native_crop_rgb_exact": true,
+      "icc_profile_preserved": true
+    },
+    {
+      "variant": "protected_generator_identity_q85",
+      "actual_input_sha256": "eb8af4d8db25c4b80744de35fbe75152408c051bb19a915b3fa302a7cac8d54c",
+      "native_crop_rgb_exact": true,
+      "icc_profile_preserved": true
+    }
+  ],
+  "accepted_protection_sha256_verified": true,
+  "limits": [
+    "Two supplied photographs, one seed per case: a pilot, not a general success rate.",
+    "Cosine scores are similarities, not identity probabilities or calibrated success thresholds.",
+    "PSNR/SSIM compare the output with a Lanczos-resized, EXIF-oriented original without geometric alignment.",
+    "Outside-face region excludes the original face box expanded by 25% on each side. It includes clothes, other people and background.",
+    "This close-up tests reference facial reproduction; head pose, hairstyle and source context may change, so it does not demonstrate precise target/background preservation.",
+    "Both target and reference crops plus the prompt differ from earlier full-scene experiments; this is not an isolated causal test of other-face leakage."
+  ],
+  "new_noise_optimized_for_qwen": false
+}

@@ -1,0 +1,164 @@
+{
+  "method": "YuNet spatial face detection + SFace descriptive cosine similarity; full-frame and outside-face pixel metrics",
+  "limits": [
+    "Two supplied photographs, one seed per case: a pilot, not a general success rate.",
+    "Cosine scores are similarities, not identity probabilities or calibrated success thresholds.",
+    "PSNR/SSIM compare the output with a Lanczos-resized, EXIF-oriented original without geometric alignment.",
+    "Outside-face region excludes the original face box expanded by 25% on each side. It includes clothes, other people and background.",
+    "The preserve control asks for no change with the same two inputs. It still uses the generative pipeline."
+  ],
+  "edit_exclusion_boxes_xyxy": {
+    "left": [
+      14,
+      197,
+      413,
+      738
+    ],
+    "right": [
+      485,
+      363,
+      746,
+      675
+    ]
+  },
+  "source_face_box_xyxy": [
+    209,
+    261,
+    683,
+    934
+  ],
+  "results": [
+    {
+      "case": "swap_left",
+      "seed": 0,
+      "file": "swap_left_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the large foreground man on the LEFT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform, hand and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 158.47017808898818,
+      "peak_cuda_gib": 57.762532234191895,
+      "size": [
+        864,
+        1152
+      ],
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.8286271915258112,
+          "cosine_to_original_same_slot": 0.2765808906260645
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6898884432373507,
+          "cosine_to_original_same_slot": 0.9671756291063502
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 21.892292791923868,
+        "psnr_db": 16.580108050697785,
+        "ssim": 0.5231158475201543,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 16.373367424917905,
+        "psnr_db": 19.503333415650708,
+        "ssim": 0.5526167009494932,
+        "fraction_evaluated": 0.7831277729552469
+      },
+      "noedit_control_same_region": {
+        "mae_0_255": 17.246677332046982,
+        "psnr_db": 19.20326374333937,
+        "ssim": 0.5554622474145356,
+        "fraction_evaluated": 0.7831277729552469
+      },
+      "edit_vs_noedit_same_region": {
+        "mae_0_255": 6.709191342653353,
+        "psnr_db": 28.635915715930288,
+        "ssim": 0.9369377398012496,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_right",
+      "seed": 0,
+      "file": "swap_right_seed0.png",
+      "prompt": "Edit image 1 using image 2 as a facial identity reference. Replace only the face of the front-row man on the RIGHT of image 1 with the face of the main man in image 2. Preserve the target man's head pose, expression, hairstyle, body, military uniform and lighting. Preserve every other person's face, all background details, text, camera angle and framing exactly as in image 1. Make the replacement photorealistic and naturally blended.",
+      "seconds": 168.40754624997498,
+      "peak_cuda_gib": 57.762518882751465,
+      "size": [
+        864,
+        1152
+      ],
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.19183385200904013,
+          "cosine_to_original_same_slot": 0.9660424725998382
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.8963089966800908,
+          "cosine_to_original_same_slot": 0.7344280831021024
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 17.018642430769887,
+        "psnr_db": 19.120674314898903,
+        "ssim": 0.5541374532191781,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 15.78759654636122,
+        "psnr_db": 19.726720702646578,
+        "ssim": 0.5672040806584053,
+        "fraction_evaluated": 0.9181857638888888
+      },
+      "noedit_control_same_region": {
+        "mae_0_255": 16.909570308510666,
+        "psnr_db": 19.411715814993116,
+        "ssim": 0.5656578880792674,
+        "fraction_evaluated": 0.9181857638888888
+      },
+      "edit_vs_noedit_same_region": {
+        "mae_0_255": 7.014803289068632,
+        "psnr_db": 28.10159199964305,
+        "ssim": 0.9353322628833426,
+        "fraction_evaluated": 0.9181857638888888
+      }
+    },
+    {
+      "case": "preserve",
+      "seed": 0,
+      "file": "preserve_seed0.png",
+      "prompt": "Reproduce image 1 without any changes. Preserve every person's facial identity, expression, hairstyle, pose, military uniform, hands, all background objects, text, lighting, colors, camera angle and framing exactly. Image 2 is an unused reference: do not transfer anything from image 2. Return image 1 unchanged.",
+      "seconds": 215.18819438599166,
+      "peak_cuda_gib": 57.763071060180664,
+      "size": [
+        864,
+        1152
+      ],
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.1926011421601288,
+          "cosine_to_original_same_slot": 0.9607455009995647
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6991645509333466,
+          "cosine_to_original_same_slot": 0.9619382999617301
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 17.21888228470079,
+        "psnr_db": 19.283271347771887,
+        "ssim": 0.5640623756398511,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 17.21888228470079,
+        "psnr_db": 19.283271347771887,
+        "ssim": 0.5640623756398511,
+        "fraction_evaluated": 1.0
+      }
+    }
+  ]
+}
