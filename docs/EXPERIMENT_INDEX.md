@@ -1,0 +1,75 @@
+# 실험별 전체 색인
+
+2026-10-04 보관 기록 기준입니다. README는 흐름과 해석, 이 문서는 실행별 원본 기록을 찾는 데 사용합니다. 전체 이미지·HTML 비교 화면은 로컬 보관본에 있고 Git에는 수치와 실행 코드 사본을 보존했습니다.
+
+## 보호·진단 실행 원장
+
+유효 38실행 / 저장 평가행 348개(재사용 표시 10행 포함) / 초기 무효 2실행 제외입니다. 대조군을 포함한 행 수이며 보호 성공 수·독립 인물 수가 아닙니다.
+
+| 실행 이름 | 상태 / 평가 포함 | 저장 평가행 | 재사용 표시 | 기록 |
+| --- | --- | ---: | ---: | --- |
+| `protection_test_flux_robust_eps2_20261001` | completed / 포함 | 6 | 1 | [manifest](../runs/protection_test_flux_robust_eps2_20261001/manifest.json) · [metrics.json](../runs/protection_test_flux_robust_eps2_20261001/metrics.json) · [metrics.csv](../runs/protection_test_flux_robust_eps2_20261001/metrics.csv) |
+| `protection_test_flux_robust_eps3_20261001` | completed / 포함 | 6 | 2 | [manifest](../runs/protection_test_flux_robust_eps3_20261001/manifest.json) · [metrics.json](../runs/protection_test_flux_robust_eps3_20261001/metrics.json) · [metrics.csv](../runs/protection_test_flux_robust_eps3_20261001/metrics.csv) |
+| `protection_test_flux_robust_eps4_20261001` | completed / 포함 | 6 | 1 | [manifest](../runs/protection_test_flux_robust_eps4_20261001/manifest.json) · [metrics.json](../runs/protection_test_flux_robust_eps4_20261001/metrics.json) · [metrics.csv](../runs/protection_test_flux_robust_eps4_20261001/metrics.csv) |
+| `protection_test_flux_robust_eps8_20261001` | completed / 포함 | 4 | 1 | [manifest](../runs/protection_test_flux_robust_eps8_20261001/manifest.json) · [metrics.json](../runs/protection_test_flux_robust_eps8_20261001/metrics.json) · [metrics.csv](../runs/protection_test_flux_robust_eps8_20261001/metrics.csv) |
+| `protection_test_flux_ten_native_eps1_20261001` | completed / 포함 | 6 | 0 | [manifest](../runs/protection_test_flux_ten_native_eps1_20261001/manifest.json) · [metrics.json](../runs/protection_test_flux_ten_native_eps1_20261001/metrics.json) · [metrics.csv](../runs/protection_test_flux_ten_native_eps1_20261001/metrics.csv) |
+| `protection_test_flux_transfer_eps16_20261001` | completed / 포함 | 5 | 0 | [manifest](../runs/protection_test_flux_transfer_eps16_20261001/manifest.json) · [metrics.json](../runs/protection_test_flux_transfer_eps16_20261001/metrics.json) · [metrics.csv](../runs/protection_test_flux_transfer_eps16_20261001/metrics.csv) |
+| `protection_test_instantid_robust_eps2_20261001` | completed / 포함 | 6 | 0 | [manifest](../runs/protection_test_instantid_robust_eps2_20261001/manifest.json) · [metrics.json](../runs/protection_test_instantid_robust_eps2_20261001/metrics.json) · [metrics.csv](../runs/protection_test_instantid_robust_eps2_20261001/metrics.csv) |
+| `protection_test_instantid_robust_eps3_20261001` | completed / 포함 | 6 | 0 | [manifest](../runs/protection_test_instantid_robust_eps3_20261001/manifest.json) · [metrics.json](../runs/protection_test_instantid_robust_eps3_20261001/metrics.json) · [metrics.csv](../runs/protection_test_instantid_robust_eps3_20261001/metrics.csv) |
+| `protection_test_instantid_robust_eps4_20261001` | completed / 포함 | 6 | 0 | [manifest](../runs/protection_test_instantid_robust_eps4_20261001/manifest.json) · [metrics.json](../runs/protection_test_instantid_robust_eps4_20261001/metrics.json) · [metrics.csv](../runs/protection_test_instantid_robust_eps4_20261001/metrics.csv) |
+| `protection_test_instantid_robust_eps8_20261001` | completed / 포함 | 6 | 0 | [manifest](../runs/protection_test_instantid_robust_eps8_20261001/manifest.json) · [metrics.json](../runs/protection_test_instantid_robust_eps8_20261001/metrics.json) · [metrics.csv](../runs/protection_test_instantid_robust_eps8_20261001/metrics.csv) |
+| `protection_test_instantid_ten_native_eps1_20261001` | completed / 포함 | 6 | 0 | [manifest](../runs/protection_test_instantid_ten_native_eps1_20261001/manifest.json) · [metrics.json](../runs/protection_test_instantid_ten_native_eps1_20261001/metrics.json) · [metrics.csv](../runs/protection_test_instantid_ten_native_eps1_20261001/metrics.csv) |
+| `protection_test_inswapper_block1_20261001` | completed / 포함 | 20 | 0 | [manifest](../runs/protection_test_inswapper_block1_20261001/manifest.json) · [metrics.json](../runs/protection_test_inswapper_block1_20261001/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_block1_20261001/metrics.csv) |
+| `protection_test_inswapper_block4_20261001` | completed / 포함 | 20 | 0 | [manifest](../runs/protection_test_inswapper_block4_20261001/manifest.json) · [metrics.json](../runs/protection_test_inswapper_block4_20261001/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_block4_20261001/metrics.csv) |
+| `protection_test_inswapper_block8_20261001` | completed / 포함 | 20 | 0 | [manifest](../runs/protection_test_inswapper_block8_20261001/manifest.json) · [metrics.json](../runs/protection_test_inswapper_block8_20261001/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_block8_20261001/metrics.csv) |
+| `protection_test_inswapper_e2e_eps1_20261001` | completed / 포함 | 10 | 0 | [manifest](../runs/protection_test_inswapper_e2e_eps1_20261001/manifest.json) · [metrics.json](../runs/protection_test_inswapper_e2e_eps1_20261001/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_e2e_eps1_20261001/metrics.csv) |
+| `protection_test_inswapper_e2e_robust_sparse4_20261001` | completed / 포함 | 20 | 0 | [manifest](../runs/protection_test_inswapper_e2e_robust_sparse4_20261001/manifest.json) · [metrics.json](../runs/protection_test_inswapper_e2e_robust_sparse4_20261001/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_e2e_robust_sparse4_20261001/metrics.csv) |
+| `protection_test_inswapper_e2e_sparse4_20261001` | completed / 포함 | 6 | 0 | [manifest](../runs/protection_test_inswapper_e2e_sparse4_20261001/manifest.json) · [metrics.json](../runs/protection_test_inswapper_e2e_sparse4_20261001/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_e2e_sparse4_20261001/metrics.csv) |
+| `protection_test_inswapper_ensemble_eps8_20261001` | completed / 포함 | 4 | 0 | [manifest](../runs/protection_test_inswapper_ensemble_eps8_20261001/manifest.json) · [metrics.json](../runs/protection_test_inswapper_ensemble_eps8_20261001/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_ensemble_eps8_20261001/metrics.csv) |
+| `protection_test_inswapper_quality_luma_texture_eps1_20261001` | completed / 포함 | 5 | 0 | [manifest](../runs/protection_test_inswapper_quality_luma_texture_eps1_20261001/manifest.json) · [metrics.json](../runs/protection_test_inswapper_quality_luma_texture_eps1_20261001/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_quality_luma_texture_eps1_20261001/metrics.csv) |
+| `protection_test_inswapper_robust_eps2_20261001` | completed / 포함 | 6 | 0 | [manifest](../runs/protection_test_inswapper_robust_eps2_20261001/manifest.json) · [metrics.json](../runs/protection_test_inswapper_robust_eps2_20261001/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_robust_eps2_20261001/metrics.csv) |
+| `protection_test_inswapper_robust_eps3_20261001` | completed / 포함 | 6 | 0 | [manifest](../runs/protection_test_inswapper_robust_eps3_20261001/manifest.json) · [metrics.json](../runs/protection_test_inswapper_robust_eps3_20261001/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_robust_eps3_20261001/metrics.csv) |
+| `protection_test_inswapper_robust_eps4_20261001` | completed / 포함 | 6 | 0 | [manifest](../runs/protection_test_inswapper_robust_eps4_20261001/manifest.json) · [metrics.json](../runs/protection_test_inswapper_robust_eps4_20261001/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_robust_eps4_20261001/metrics.csv) |
+| `protection_test_inswapper_robust_eps8_20261001` | completed / 포함 | 4 | 0 | [manifest](../runs/protection_test_inswapper_robust_eps8_20261001/manifest.json) · [metrics.json](../runs/protection_test_inswapper_robust_eps8_20261001/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_robust_eps8_20261001/metrics.csv) |
+| `protection_test_inswapper_sparse8_block4_20261001` | completed / 포함 | 15 | 0 | [manifest](../runs/protection_test_inswapper_sparse8_block4_20261001/manifest.json) · [metrics.json](../runs/protection_test_inswapper_sparse8_block4_20261001/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_sparse8_block4_20261001/metrics.csv) |
+| `protection_test_inswapper_target_image_20261001` | completed / 포함 | 20 | 0 | [manifest](../runs/protection_test_inswapper_target_image_20261001/manifest.json) · [metrics.json](../runs/protection_test_inswapper_target_image_20261001/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_target_image_20261001/metrics.csv) |
+| `protection_test_inswapper_ten_native_eps1_20261001` | invalid_baseline / 제외 | 0 | 0 | [manifest](../runs/protection_test_inswapper_ten_native_eps1_20261001/manifest.json) |
+| `protection_test_inswapper_ten_native_eps1_v2_20261001` | completed / 포함 | 6 | 0 | [manifest](../runs/protection_test_inswapper_ten_native_eps1_v2_20261001/manifest.json) · [metrics.json](../runs/protection_test_inswapper_ten_native_eps1_v2_20261001/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_ten_native_eps1_v2_20261001/metrics.csv) |
+| `protection_test_inswapper_texture_appearance_20261003` | completed / 포함 | 20 | 0 | [manifest](../runs/protection_test_inswapper_texture_appearance_20261003/manifest.json) · [metrics.json](../runs/protection_test_inswapper_texture_appearance_20261003/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_texture_appearance_20261003/metrics.csv) |
+| `protection_test_inswapper_texture_cells_appearance_20261003` | completed / 포함 | 20 | 0 | [manifest](../runs/protection_test_inswapper_texture_cells_appearance_20261003/manifest.json) · [metrics.json](../runs/protection_test_inswapper_texture_cells_appearance_20261003/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_texture_cells_appearance_20261003/metrics.csv) |
+| `protection_test_inswapper_texture_soft_appearance_20261003` | completed / 포함 | 20 | 0 | [manifest](../runs/protection_test_inswapper_texture_soft_appearance_20261003/manifest.json) · [metrics.json](../runs/protection_test_inswapper_texture_soft_appearance_20261003/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_texture_soft_appearance_20261003/metrics.csv) |
+| `protection_test_inswapper_transfer_eps16_20261001` | completed / 포함 | 5 | 0 | [manifest](../runs/protection_test_inswapper_transfer_eps16_20261001/manifest.json) · [metrics.json](../runs/protection_test_inswapper_transfer_eps16_20261001/metrics.json) · [metrics.csv](../runs/protection_test_inswapper_transfer_eps16_20261001/metrics.csv) |
+| `protection_test_qwen_condition_eps2_20261001` | completed / 포함 | 6 | 1 | [manifest](../runs/protection_test_qwen_condition_eps2_20261001/manifest.json) · [metrics.json](../runs/protection_test_qwen_condition_eps2_20261001/metrics.json) · [metrics.csv](../runs/protection_test_qwen_condition_eps2_20261001/metrics.csv) |
+| `protection_test_qwen_ensemble_eps8_20261001` | completed / 포함 | 4 | 1 | [manifest](../runs/protection_test_qwen_ensemble_eps8_20261001/manifest.json) · [metrics.json](../runs/protection_test_qwen_ensemble_eps8_20261001/metrics.json) · [metrics.csv](../runs/protection_test_qwen_ensemble_eps8_20261001/metrics.csv) |
+| `protection_test_qwen_eps16_20261001` | completed / 포함 | 5 | 0 | [manifest](../runs/protection_test_qwen_eps16_20261001/manifest.json) · [metrics.json](../runs/protection_test_qwen_eps16_20261001/metrics.json) · [metrics.csv](../runs/protection_test_qwen_eps16_20261001/metrics.csv) |
+| `protection_test_qwen_eps4_20261001` | completed / 포함 | 4 | 1 | [manifest](../runs/protection_test_qwen_eps4_20261001/manifest.json) · [metrics.json](../runs/protection_test_qwen_eps4_20261001/metrics.json) · [metrics.csv](../runs/protection_test_qwen_eps4_20261001/metrics.csv) |
+| `protection_test_qwen_robust_eps3_20261001` | completed / 포함 | 6 | 2 | [manifest](../runs/protection_test_qwen_robust_eps3_20261001/manifest.json) · [metrics.json](../runs/protection_test_qwen_robust_eps3_20261001/metrics.json) · [metrics.csv](../runs/protection_test_qwen_robust_eps3_20261001/metrics.csv) |
+| `protection_test_qwen_single_face_sparse4_20261001` | invalid_baseline / 제외 | 0 | 0 | [manifest](../runs/protection_test_qwen_single_face_sparse4_20261001/manifest.json) · [visual_review.json](../runs/protection_test_qwen_single_face_sparse4_20261001/visual_review.json) |
+| `protection_test_qwen_single_face_sparse4_v2_20261001` | completed / 포함 | 6 | 0 | [manifest](../runs/protection_test_qwen_single_face_sparse4_v2_20261001/manifest.json) · [metrics.json](../runs/protection_test_qwen_single_face_sparse4_v2_20261001/metrics.json) · [metrics.csv](../runs/protection_test_qwen_single_face_sparse4_v2_20261001/metrics.csv) · [visual_review.json](../runs/protection_test_qwen_single_face_sparse4_v2_20261001/visual_review.json) |
+| `protection_test_qwen_ten_native_eps1_20261001` | completed / 포함 | 6 | 0 | [manifest](../runs/protection_test_qwen_ten_native_eps1_20261001/manifest.json) · [metrics.json](../runs/protection_test_qwen_ten_native_eps1_20261001/metrics.json) · [metrics.csv](../runs/protection_test_qwen_ten_native_eps1_20261001/metrics.csv) |
+| `strong_master_upload_probe_inswapper_20261003` | completed / 포함 | 15 | 0 | [manifest](../runs/strong_master_upload_probe_inswapper_20261003/manifest.json) · [metrics.json](../runs/strong_master_upload_probe_inswapper_20261003/metrics.json) · [metrics.csv](../runs/strong_master_upload_probe_inswapper_20261003/metrics.csv) |
+
+## 별도 기준 과제와 통합 기록
+
+| 기록 | 의미 |
+| --- | --- |
+| [instantid_smoke_20261001](../runs/instantid_smoke_20261001/manifest.json) | InstantID 설치·기본 생성 확인 1출력. 보호 성공 실험이 아님 |
+| [baseline_20261001](../runs/baseline_20261001/metrics.json) | Qwen 기준 왼쪽·오른쪽 얼굴 교체와 변경 없음 3출력 |
+| [stillcut_test_20261001](../runs/stillcut_test_20261001/metrics.json) | 사용자 제공 보호 JPEG 12출력 / 6쌍 / 유효 clean 4쌍 |
+| [identity_all_reassessment_20261003](../runs/identity_all_reassessment_20261003/summary.json) | 기존 결과의 신원 목표 재평가. 새로운 합성 실행이 아님 |
+| [protection_ten_native_eps1_20261001](../runs/protection_ten_native_eps1_20261001/downstream_summary.json) | 10개 인코더 후보 / 실제 합성 4파이프라인 / 24출력 |
+| [protection_inswapper_e2e_sparse4_20261001](../runs/protection_inswapper_e2e_sparse4_20261001/human_review.json) | 특정 희소4 입력의 사용자 외관 수용 |
+| [protection_followup95_20261001](../runs/protection_followup95_20261001/summary.json) | 후보5종 / 95출력. 공간 묶음60을 이미 포함 |
+| [texture_appearance_final_20261003](../runs/texture_appearance_final_20261003/summary.json) | 새 텍스처3후보 / 60출력 = 후보15 + 대조45 |
+| [strong_master_upload_probe_20261003](../runs/strong_master_upload_probe_20261003/summary.json) | 기존 노이즈 증폭·게시 모의 진단 / 15출력 = 증폭6 + 대조9 |
+
+## 설계·준비 단계
+
+| 설계 | 현재 상태 |
+| --- | --- |
+| [게시 크기 pixel/DCT EOT v1](../configs/instagram_survival_pilot_v1.json) | 84출력 계획, 기존 대조 입력36 CPU 준비. 새 보호 최적화·합성0 |
+| [강한 원본 중간본 v2](../configs/instagram_strong_master_v2.json) | 기존 노이즈 단순 증폭 진단은 완료. 새 최적화는 미실행 |
+
+실제 Instagram 업로드·회수 평가0입니다. 설정의 예상 수량을 완료 수량으로 해석하지 않습니다.
+
+[조건별 통합 CSV](../reports/experiments.csv) · [전체 JSON](../reports/experiments.json) · [README로 돌아가기](../README.md)
