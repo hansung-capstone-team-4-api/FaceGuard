@@ -26,6 +26,7 @@ def main():
     ap.add_argument("--training-views",nargs="+",choices=["raw","jpeg70","jpeg75","jpeg85","jpeg90","jpeg95","resize1152"],default=["raw"])
     ap.add_argument("--jpeg-backward",choices=["bpda","dct_cubic","dct_sigmoid","dct_gain"],default="bpda",
                     help="Backward model for JPEG views. bpda=identity (legacy). dct_*=exact libjpeg luma 8x8 DCT/quantization around the clean coefficients with a soft rounding (cubic: Shin&Song 2017; sigmoid: boundary-focused) or a measured per-frequency gain table")
+    ap.add_argument("--full-jpeg",action="store_true",help="Encode the whole native image every step (legacy). Default encodes only a 16-aligned face crop and pastes it into a cached clean JPEG; verified bit-exact at step 1")
     ap.add_argument("--soft-tau",type=float,default=.1,help="Temperature of dct_sigmoid soft rounding")
     ap.add_argument("--jpeg-gain-file",type=Path,help="jpeg_diag.py JSON with protected_q{Q}_model.per_freq_gain tables (dct_gain)")
     ap.add_argument("--warm-start",type=Path,help="Previous native PNG; validate all pixel constraints before using it")
@@ -81,8 +82,8 @@ def main():
     source.save(run/"clean_q85.jpg",quality=85,icc_profile=profile)
     detector=cv2.FaceDetectorYN.create(str(ROOT/"models/evaluation/face_detection_yunet_2023mar.onnx"),"",(864,1152),.7,.3,5000)
     clean_bgr=cv2.cvtColor(clean,cv2.COLOR_RGB2BGR)
-    def main_face(rgb):
-        faces=detect_native(detector,cv2.cvtColor(rgb,cv2.COLOR_RGB2BGR))
+    def main_face(rgb,det=None):
+        faces=detect_native(det or detector,cv2.cvtColor(rgb,cv2.COLOR_RGB2BGR))
         if faces is None:raise RuntimeError("No source face: detection failure is not counted as protection")
         return max(faces,key=lambda f:f[2]*f[3])
     face=main_face(clean)
@@ -343,6 +344,20 @@ def main():
     if warm_delta is not None:save_variant("previous",warm_delta)
     clean_jpeg=run/"clean_q85.jpg"
     meta["artifacts"].append({"file":clean_jpeg.name,"sha256":hashlib.sha256(clean_jpeg.read_bytes()).hexdigest()})
+    # ---- fast exact JPEG views: only the 16-aligned face crop changes, JPEG is block-local ----
+    from concurrent.futures import ThreadPoolExecutor
+    view_pool=ThreadPoolExecutor(max_workers=len(args.training_views))
+    view_detectors={n:cv2.FaceDetectorYN.create(str(ROOT/"models/evaluation/face_detection_yunet_2023mar.onnx"),"",(864,1152),.7,.3,5000) for n in args.training_views}
+    def jpeg_full(rgb,q):
+        stream=io.BytesIO();Image.fromarray(rgb).save(stream,format="JPEG",quality=q,icc_profile=profile)
+        stream.seek(0);image=Image.open(stream).convert("RGB");image.load();return np.asarray(image)
+    JM=256;cx0,cy0=max(0,(x0-JM)//16*16),max(0,(y0-JM)//16*16);cx1,cy1=min(width,-(-(x1+JM)//16)*16),min(height,-(-(y1+JM)//16)*16)
+    clean_jpeg={}
+    def jpeg_crop(rgb,q):
+        if q not in clean_jpeg:clean_jpeg[q]=jpeg_full(clean,q)
+        out=clean_jpeg[q].copy();sub=jpeg_full(np.ascontiguousarray(rgb[cy0:cy1,cx0:cx1]),q);b=16
+        out[cy0+b:cy1-b,cx0+b:cx1-b]=sub[b:-b,b:-b];return out
+    meta["jpeg_view_impl"]="whole-image encode" if args.full_jpeg else {"crop_xyxy":[cx0,cy0,cx1,cy1],"pasted_interior_margin":16,"rule":"clean whole-image JPEG cached per quality; changed face crop re-encoded and its interior pasted; bit-exactness asserted against whole-image JPEG at step 1 of each mode"}
     offsets=[(0.,0.)]
     if args.eot_shift:offsets += [(-args.eot_shift,args.eot_shift),(args.eot_shift,-args.eot_shift)]
     try:
@@ -358,22 +373,24 @@ def main():
                 total=0.;details=[]
                 view_gradients={name:torch.zeros_like(delta) for name in args.training_views}
                 view_losses={name:0. for name in args.training_views}
-                views=[]
-                for name in args.training_views:
-                    image=Image.fromarray(rgb)
+                def build_view(name,rgb=rgb,check=(step==0)):
                     if name.startswith("jpeg"):
-                        stream=io.BytesIO();image.save(stream,format="JPEG",quality=int(name[4:]),icc_profile=profile)
-                        stream.seek(0);image=Image.open(stream).convert("RGB");image.load()
+                        q=int(name[4:])
+                        view=jpeg_full(rgb,q) if args.full_jpeg else jpeg_crop(rgb,q)
+                        if check and not args.full_jpeg and not np.array_equal(view,jpeg_full(rgb,q)):
+                            raise RuntimeError(f"Crop JPEG q{q} is not bit-exact to whole-image JPEG")
                     elif name=="resize1152":
-                        image=ImageOps.contain(image,(1152,1152),Image.Resampling.LANCZOS)
-                    view=np.asarray(image);vh,vw=view.shape[:2];sx,sy=vw/width,vh/height
-                    face_now=main_face(view)
+                        view=np.asarray(ImageOps.contain(Image.fromarray(rgb),(1152,1152),Image.Resampling.LANCZOS))
+                    else:view=rgb
+                    vh,vw=view.shape[:2];sx,sy=vw/width,vh/height
+                    face_now=main_face(view,view_detectors[name])
                     center=(face_now[:2]+face_now[2:4]/2)/np.array([sx,sy])
                     if np.linalg.norm(center-(face[:2]+face[2:4]/2))>.25*max(w,h):
                         raise RuntimeError("Source face detection jumped to a different region")
                     bgr=cv2.cvtColor(view,cv2.COLOR_RGB2BGR)
                     _,matrix=align(bgr,face_now,112)
-                    views.append((name,bgr,matrix,sx,sy))
+                    return (name,bgr,matrix,sx,sy)
+                views=list(view_pool.map(build_view,args.training_views))
                 for name,bgr,matrix,sx,sy in views:
                   for dx,dy in offsets:
                     # A source-coordinate shift modifies the affine translation.
