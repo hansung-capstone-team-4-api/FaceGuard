@@ -1,0 +1,1141 @@
+{
+  "status": "completed",
+  "arguments": {
+    "run_name": "nb_SL_e24_s0",
+    "steps": 128,
+    "step_size": 0.6,
+    "epsilon": 24,
+    "allow_large_budget": false,
+    "changed_fraction": null,
+    "modes": [
+      "generator_identity"
+    ],
+    "eot_shift": 0.75,
+    "training_views": [
+      "raw",
+      "jpegrand",
+      "resize1152"
+    ],
+    "jpeg_rand_range": [
+      75,
+      95
+    ],
+    "seed": 0,
+    "eot_random": true,
+    "view_grad_norm": false,
+    "hybrid_lowpass": null,
+    "hybrid_eps": 1,
+    "dct_lowpass": 2,
+    "jpeg_backward": "bpda",
+    "full_jpeg": false,
+    "soft_tau": 0.1,
+    "jpeg_gain_file": null,
+    "warm_start": null,
+    "robust_objective": "soft_worst",
+    "block_size": 1,
+    "random_start": false,
+    "placement_profile": "all_face",
+    "texture_fraction": 0.5,
+    "input": "/workspace/deepfake_jpeg/inputs/딥페이크 사진1.jpg",
+    "quality_profile": "face_sparse_luma",
+    "robust": true
+  },
+  "gpu_uuid": "GPU-c5ac260f-6d6a-6d95-465d-c5d3f4d38a64",
+  "model_revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+  "model_revision_role": "Qwen evaluation compatibility revision only; it is not the INSwapper optimizer revision.",
+  "optimizer_model_sha256": {
+    "buffalo_l": "4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43",
+    "inswapper_128": "e4a3f08c753cb72d04e10aa0f7dbe3deebbf39567d4ead6dce08e98aa49e16af"
+  },
+  "source_sha256": "7aaa20bea404d66f4516a113050098923b48d9c1fe31e23f942d7207b71b32cb",
+  "target_sha256": "bda7a978b1f3eccb37f96b8b0a21d5fd01324c3829f52fe531c51ceef51207c7",
+  "source_icc_sha256": "0ff6958f98684c61f6bbdce1368ddeaf3873baf84545baba482e920d92a914c0",
+  "export_size": [
+    4284,
+    5712
+  ],
+  "roi_xyxy": [
+    1431,
+    1852,
+    3000,
+    4079
+  ],
+  "quality_constraint": {
+    "png_max_channel_change": 24,
+    "shared_rgb_delta": true,
+    "eligible_fraction": 0.14279253368013872,
+    "maximum_changed_pixels": null,
+    "mask_kind": "clean-face bounding rectangle; updates start at sampled face pixels",
+    "human_acceptance": "pending; prior dense epsilon2 was rejected, sparse higher amplitude is not presumed acceptable"
+  },
+  "algorithm": "native quantized shared-luma perturbation, exact fresh YuNet/OpenCV forward views, differentiable bilinear warp surrogate, momentum projected ascent",
+  "tf32_enabled": false,
+  "generator_conversion_check": {
+    "model_sha256": "e4a3f08c753cb72d04e10aa0f7dbe3deebbf39567d4ead6dce08e98aa49e16af",
+    "onnx_torch_relative_l2": 6.465401725108677e-07,
+    "max_abs_error": 3.3974647521972656e-06,
+    "latent_gradient_max_abs": 0.012000358663499355,
+    "device": "cuda",
+    "tf32_enabled": false,
+    "cuda_peak_gib": 0.8243393898010254,
+    "scope": "Full INSwapper generator conversion on a target face and random normalized latent; not a protection result."
+  },
+  "clean_generator_arcface_cosine_to_source": 0.9180484414100647,
+  "clean_generator_arcface_cosine_to_target": 0.22314052283763885,
+  "scope": "Encoder loss is reference-specific. Generator losses also depend on the supplied target photograph and INSwapper. Not universal or proof of transfer to Qwen/other models. SFace is never used in optimization.",
+  "jpeg_backward": {
+    "mode": "bpda",
+    "soft_tau": null,
+    "gain_file": null,
+    "note": "Forward of every JPEG view is the exact PIL encode/decode. dct_* replaces only the JPEG backward: libjpeg luma 8x8 DCT, standard IJG table scaled by quality, quantization around the clean image coefficients with soft rounding (cubic or sigmoid) or a measured per-frequency gain. Chroma untouched because the delta is shared RGB."
+  },
+  "transform_gradient": "Exact PIL JPEG and Lanczos resize forward, fresh face detection in each transformed view. JPEG backward uses identity BPDA; resize backward uses antialiased bilinear interpolation and bilinear alignment, a surrogate for PIL Lanczos. Raw alignment uses the existing bilinear surrogate.",
+  "robust_objective_note": "soft_worst uses negative log-mean-exp of per-transform protection losses at temperature 0.05, focusing gradients and saved-candidate selection on transformations where protection is weakest. It does not establish actual synthesis failure.",
+  "target_image_objective": "generator_target_image minimizes 100x RGB MSE in a fixed central face ellipse against a same-target, target-identity INSwapper output. This compares rendered faces directly; it does not optimize SFace. Target photograph remains part of the optimization.",
+  "comparison_note": "Compare the requested loss modes with the same face ROI, initialization and steps. A warm-start run includes the previous PNG as a separately synthesized control. Compared with the prior ten-encoder experiment, mask placement also changed.",
+  "progress": [
+    {
+      "mode": "generator_identity",
+      "step": 1,
+      "loss": 0.10624785721302032,
+      "best_loss": 0.10624785721302032,
+      "transform_losses": {
+        "raw": 0.11280179023742676,
+        "jpegrand": 0.11797463893890381,
+        "resize1152": 0.09191703796386719
+      },
+      "transform_weights": [
+        0.2923829257488251,
+        0.26364603638648987,
+        0.44397106766700745
+      ],
+      "jpeg_q": {
+        "jpegrand": 83
+      },
+      "offsets": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.268866981847829,
+          0.09400570022616894
+        ],
+        [
+          -0.6256153096744852,
+          0.2984472710981878
+        ]
+      ],
+      "seconds": 3.0687240757979453,
+      "views": [
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9671539664268494,
+          "generated_source_cosine": 0.886565089225769,
+          "generated_target_cosine": 0.18411558866500854
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9677533507347107,
+          "generated_source_cosine": 0.8880006074905396,
+          "generated_target_cosine": 0.1837397813796997
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.9693859219551086,
+          "generated_source_cosine": 0.8870289325714111,
+          "generated_target_cosine": 0.18163327872753143
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": 0.954900860786438,
+          "generated_source_cosine": 0.8815845251083374,
+          "generated_target_cosine": 0.18051013350486755
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": 0.9565200805664062,
+          "generated_source_cosine": 0.8815255761146545,
+          "generated_target_cosine": 0.1800406128168106
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": 0.958217978477478,
+          "generated_source_cosine": 0.8829659819602966,
+          "generated_target_cosine": 0.17998698353767395
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": 0.9837764501571655,
+          "generated_source_cosine": 0.9083316922187805,
+          "generated_target_cosine": 0.20489729940891266
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": 0.9828921556472778,
+          "generated_source_cosine": 0.9083236455917358,
+          "generated_target_cosine": 0.20154601335525513
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": 0.9823808670043945,
+          "generated_source_cosine": 0.9075935482978821,
+          "generated_target_cosine": 0.1974726915359497
+        }
+      ]
+    },
+    {
+      "mode": "generator_identity",
+      "step": 16,
+      "loss": 0.714995801448822,
+      "best_loss": 0.714995801448822,
+      "transform_losses": {
+        "raw": 0.7050013343493143,
+        "jpegrand": 0.7062861124674479,
+        "resize1152": 0.7415089011192322
+      },
+      "transform_weights": [
+        0.40708860754966736,
+        0.396761417388916,
+        0.1961500197649002
+      ],
+      "jpeg_q": {
+        "jpegrand": 94
+      },
+      "offsets": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.41766493555667905,
+          -0.2629424020943397
+        ],
+        [
+          -0.7077465011260387,
+          -0.017137635672316298
+        ]
+      ],
+      "seconds": 38.32673454564065,
+      "views": [
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.4127553701400757,
+          "generated_source_cosine": 0.29425060749053955,
+          "generated_target_cosine": 0.1017720028758049
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.41588279604911804,
+          "generated_source_cosine": 0.29704052209854126,
+          "generated_target_cosine": 0.09796329587697983
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": 0.4099372923374176,
+          "generated_source_cosine": 0.2937048673629761,
+          "generated_target_cosine": 0.10144329071044922
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": 0.41158270835876465,
+          "generated_source_cosine": 0.291719913482666,
+          "generated_target_cosine": 0.09694944322109222
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": 0.4125220775604248,
+          "generated_source_cosine": 0.2944183349609375,
+          "generated_target_cosine": 0.09774542599916458
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": 0.41443073749542236,
+          "generated_source_cosine": 0.29500341415405273,
+          "generated_target_cosine": 0.10194363445043564
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": 0.3812456727027893,
+          "generated_source_cosine": 0.2591538429260254,
+          "generated_target_cosine": 0.11010316014289856
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": 0.38293933868408203,
+          "generated_source_cosine": 0.25789135694503784,
+          "generated_target_cosine": 0.10849056392908096
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": 0.3823936879634857,
+          "generated_source_cosine": 0.2584281265735626,
+          "generated_target_cosine": 0.10898631811141968
+        }
+      ]
+    },
+    {
+      "mode": "generator_identity",
+      "step": 32,
+      "loss": 1.1773046255111694,
+      "best_loss": 1.1773046255111694,
+      "transform_losses": {
+        "raw": 1.1703603665033977,
+        "jpegrand": 1.167045036951701,
+        "resize1152": 1.2009453773498535
+      },
+      "transform_weights": [
+        0.3829975724220276,
+        0.40925389528274536,
+        0.20774857699871063
+      ],
+      "jpeg_q": {
+        "jpegrand": 94
+      },
+      "offsets": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.5061345067108334,
+          -0.2577350308263015
+        ],
+        [
+          -0.3059881474241903,
+          -0.2588825190011803
+        ]
+      ],
+      "seconds": 72.74498790781945,
+      "views": [
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.06379694491624832,
+          "generated_source_cosine": -0.16982588171958923,
+          "generated_target_cosine": 0.026443392038345337
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.0667504295706749,
+          "generated_source_cosine": -0.16853410005569458,
+          "generated_target_cosine": 0.022308610379695892
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.06939171254634857,
+          "generated_source_cosine": -0.17272110283374786,
+          "generated_target_cosine": 0.028602099046111107
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.08629119396209717,
+          "generated_source_cosine": -0.16802991926670074,
+          "generated_target_cosine": 0.012079425156116486
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.0825938731431961,
+          "generated_source_cosine": -0.1670498251914978,
+          "generated_target_cosine": 0.0113627128303051
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.08671928942203522,
+          "generated_source_cosine": -0.1660553216934204,
+          "generated_target_cosine": 0.015069378539919853
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.12686406075954437,
+          "generated_source_cosine": -0.20297035574913025,
+          "generated_target_cosine": 0.012054802849888802
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.12410791963338852,
+          "generated_source_cosine": -0.1974886655807495,
+          "generated_target_cosine": 0.012194903567433357
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.12598097324371338,
+          "generated_source_cosine": -0.20237702131271362,
+          "generated_target_cosine": 0.008351964876055717
+        }
+      ]
+    },
+    {
+      "mode": "generator_identity",
+      "step": 48,
+      "loss": 1.481216311454773,
+      "best_loss": 1.514838457107544,
+      "transform_losses": {
+        "raw": 1.4631309111913045,
+        "jpegrand": 1.4721790552139282,
+        "resize1152": 1.5314571062723799
+      },
+      "transform_weights": [
+        0.47859257459640503,
+        0.39936989545822144,
+        0.12203744053840637
+      ],
+      "jpeg_q": {
+        "jpegrand": 83
+      },
+      "offsets": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.4437091388297192,
+          0.44370530734706093
+        ],
+        [
+          -0.5017771423614079,
+          -0.3970133678666875
+        ]
+      ],
+      "seconds": 106.66984264366329,
+      "views": [
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.3550606966018677,
+          "generated_source_cosine": -0.4586522877216339,
+          "generated_target_cosine": 0.016430819407105446
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.3634833097457886,
+          "generated_source_cosine": -0.46852606534957886,
+          "generated_target_cosine": 0.01303449459373951
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.3602502942085266,
+          "generated_source_cosine": -0.4622143507003784,
+          "generated_target_cosine": 0.01677064783871174
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.3539249897003174,
+          "generated_source_cosine": -0.47282499074935913,
+          "generated_target_cosine": -0.000981779769062996
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.3573835492134094,
+          "generated_source_cosine": -0.4789993464946747,
+          "generated_target_cosine": -0.002092543989419937
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.3496735095977783,
+          "generated_source_cosine": -0.4647127389907837,
+          "generated_target_cosine": 0.0010818634182214737
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.425994873046875,
+          "generated_source_cosine": -0.5319240689277649,
+          "generated_target_cosine": 0.0064704641699790955
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.428398996591568,
+          "generated_source_cosine": -0.5341358184814453,
+          "generated_target_cosine": 0.012157004326581955
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.4273710250854492,
+          "generated_source_cosine": -0.5283114910125732,
+          "generated_target_cosine": 0.0029835831373929977
+        }
+      ]
+    },
+    {
+      "mode": "generator_identity",
+      "step": 64,
+      "loss": 1.5371191501617432,
+      "best_loss": 1.5974133014678955,
+      "transform_losses": {
+        "raw": 1.5200902620951333,
+        "jpegrand": 1.5227853059768677,
+        "resize1152": 1.604042410850525
+      },
+      "transform_weights": [
+        0.46858659386634827,
+        0.4439976215362549,
+        0.08741580694913864
+      ],
+      "jpeg_q": {
+        "jpegrand": 77
+      },
+      "offsets": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.021758028268881846,
+          0.07263730576411587
+        ],
+        [
+          -0.6628100618897381,
+          0.621442909142442
+        ]
+      ],
+      "seconds": 139.77781658386812,
+      "views": [
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.3658536970615387,
+          "generated_source_cosine": -0.5214702486991882,
+          "generated_target_cosine": 0.0028006350621581078
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.3662134110927582,
+          "generated_source_cosine": -0.5216102600097656,
+          "generated_target_cosine": 0.002398855984210968
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.37234264612197876,
+          "generated_source_cosine": -0.5171902775764465,
+          "generated_target_cosine": 0.024548588320612907
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.3781723976135254,
+          "generated_source_cosine": -0.5232709646224976,
+          "generated_target_cosine": 0.03599201887845993
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.37680429220199585,
+          "generated_source_cosine": -0.5235974788665771,
+          "generated_target_cosine": 0.0338776521384716
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.3765997290611267,
+          "generated_source_cosine": -0.5214874148368835,
+          "generated_target_cosine": 0.02091899700462818
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.4690677523612976,
+          "generated_source_cosine": -0.6059685945510864,
+          "generated_target_cosine": 0.004340332932770252
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.46889030933380127,
+          "generated_source_cosine": -0.6065233945846558,
+          "generated_target_cosine": 0.00340939499437809
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.46562713384628296,
+          "generated_source_cosine": -0.5996352434158325,
+          "generated_target_cosine": 0.00976388156414032
+        }
+      ]
+    },
+    {
+      "mode": "generator_identity",
+      "step": 80,
+      "loss": 1.643815040588379,
+      "best_loss": 1.6516077518463135,
+      "transform_losses": {
+        "raw": 1.6308747132619223,
+        "jpegrand": 1.6345880031585693,
+        "resize1152": 1.6782771746317544
+      },
+      "transform_weights": [
+        0.43179333209991455,
+        0.4008881747722626,
+        0.16731855273246765
+      ],
+      "jpeg_q": {
+        "jpegrand": 93
+      },
+      "offsets": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.1906520611957505,
+          0.7297011979204335
+        ],
+        [
+          0.6878762018259446,
+          -0.1304184142696896
+        ]
+      ],
+      "seconds": 173.32312205061316,
+      "views": [
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.4820594787597656,
+          "generated_source_cosine": -0.6267353296279907,
+          "generated_target_cosine": -0.027470529079437256
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.4888848662376404,
+          "generated_source_cosine": -0.6359759569168091,
+          "generated_target_cosine": -0.049720071256160736
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.4887899160385132,
+          "generated_source_cosine": -0.6299129128456116,
+          "generated_target_cosine": -0.04151233285665512
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.4757677912712097,
+          "generated_source_cosine": -0.63040691614151,
+          "generated_target_cosine": -0.059727635234594345
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.4851377606391907,
+          "generated_source_cosine": -0.6334906816482544,
+          "generated_target_cosine": -0.06849022954702377
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.48985642194747925,
+          "generated_source_cosine": -0.6398664712905884,
+          "generated_target_cosine": -0.05230526998639107
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.5462219715118408,
+          "generated_source_cosine": -0.6786073446273804,
+          "generated_target_cosine": -0.02918109856545925
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.5485442280769348,
+          "generated_source_cosine": -0.6813904047012329,
+          "generated_target_cosine": -0.022762356325984
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.5439118146896362,
+          "generated_source_cosine": -0.6748337745666504,
+          "generated_target_cosine": -0.02719394490122795
+        }
+      ]
+    },
+    {
+      "mode": "generator_identity",
+      "step": 96,
+      "loss": 1.6973623037338257,
+      "best_loss": 1.6973623037338257,
+      "transform_losses": {
+        "raw": 1.6936436494191487,
+        "jpegrand": 1.6808337767918902,
+        "resize1152": 1.729008674621582
+      },
+      "transform_weights": [
+        0.35906848311424255,
+        0.4639199376106262,
+        0.17701153457164764
+      ],
+      "jpeg_q": {
+        "jpegrand": 94
+      },
+      "offsets": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.5532755710938634,
+          -0.41902683417145037
+        ],
+        [
+          0.16671448193026528,
+          0.20287260238224547
+        ]
+      ],
+      "seconds": 206.21067894576117,
+      "views": [
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.5988906025886536,
+          "generated_source_cosine": -0.6942353844642639,
+          "generated_target_cosine": -0.03733931854367256
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.5901327133178711,
+          "generated_source_cosine": -0.6926964521408081,
+          "generated_target_cosine": -0.021760299801826477
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.6010736227035522,
+          "generated_source_cosine": -0.693999171257019,
+          "generated_target_cosine": -0.03787738457322121
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.5689793229103088,
+          "generated_source_cosine": -0.6805144548416138,
+          "generated_target_cosine": -0.0054931677877902985
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.5653595924377441,
+          "generated_source_cosine": -0.6779764890670776,
+          "generated_target_cosine": 0.003587154671549797
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.5772293210029602,
+          "generated_source_cosine": -0.68401038646698,
+          "generated_target_cosine": -0.004703450947999954
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.6282070279121399,
+          "generated_source_cosine": -0.7290446758270264,
+          "generated_target_cosine": -0.037126801908016205
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.6282646656036377,
+          "generated_source_cosine": -0.7298390865325928,
+          "generated_target_cosine": -0.028405562043190002
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.6273267865180969,
+          "generated_source_cosine": -0.728142261505127,
+          "generated_target_cosine": -0.03979551047086716
+        }
+      ]
+    },
+    {
+      "mode": "generator_identity",
+      "step": 112,
+      "loss": 1.645228624343872,
+      "best_loss": 1.7006479501724243,
+      "transform_losses": {
+        "raw": 1.673137585322062,
+        "jpegrand": 1.6049103339513144,
+        "resize1152": 1.7287941773732505
+      },
+      "transform_weights": [
+        0.19074998795986176,
+        0.7465835213661194,
+        0.06266652047634125
+      ],
+      "jpeg_q": {
+        "jpegrand": 84
+      },
+      "offsets": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -0.08820494007038171,
+          0.6013664442768478
+        ],
+        [
+          0.3674950174401663,
+          0.4940323661276469
+        ]
+      ],
+      "seconds": 238.77860496100038,
+      "views": [
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.5771769881248474,
+          "generated_source_cosine": -0.6689309477806091,
+          "generated_target_cosine": 0.03502452373504639
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.581702709197998,
+          "generated_source_cosine": -0.6719812154769897,
+          "generated_target_cosine": 0.021243656054139137
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.5841878056526184,
+          "generated_source_cosine": -0.6785005331039429,
+          "generated_target_cosine": 0.014931555837392807
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.5088304281234741,
+          "generated_source_cosine": -0.6055645942687988,
+          "generated_target_cosine": 0.06601350754499435
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.5002076029777527,
+          "generated_source_cosine": -0.5927896499633789,
+          "generated_target_cosine": 0.05194038152694702
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.5198096036911011,
+          "generated_source_cosine": -0.6163767576217651,
+          "generated_target_cosine": 0.04188305139541626
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.626273512840271,
+          "generated_source_cosine": -0.7286926507949829,
+          "generated_target_cosine": -0.016481466591358185
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.6271559000015259,
+          "generated_source_cosine": -0.7291291952133179,
+          "generated_target_cosine": -0.020512087270617485
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.6270555257797241,
+          "generated_source_cosine": -0.7285606265068054,
+          "generated_target_cosine": -0.01829279400408268
+        }
+      ]
+    },
+    {
+      "mode": "generator_identity",
+      "step": 128,
+      "loss": 1.6380388736724854,
+      "best_loss": 1.7006479501724243,
+      "transform_losses": {
+        "raw": 1.6533385515213013,
+        "jpegrand": 1.6013983488082886,
+        "resize1152": 1.723037282625834
+      },
+      "transform_weights": [
+        0.24546317756175995,
+        0.6936405301094055,
+        0.060896310955286026
+      ],
+      "jpeg_q": {
+        "jpegrand": 87
+      },
+      "offsets": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.09342893425098664,
+          -0.4944523488028264
+        ],
+        [
+          0.7074875255911326,
+          -0.1934186671634347
+        ]
+      ],
+      "seconds": 271.9229776398279,
+      "views": [
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.5354814529418945,
+          "generated_source_cosine": -0.6527257561683655,
+          "generated_target_cosine": -0.014331027865409851
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.5404195189476013,
+          "generated_source_cosine": -0.6594241857528687,
+          "generated_target_cosine": -0.018191469833254814
+        },
+        {
+          "transform": "raw",
+          "encoder_cosine": -0.5411291718482971,
+          "generated_source_cosine": -0.6478657722473145,
+          "generated_target_cosine": -0.023388901725411415
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.4564335346221924,
+          "generated_source_cosine": -0.591467022895813,
+          "generated_target_cosine": 0.002897169440984726
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.4707905650138855,
+          "generated_source_cosine": -0.6039800047874451,
+          "generated_target_cosine": -0.0034165717661380768
+        },
+        {
+          "transform": "jpegrand",
+          "encoder_cosine": -0.47491636872291565,
+          "generated_source_cosine": -0.6087479591369629,
+          "generated_target_cosine": 0.0024993382394313812
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.607720136642456,
+          "generated_source_cosine": -0.7212496995925903,
+          "generated_target_cosine": -0.02101529948413372
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.6110837459564209,
+          "generated_source_cosine": -0.7247334718704224,
+          "generated_target_cosine": -0.017081405967473984
+        },
+        {
+          "transform": "resize1152",
+          "encoder_cosine": -0.610519528388977,
+          "generated_source_cosine": -0.7231286764144897,
+          "generated_target_cosine": -0.012498341500759125
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "random.png",
+      "sha256": "7c89394e351118155c40a41f1da0facfdb8cc21622adabdfbf983049361199b7",
+      "linf_pixel": 24.0,
+      "mae_pixel": 0.06315471231937408,
+      "psnr_db": 53.783161427824794,
+      "changed_pixel_fraction": 0.026222498803442944
+    },
+    {
+      "file": "random_q85.jpg",
+      "sha256": "9fee73ece7ae7a2f1abb0ac9971e3901ad2a3fed8cf629f2771378e5bc33a936",
+      "linf_pixel": 27.0,
+      "mae_pixel": 0.9148876070976257,
+      "psnr_db": 45.37571551032037,
+      "changed_pixel_fraction": 0.6962015606896353
+    },
+    {
+      "file": "clean_q85.jpg",
+      "sha256": "dcbce4da658efd175e0fafd8a5e8a5bf3ebbc57101ea5467ad5692cf46dd105c"
+    },
+    {
+      "file": "protected_generator_identity.png",
+      "sha256": "da67d63d8b3a3e6cf17f92764faa566b3aafaab27abe2e205f1b03bf3161e242",
+      "linf_pixel": 24.0,
+      "mae_pixel": 1.6196547746658325,
+      "psnr_db": 33.92459084290309,
+      "changed_pixel_fraction": 0.13372947218102926
+    },
+    {
+      "file": "protected_generator_identity_q85.jpg",
+      "sha256": "ad0b22951faf5dd2c6dce0162549c0197db2632252f804907eae059e817de257",
+      "linf_pixel": 37.0,
+      "mae_pixel": 2.3835883140563965,
+      "psnr_db": 33.66526113983108,
+      "changed_pixel_fraction": 0.7328046414644289
+    },
+    {
+      "file": "clean_q70.jpg",
+      "sha256": "fc9bb4b4a9c39a2c44eab42dc1610563ec85c48ba18ae0cc5162e065518d64ee",
+      "size": [
+        4284,
+        5712
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "clean_q60.jpg",
+      "sha256": "2ebbdcca7204436ade77eb47edefe7000a6811ee0a2fb2fc2b64a19b91663978",
+      "size": [
+        4284,
+        5712
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "clean_q95.jpg",
+      "sha256": "40462b700838fd003080766bb5a1c4519f209e4bbfa85f77a77c01cbf59285e0",
+      "size": [
+        4284,
+        5712
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "clean_resize1152.png",
+      "sha256": "65e46dbaa56b2b13077f630a4dc9f0be06c1aa7dc05c023539d3e8f8b2c39b9f",
+      "size": [
+        864,
+        1152
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "clean_resize2304.png",
+      "sha256": "a2edc7768588c9243c643cc8f5221e2d6927b48ddd7a6620c90fb5c71f5d2616",
+      "size": [
+        1728,
+        2304
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "random_q70.jpg",
+      "sha256": "5fc4c559cf5b4be67cc3676c0334a57df4063e5f0699a75c61a72c5df2fe929b",
+      "size": [
+        4284,
+        5712
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "random_q60.jpg",
+      "sha256": "1c0ed7a5a4b1fd4f1004bdfdc21d69750b01c6190f6c8b2e54119fc649f51129",
+      "size": [
+        4284,
+        5712
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "random_q95.jpg",
+      "sha256": "17a41cd62df25e3f8f5f8f75a86539b561220742034cb9030d165905706239f8",
+      "size": [
+        4284,
+        5712
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "random_resize1152.png",
+      "sha256": "13b30b5fdbf360923da2ed13e4eadfe5142f82c31c82b1f732a906bb08ded2f1",
+      "size": [
+        864,
+        1152
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "random_resize2304.png",
+      "sha256": "d27bcc0774cfc2e1f91bb6eddee425367233f0af6ef05d87634412d06707479d",
+      "size": [
+        1728,
+        2304
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "protected_generator_identity_q70.jpg",
+      "sha256": "61978a2e60a9612e56f670b42a229a9ef4f3bdb59a7e5193ace4dd7bf5a9cb65",
+      "size": [
+        4284,
+        5712
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "protected_generator_identity_q60.jpg",
+      "sha256": "94df6393b7f434d767682d8d96215fcae421b25ff92f2437a903d4feb7776711",
+      "size": [
+        4284,
+        5712
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "protected_generator_identity_q95.jpg",
+      "sha256": "ef878182f6e79bfdd996791b0c45dceb780a75e104621812da9fb01b93f15922",
+      "size": [
+        4284,
+        5712
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "protected_generator_identity_resize1152.png",
+      "sha256": "efea2c688a1e3ae553d6e303166fdea0f19c92dfa7028141dfe9c683ea2c1c68",
+      "size": [
+        864,
+        1152
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    },
+    {
+      "file": "protected_generator_identity_resize2304.png",
+      "sha256": "adeee915932619f8283df4ad14e39eac10df60219d8fbc315a05976df159d77f",
+      "size": [
+        1728,
+        2304
+      ],
+      "role": "paired stress input; native pixel guarantees do not apply after resizing/compression"
+    }
+  ],
+  "ablation": {
+    "seed": 0,
+    "allow_large_budget": false,
+    "eot_random": true,
+    "hybrid_lowpass": null,
+    "hybrid_eps": null,
+    "view_grad_norm": false,
+    "dct_lowpass": 2,
+    "jpeg_rand_range": [
+      75,
+      95
+    ],
+    "dense_budget_note": "Dense low-frequency luma budget; human acceptance not established, compare LPIPS"
+  },
+  "jpeg_view_impl": {
+    "crop_xyxy": [
+      1168,
+      1584,
+      3264,
+      4336
+    ],
+    "pasted_interior_margin": 16,
+    "rule": "clean whole-image JPEG cached per quality; changed face crop re-encoded and its interior pasted; bit-exactness asserted against whole-image JPEG at step 1 of each mode"
+  },
+  "peak_cuda_gib": 1.459113597869873,
+  "stress_conditions": [
+    {
+      "suffix": "",
+      "label": "PNG"
+    },
+    {
+      "suffix": "_q85",
+      "label": "JPEG85 (미사용 검증 조건)"
+    },
+    {
+      "suffix": "_q70",
+      "label": "JPEG70 (미사용 조건)"
+    },
+    {
+      "suffix": "_q60",
+      "label": "JPEG60 (미사용 조건)"
+    },
+    {
+      "suffix": "_q95",
+      "label": "JPEG95"
+    },
+    {
+      "suffix": "_resize1152",
+      "label": "긴 변 1152 (최적화 조건)"
+    },
+    {
+      "suffix": "_resize2304",
+      "label": "긴 변 2304 (미사용 조건)"
+    }
+  ],
+  "stress_control_bases": [
+    "clean",
+    "random",
+    "protected_generator_identity"
+  ]
+}

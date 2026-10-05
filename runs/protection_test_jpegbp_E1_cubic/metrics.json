@@ -1,0 +1,1393 @@
+{
+  "evaluated_manifest_status": "completed",
+  "method": "YuNet spatial face detection + SFace descriptive cosine similarity; full-frame and outside-face pixel metrics",
+  "limits": [
+    "Two supplied photographs, one seed per case: a pilot, not a general success rate.",
+    "Cosine scores are similarities, not identity probabilities or calibrated success thresholds.",
+    "PSNR/SSIM compare the output with a Lanczos-resized, EXIF-oriented original without geometric alignment.",
+    "Outside-face region excludes the original face box expanded by 25% on each side. It includes clothes, other people and background.",
+    "The preserve control asks for no change with the same two inputs. It still uses the generative pipeline."
+  ],
+  "edit_exclusion_boxes_xyxy": {
+    "left": [
+      14,
+      197,
+      413,
+      738
+    ],
+    "right": [
+      485,
+      363,
+      746,
+      675
+    ]
+  },
+  "source_face_box_xyxy": [
+    209,
+    261,
+    683,
+    934
+  ],
+  "results": [
+    {
+      "case": "swap_left",
+      "variant": "clean",
+      "seed": 0,
+      "file": "clean_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/clean.png",
+      "input_sha256": "31e8a14f140bdd3f515914840bc9149f4d4abb204b76afc4935db8df79d5169c",
+      "seconds": 3.334020781010622,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1431.9971923828125,
+        1852.1793212890625,
+        1567.5311279296875,
+        2226.124267578125,
+        1790.0460205078125,
+        2735.47412109375,
+        2584.186279296875,
+        2685.02587890625,
+        2187.547119140625,
+        3174.2265625,
+        1905.7958984375,
+        3503.26513671875,
+        2590.292236328125,
+        3460.903076171875,
+        0.9284151196479797
+      ],
+      "source_alignment": [
+        [
+          0.047882646322250366,
+          -0.0031841625459492207,
+          -39.96141815185547
+        ],
+        [
+          0.0031841625459492207,
+          0.047882646322250366,
+          -84.14144134521484
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 1.0,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7814760243272758,
+          "cosine_to_original_same_slot": 0.40080463649519515
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7004174142584816,
+          "cosine_to_original_same_slot": 0.9999696838893328
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4173210573131003,
+        "psnr_db": 32.78887616073622,
+        "ssim": 0.9628989006532115,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02739514549862363,
+        "psnr_db": 55.6347647320636,
+        "ssim": 0.9996884001866768,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random",
+      "seed": 0,
+      "file": "random_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/random.png",
+      "input_sha256": "91543910d4defbe2fe465d61473685e75770b99d9dcc40b8d2f482f625bd15eb",
+      "seconds": 3.306670961988857,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1431.9930419921875,
+        1852.303955078125,
+        1567.6358642578125,
+        2226.01123046875,
+        1790.0418701171875,
+        2735.466552734375,
+        2584.236572265625,
+        2685.021484375,
+        2187.553955078125,
+        3174.22216796875,
+        1905.803955078125,
+        3503.282958984375,
+        2590.32861328125,
+        3460.9150390625,
+        0.9284090995788574
+      ],
+      "source_alignment": [
+        [
+          0.04788065701723099,
+          -0.003183889202773571,
+          -39.95880126953125
+        ],
+        [
+          0.003183889202773571,
+          0.04788065701723099,
+          -84.13484954833984
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9987708926200867,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7848486975497053,
+          "cosine_to_original_same_slot": 0.4002620885430588
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7004054150056618,
+          "cosine_to_original_same_slot": 0.9999670778812231
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4231027359825104,
+        "psnr_db": 32.770641535298935,
+        "ssim": 0.9628024783213346,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027428073898170847,
+        "psnr_db": 55.6341689253587,
+        "ssim": 0.9996882054620767,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "previous",
+      "seed": 0,
+      "file": "previous_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/previous.png",
+      "input_sha256": "e8682183587fd20293c06e1fab050cde79bd37fdf4239e729f4d58b2b39ba8a2",
+      "seconds": 3.430700380995404,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1432.3505859375,
+        1852.330078125,
+        1567.3057861328125,
+        2223.583984375,
+        1789.8609619140625,
+        2735.79296875,
+        2583.85400390625,
+        2685.074462890625,
+        2187.099853515625,
+        3174.14501953125,
+        1905.8450927734375,
+        3502.5458984375,
+        2590.318603515625,
+        3459.960205078125,
+        0.9285460114479065
+      ],
+      "source_alignment": [
+        [
+          0.0479104220867157,
+          -0.0032061985693871975,
+          -39.946632385253906
+        ],
+        [
+          0.0032061985693871975,
+          0.0479104220867157,
+          -84.26283264160156
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.3566022515296936,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.4100286030998177,
+          "cosine_to_original_same_slot": 0.3245791947770158
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7004428418854332,
+          "cosine_to_original_same_slot": 0.9999640539481831
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4389363774219823,
+        "psnr_db": 32.7323425569365,
+        "ssim": 0.9620039509933319,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02874734808782218,
+        "psnr_db": 55.46819420630618,
+        "ssim": 0.9996801547807334,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity",
+      "seed": 0,
+      "file": "protected_generator_identity_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/protected_generator_identity.png",
+      "input_sha256": "45844af675b31227bc6da5ad1a7efb563e027315b55623b4e9df1de18b8c39bb",
+      "seconds": 3.598156416002894,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1431.765869140625,
+        1853.1947021484375,
+        1569.2205810546875,
+        2219.519775390625,
+        1790.189697265625,
+        2735.65087890625,
+        2585.3271484375,
+        2684.177001953125,
+        2188.588623046875,
+        3174.639892578125,
+        1906.9617919921875,
+        3502.276123046875,
+        2592.07568359375,
+        3459.097412109375,
+        0.9289392232894897
+      ],
+      "source_alignment": [
+        [
+          0.047871340066194534,
+          -0.0032396409660577774,
+          -39.816253662109375
+        ],
+        [
+          0.0032396409660577774,
+          0.047871340066194534,
+          -84.20314025878906
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.7282531261444092,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6500290291878628,
+          "cosine_to_original_same_slot": 0.3546006852884602
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7006159814009152,
+          "cosine_to_original_same_slot": 0.9999649897352754
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.467258029513889,
+        "psnr_db": 32.25724507119522,
+        "ssim": 0.9613809123735958,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.028407373053536012,
+        "psnr_db": 55.5176587704553,
+        "ssim": 0.9996852239001839,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "clean_q85",
+      "seed": 0,
+      "file": "clean_q85_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/clean_q85.jpg",
+      "input_sha256": "dcbce4da658efd175e0fafd8a5e8a5bf3ebbc57101ea5467ad5692cf46dd105c",
+      "seconds": 2.3885082269844133,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1415.001708984375,
+        1841.491943359375,
+        1588.601806640625,
+        2239.62646484375,
+        1811.4888916015625,
+        2731.1552734375,
+        2563.255126953125,
+        2710.722412109375,
+        2193.7392578125,
+        3180.292724609375,
+        1872.115234375,
+        3496.6826171875,
+        2527.328369140625,
+        3484.04150390625,
+        0.9281436204910278
+      ],
+      "source_alignment": [
+        [
+          0.049448102712631226,
+          -0.0006823701551184058,
+          -50.31309127807617
+        ],
+        [
+          0.0006823701551184058,
+          0.049448102712631226,
+          -83.90276336669922
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9554545283317566,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7566408410314125,
+          "cosine_to_original_same_slot": 0.36565956914819253
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7004429297958268,
+          "cosine_to_original_same_slot": 0.9999659640313894
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4643929773233881,
+        "psnr_db": 32.448082395827626,
+        "ssim": 0.9620908589672373,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027286952185825646,
+        "psnr_db": 55.63161937800147,
+        "ssim": 0.9996890390342958,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random_q85",
+      "seed": 0,
+      "file": "random_q85_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/random_q85.jpg",
+      "input_sha256": "a063739e1e34f5c347b00df39df1d45e881bc60c08d3f198ec9e522f25251585",
+      "seconds": 2.6005980919871945,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1415.057373046875,
+        1841.7755126953125,
+        1588.45751953125,
+        2239.178466796875,
+        1811.522216796875,
+        2731.18408203125,
+        2563.235595703125,
+        2710.720703125,
+        2193.76904296875,
+        3180.28466796875,
+        1872.1722412109375,
+        3496.675048828125,
+        2527.34375,
+        3484.00439453125,
+        0.9281423091888428
+      ],
+      "source_alignment": [
+        [
+          0.04945084825158119,
+          -0.0006844346644356847,
+          -50.313819885253906
+        ],
+        [
+          0.0006844346644356847,
+          0.04945084825158119,
+          -83.91561889648438
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9553462862968445,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7570871463467483,
+          "cosine_to_original_same_slot": 0.365509202973044
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.700446694616403,
+          "cosine_to_original_same_slot": 0.9999665214531603
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4649934493955759,
+        "psnr_db": 32.44868939309325,
+        "ssim": 0.9620877252871737,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027279254637879554,
+        "psnr_db": 55.631118003833535,
+        "ssim": 0.9996891722311013,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "previous_q85",
+      "seed": 0,
+      "file": "previous_q85_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/previous_q85.jpg",
+      "input_sha256": "c96c4fbc51c56a4a64ead90e990504ea6f213a404a73059714bf8835ae252b9e",
+      "seconds": 2.511690682003973,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1414.233642578125,
+        1842.1763916015625,
+        1587.1253662109375,
+        2235.135986328125,
+        1811.69921875,
+        2731.5751953125,
+        2562.27392578125,
+        2711.245361328125,
+        2194.08154296875,
+        3180.0537109375,
+        1871.92236328125,
+        3495.0556640625,
+        2526.341064453125,
+        3482.5341796875,
+        0.9282697439193726
+      ],
+      "source_alignment": [
+        [
+          0.04954705014824867,
+          -0.0006747551960870624,
+          -50.53827667236328
+        ],
+        [
+          0.0006747551960870624,
+          0.04954705014824867,
+          -84.1705322265625
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9542918801307678,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7618278380905394,
+          "cosine_to_original_same_slot": 0.3598518506896653
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7006247006265767,
+          "cosine_to_original_same_slot": 0.9999675100047227
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.462610985189472,
+        "psnr_db": 32.43728630709441,
+        "ssim": 0.9621427145754065,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027372908137890454,
+        "psnr_db": 55.63568473453225,
+        "ssim": 0.9996898016359204,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity_q85",
+      "seed": 0,
+      "file": "protected_generator_identity_q85_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/protected_generator_identity_q85.jpg",
+      "input_sha256": "847ed6c641bebd40c58dcf8629e7fa433e3f2d4dda1d96594b485c90cd87f06d",
+      "seconds": 2.1352037670149002,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1431.9713134765625,
+        1851.572265625,
+        1571.2923583984375,
+        2222.993408203125,
+        1789.720703125,
+        2736.05859375,
+        2585.27978515625,
+        2683.677490234375,
+        2188.163330078125,
+        3174.0869140625,
+        1908.054443359375,
+        3502.6396484375,
+        2593.53173828125,
+        3458.51904296875,
+        0.9282765984535217
+      ],
+      "source_alignment": [
+        [
+          0.047849468886852264,
+          -0.0033171626273542643,
+          -39.542633056640625
+        ],
+        [
+          0.0033171626273542643,
+          0.047849468886852264,
+          -84.2994613647461
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.7729640603065491,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6706746800646215,
+          "cosine_to_original_same_slot": 0.3542317050150814
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7006174133202876,
+          "cosine_to_original_same_slot": 0.999966140796559
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4630671162337106,
+        "psnr_db": 32.25270616925806,
+        "ssim": 0.9615649252101044,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.028255132660824224,
+        "psnr_db": 55.537525740980776,
+        "ssim": 0.9996864505064985,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "clean_q70",
+      "seed": 0,
+      "file": "clean_q70_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/clean_q70.jpg",
+      "input_sha256": "fc9bb4b4a9c39a2c44eab42dc1610563ec85c48ba18ae0cc5162e065518d64ee",
+      "seconds": 2.2207643360015936,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1433.8282470703125,
+        1853.6217041015625,
+        1567.7945556640625,
+        2220.787109375,
+        1789.2760009765625,
+        2736.700439453125,
+        2585.580322265625,
+        2684.388671875,
+        2187.13232421875,
+        3173.764404296875,
+        1906.640869140625,
+        3501.40234375,
+        2593.5478515625,
+        3457.76904296875,
+        0.9283636212348938
+      ],
+      "source_alignment": [
+        [
+          0.04786505550146103,
+          -0.0032912916503846645,
+          -39.63362121582031
+        ],
+        [
+          0.0032912916503846645,
+          0.04786505550146103,
+          -84.27985382080078
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.990164041519165,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7695639796438627,
+          "cosine_to_original_same_slot": 0.36302933791557734
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7004187813745375,
+          "cosine_to_original_same_slot": 0.9999706414494653
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4214121709962277,
+        "psnr_db": 32.67131221498225,
+        "ssim": 0.9626756014722266,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027275405863906498,
+        "psnr_db": 55.632068574850386,
+        "ssim": 0.9996875259243824,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random_q70",
+      "seed": 0,
+      "file": "random_q70_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/random_q70.jpg",
+      "input_sha256": "fd986180cc42e72c6643ee71eda106d42d37331edbb42a05a0cbea70253e799a",
+      "seconds": 2.1671968850132544,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1433.806396484375,
+        1853.2535400390625,
+        1567.9127197265625,
+        2221.265380859375,
+        1789.2159423828125,
+        2736.689697265625,
+        2585.605712890625,
+        2684.34765625,
+        2187.103759765625,
+        3173.7861328125,
+        1906.6180419921875,
+        3501.403564453125,
+        2593.59521484375,
+        3457.758544921875,
+        0.9283716082572937
+      ],
+      "source_alignment": [
+        [
+          0.047861337661743164,
+          -0.0032924721017479897,
+          -39.621376037597656
+        ],
+        [
+          0.0032924721017479897,
+          0.047861337661743164,
+          -84.2704849243164
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9891648292541504,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7675731443050609,
+          "cosine_to_original_same_slot": 0.3584006048622541
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.700465807171895,
+          "cosine_to_original_same_slot": 0.9999693880037981
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.422162007566015,
+        "psnr_db": 32.670757523406536,
+        "ssim": 0.9626704066509442,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02726343190043478,
+        "psnr_db": 55.63578929260014,
+        "ssim": 0.9996877161253842,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "previous_q70",
+      "seed": 0,
+      "file": "previous_q70_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/previous_q70.jpg",
+      "input_sha256": "a01db7de539030f279d075df6e454e9fd549f3f19121473ae28489f0f4620af0",
+      "seconds": 2.5067912039812654,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1433.8123779296875,
+        1854.1368408203125,
+        1568.3524169921875,
+        2217.31689453125,
+        1789.164306640625,
+        2736.854736328125,
+        2585.6357421875,
+        2684.332275390625,
+        2187.021484375,
+        3173.26904296875,
+        1906.400146484375,
+        3499.754150390625,
+        2594.236083984375,
+        3455.85107421875,
+        0.9286317229270935
+      ],
+      "source_alignment": [
+        [
+          0.04789486527442932,
+          -0.003312608925625682,
+          -39.638572692871094
+        ],
+        [
+          0.003312608925625682,
+          0.04789486527442932,
+          -84.38195037841797
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9427222013473511,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7536309768729552,
+          "cosine_to_original_same_slot": 0.37818636568044894
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7007129653029551,
+          "cosine_to_original_same_slot": 0.999965017682868
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4248375075017146,
+        "psnr_db": 32.55901852159401,
+        "ssim": 0.9625037852631866,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027639328825136086,
+        "psnr_db": 55.62212399859135,
+        "ssim": 0.9996868652938792,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity_q70",
+      "seed": 0,
+      "file": "protected_generator_identity_q70_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/protected_generator_identity_q70.jpg",
+      "input_sha256": "70950d2057573a01eb0863a148b39ee0710ed8084712b5ecf89da7b75bfd85ad",
+      "seconds": 2.9185299479868263,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1433.637451171875,
+        1854.7548828125,
+        1568.093994140625,
+        2214.027587890625,
+        1789.5849609375,
+        2736.785400390625,
+        2585.439208984375,
+        2683.698974609375,
+        2187.901611328125,
+        3173.420654296875,
+        1907.5885009765625,
+        3500.078369140625,
+        2594.04638671875,
+        3455.626220703125,
+        0.9289281368255615
+      ],
+      "source_alignment": [
+        [
+          0.04791177436709404,
+          -0.003343850141391158,
+          -39.599273681640625
+        ],
+        [
+          0.003343850141391158,
+          0.04791177436709404,
+          -84.50074768066406
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.8869829177856445,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7493084996833375,
+          "cosine_to_original_same_slot": 0.3846424410385225
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7006106972003181,
+          "cosine_to_original_same_slot": 0.9999686760981206
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4435938035836762,
+        "psnr_db": 32.424178556094915,
+        "ssim": 0.962224745137651,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027914302343432944,
+        "psnr_db": 55.57643068749264,
+        "ssim": 0.9996873183919344,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "clean_resize1152",
+      "seed": 0,
+      "file": "clean_resize1152_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/clean_resize1152.png",
+      "input_sha256": "65e46dbaa56b2b13077f630a4dc9f0be06c1aa7dc05c023539d3e8f8b2c39b9f",
+      "seconds": 1.7806087759963702,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        288.80615234375,
+        373.54876708984375,
+        316.1407165527344,
+        448.9662170410156,
+        361.0176696777344,
+        551.6922607421875,
+        521.180419921875,
+        541.517822265625,
+        441.1859436035156,
+        640.1801147460938,
+        384.3621826171875,
+        706.5408325195312,
+        522.411865234375,
+        697.9972534179688,
+        0.9284151196479797
+      ],
+      "source_alignment": [
+        [
+          0.23741817474365234,
+          -0.01578812673687935,
+          -39.961456298828125
+        ],
+        [
+          0.01578812673687935,
+          0.23741817474365234,
+          -84.1414566040039
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9861570000648499,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7912724288107711,
+          "cosine_to_original_same_slot": 0.38651310201828437
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7005515138985174,
+          "cosine_to_original_same_slot": 0.9999689752718428
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.412737308706276,
+        "psnr_db": 32.85924158136656,
+        "ssim": 0.962918366539701,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02748110145068844,
+        "psnr_db": 55.63851914879932,
+        "ssim": 0.9996889985694862,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random_resize1152",
+      "seed": 0,
+      "file": "random_resize1152_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/random_resize1152.png",
+      "input_sha256": "da1c4475884bc10e9a070060b3a70ff6e97689d3c3d7318e7323af5487b8b4a2",
+      "seconds": 1.8194558590184897,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        288.8052978515625,
+        373.5738830566406,
+        316.1618347167969,
+        448.94342041015625,
+        361.016845703125,
+        551.6907348632812,
+        521.1905517578125,
+        541.5169067382812,
+        441.1873474121094,
+        640.1792602539062,
+        384.3638000488281,
+        706.54443359375,
+        522.419189453125,
+        697.9996337890625,
+        0.9284090995788574
+      ],
+      "source_alignment": [
+        [
+          0.23740826547145844,
+          -0.0157867893576622,
+          -39.958797454833984
+        ],
+        [
+          0.0157867893576622,
+          0.23740826547145844,
+          -84.13485717773438
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9863917827606201,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7923163346349611,
+          "cosine_to_original_same_slot": 0.3839077656430163
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7003614014488448,
+          "cosine_to_original_same_slot": 0.9999684092371233
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4118377727409122,
+        "psnr_db": 32.86518331134094,
+        "ssim": 0.962925986978421,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027500772962106252,
+        "psnr_db": 55.63684547021566,
+        "ssim": 0.9996889414401307,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "previous_resize1152",
+      "seed": 0,
+      "file": "previous_resize1152_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/previous_resize1152.png",
+      "input_sha256": "7a92dfcaf8b22462cf7230e44a1bf3bd997da8e199954312dfd28fe7b40fba87",
+      "seconds": 1.8184028659889009,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        288.8774108886719,
+        373.57916259765625,
+        316.09527587890625,
+        448.4538879394531,
+        360.9803466796875,
+        551.7565307617188,
+        521.1134033203125,
+        541.527587890625,
+        441.0957336425781,
+        640.1636962890625,
+        384.3721008300781,
+        706.3958129882812,
+        522.4171752929688,
+        697.8070678710938,
+        0.9285460114479065
+      ],
+      "source_alignment": [
+        [
+          0.2375558316707611,
+          -0.015897400677204132,
+          -39.94663619995117
+        ],
+        [
+          0.015897400677204132,
+          0.2375558316707611,
+          -84.2628402709961
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9822717308998108,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7951477242977489,
+          "cosine_to_original_same_slot": 0.38367647137783933
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7003950368380174,
+          "cosine_to_original_same_slot": 0.999969744238669
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4104164657278806,
+        "psnr_db": 32.83013953897688,
+        "ssim": 0.9629208713019195,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027542681834257253,
+        "psnr_db": 55.627150833283025,
+        "ssim": 0.9996879495740375,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity_resize1152",
+      "seed": 0,
+      "file": "protected_generator_identity_resize1152_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/protected_generator_identity_resize1152.png",
+      "input_sha256": "a43778dfebbc5a78e7df3bf4727aa328a6546188d8ab1f17b62348994faa0b37",
+      "seconds": 1.739270966994809,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        288.7594909667969,
+        373.7535400390625,
+        316.4814453125,
+        447.6342468261719,
+        361.0466613769531,
+        551.7279052734375,
+        521.4105224609375,
+        541.3466186523438,
+        441.39599609375,
+        640.2634887695312,
+        384.5973205566406,
+        706.3413696289062,
+        522.7715454101562,
+        697.633056640625,
+        0.9289392232894897
+      ],
+      "source_alignment": [
+        [
+          0.2373620867729187,
+          -0.016063205897808075,
+          -39.81627655029297
+        ],
+        [
+          0.016063205897808075,
+          0.2373620867729187,
+          -84.20313262939453
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.8622608184814453,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7609511356088206,
+          "cosine_to_original_same_slot": 0.3916898896143266
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7005264244653517,
+          "cosine_to_original_same_slot": 0.9999697975517847
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4206124346279148,
+        "psnr_db": 32.67249970080203,
+        "ssim": 0.9625034861397438,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027987429048920907,
+        "psnr_db": 55.56334134486985,
+        "ssim": 0.999686553022329,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "clean_resize2304",
+      "seed": 0,
+      "file": "clean_resize2304_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/clean_resize2304.png",
+      "input_sha256": "a2edc7768588c9243c643cc8f5221e2d6927b48ddd7a6620c90fb5c71f5d2616",
+      "seconds": 1.9098353069857694,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        577.56494140625,
+        747.32373046875,
+        632.3438720703125,
+        896.8654174804688,
+        722.0974731445312,
+        1103.58056640625,
+        1042.3900146484375,
+        1083.0654296875,
+        882.5536499023438,
+        1280.2698974609375,
+        768.9880981445312,
+        1412.7359619140625,
+        1045.0634765625,
+        1395.4866943359375,
+        0.9283356666564941
+      ],
+      "source_alignment": [
+        [
+          0.11879851669073105,
+          -0.007981549017131329,
+          -39.95101547241211
+        ],
+        [
+          0.007981549017131329,
+          0.11879851669073105,
+          -84.3159408569336
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9935754537582397,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7911767930518181,
+          "cosine_to_original_same_slot": 0.40191755245268723
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7004065964356414,
+          "cosine_to_original_same_slot": 0.9999706835788373
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4214342742626886,
+        "psnr_db": 32.76328129891566,
+        "ssim": 0.9628025654148864,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027431922672143897,
+        "psnr_db": 55.63150447464218,
+        "ssim": 0.9996892418807254,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random_resize2304",
+      "seed": 0,
+      "file": "random_resize2304_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/random_resize2304.png",
+      "input_sha256": "4750ca7d63f01cb6438fe6170250e4a879c7d2ca263b7b03dfba29a42240787a",
+      "seconds": 1.7891162740124855,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        577.5594482421875,
+        747.4892578125,
+        632.3397827148438,
+        896.6417846679688,
+        722.1200561523438,
+        1103.5994873046875,
+        1042.392822265625,
+        1083.0794677734375,
+        882.5831298828125,
+        1280.25927734375,
+        769.0120239257812,
+        1412.724365234375,
+        1045.067626953125,
+        1395.468505859375,
+        0.9283550381660461
+      ],
+      "source_alignment": [
+        [
+          0.11880853772163391,
+          -0.007984207011759281,
+          -39.9586067199707
+        ],
+        [
+          0.007984207011759281,
+          0.11880853772163391,
+          -84.3308334350586
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9932488203048706,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7902349212299669,
+          "cosine_to_original_same_slot": 0.40197458470584024
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7003769621060201,
+          "cosine_to_original_same_slot": 0.999970114554543
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4222253032836076,
+        "psnr_db": 32.75812297014093,
+        "ssim": 0.9627789536498101,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02743491616301183,
+        "psnr_db": 55.632580506973554,
+        "ssim": 0.999688820966429,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "previous_resize2304",
+      "seed": 0,
+      "file": "previous_resize2304_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/previous_resize2304.png",
+      "input_sha256": "156e50b36f9bbf165cfd998c863ddeadb1f038e8c63220d24b63d251167243ab",
+      "seconds": 1.6857930710248183,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        577.8263549804688,
+        747.7276611328125,
+        631.9599609375,
+        894.8572387695312,
+        721.8936157226562,
+        1103.667724609375,
+        1042.0325927734375,
+        1083.0811767578125,
+        882.1363525390625,
+        1280.1634521484375,
+        768.827392578125,
+        1412.1773681640625,
+        1044.7723388671875,
+        1394.8814697265625,
+        0.9286049008369446
+      ],
+      "source_alignment": [
+        [
+          0.1189294159412384,
+          -0.008024499751627445,
+          -39.981746673583984
+        ],
+        [
+          0.008024499751627445,
+          0.1189294159412384,
+          -84.48847198486328
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9136790633201599,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7759478704670073,
+          "cosine_to_original_same_slot": 0.39862093649355756
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7005925859202762,
+          "cosine_to_original_same_slot": 0.9999659526664857
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.415110060871056,
+        "psnr_db": 32.687243490992095,
+        "ssim": 0.962796243610213,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027938250270376372,
+        "psnr_db": 55.5788448331844,
+        "ssim": 0.9996852662996748,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity_resize2304",
+      "seed": 0,
+      "file": "protected_generator_identity_resize2304_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/home/guest/VI001/vi005/deepfake_jpeg/runs/jpegbp_E1_cubic/protected_generator_identity_resize2304.png",
+      "input_sha256": "2a7812e4d6498099957972683495654c474b4749440c355121aad118812d7ed7",
+      "seconds": 1.6957247319805901,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        577.420654296875,
+        747.8492431640625,
+        633.3375244140625,
+        893.6535034179688,
+        722.0757446289062,
+        1103.4886474609375,
+        1043.05810546875,
+        1082.527587890625,
+        882.9743041992188,
+        1280.251708984375,
+        769.3716430664062,
+        1411.96484375,
+        1046.105712890625,
+        1394.355224609375,
+        0.9290050864219666
+      ],
+      "source_alignment": [
+        [
+          0.1187286525964737,
+          -0.008132655173540115,
+          -39.76237869262695
+        ],
+        [
+          0.008132655173540115,
+          0.1187286525964737,
+          -84.30656433105469
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.8436190485954285,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7303615966884536,
+          "cosine_to_original_same_slot": 0.3740171112963253
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.700579318927339,
+          "cosine_to_original_same_slot": 0.999966281809165
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4387937108839164,
+        "psnr_db": 32.45408341738871,
+        "ssim": 0.9620301808163773,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02816105151926077,
+        "psnr_db": 55.53713732186288,
+        "ssim": 0.9996859676777998,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    }
+  ]
+}
