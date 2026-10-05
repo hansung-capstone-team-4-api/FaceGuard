@@ -23,7 +23,11 @@ def main():
     ap.add_argument("--changed-fraction",type=float,help="Optional hard cap on changed native pixels; sparse higher-amplitude research only")
     ap.add_argument("--modes",nargs="+",choices=["face_encoder","generator_identity","target_retention","generator_target_image"],default=["face_encoder","generator_identity","target_retention"])
     ap.add_argument("--eot-shift",type=float,default=.75)
-    ap.add_argument("--training-views",nargs="+",choices=["raw","jpeg85","resize1152"],default=["raw"])
+    ap.add_argument("--training-views",nargs="+",choices=["raw","jpeg70","jpeg75","jpeg85","jpeg90","jpeg95","resize1152"],default=["raw"])
+    ap.add_argument("--jpeg-backward",choices=["bpda","dct_cubic","dct_sigmoid","dct_gain"],default="bpda",
+                    help="Backward model for JPEG views. bpda=identity (legacy). dct_*=exact libjpeg luma 8x8 DCT/quantization around the clean coefficients with a soft rounding (cubic: Shin&Song 2017; sigmoid: boundary-focused) or a measured per-frequency gain table")
+    ap.add_argument("--soft-tau",type=float,default=.1,help="Temperature of dct_sigmoid soft rounding")
+    ap.add_argument("--jpeg-gain-file",type=Path,help="jpeg_diag.py JSON with protected_q{Q}_model.per_freq_gain tables (dct_gain)")
     ap.add_argument("--warm-start",type=Path,help="Previous native PNG; validate all pixel constraints before using it")
     ap.add_argument("--robust-objective",choices=["mean","soft_worst"],default="mean")
     ap.add_argument("--block-size",type=int,choices=[1,4,8],default=1,help="Globally aligned square groups with a shared scalar delta")
@@ -233,9 +237,51 @@ def main():
         clean_generated=generator(source_reference)
         clean_output_feature=output_feature(clean_generated)
         target_generated=generator(target_reference)
+    # ---- JPEG luma surrogate (backward only; forward always uses the exact PIL JPEG view) ----
+    # Shared-RGB delta d changes libjpeg luma by exactly d and leaves Cb/Cr unchanged, so chroma
+    # subsampling is irrelevant. Luma blocks are aligned to the image origin.
+    JPEG_BASE=np.array([[16,11,10,16,24,40,51,61],[12,12,14,19,26,58,60,55],[14,13,16,24,40,57,69,56],[14,17,22,29,51,87,80,62],
+                        [18,22,37,56,68,109,103,77],[24,35,55,64,81,104,113,92],[49,64,78,87,103,121,120,101],[72,92,95,98,112,100,103,99]],np.float64)
+    def jpeg_qtable(q):
+        scale=5000/q if q<50 else 200-2*q
+        return torch.tensor(np.clip(np.floor((JPEG_BASE*scale+50)/100),1,255),device="cuda",dtype=torch.float32)
+    kk=np.arange(8);dct_np=np.sqrt(2/8)*np.cos(np.pi*(2*kk[None,:]+1)*kk[:,None]/16);dct_np[0]/=np.sqrt(2)
+    dct_m=torch.tensor(dct_np,device="cuda",dtype=torch.float32)
+    ax0,ay0=x0//8*8,y0//8*8;ax1,ay1=min(-(-x1//8)*8,width),min(-(-y1//8)*8,height)
+    if (ax1-ax0)%8 or (ay1-ay0)%8:raise RuntimeError("Face ROI window must be block aligned inside the image")
+    def to_blocks(t):
+        h,w=t.shape[-2:];return t.reshape(h//8,8,w//8,8).permute(0,2,1,3)
+    def from_blocks(b):
+        nh,nw=b.shape[:2];return b.permute(0,2,1,3).reshape(nh*8,nw*8)
+    def bdct(t):return dct_m@to_blocks(t)@dct_m.T
+    def bidct(c):return from_blocks(dct_m.T@c@dct_m)
+    win_rgb=clean[ay0:ay1,ax0:ax1].astype(np.float64)
+    clean_luma=torch.tensor(np.floor(win_rgb@np.array([.299,.587,.114])+.5),device="cuda",dtype=torch.float32)
+    clean_coef=bdct(clean_luma-128)
+    jpeg_gain={}
+    if args.jpeg_backward=="dct_gain":
+        if not args.jpeg_gain_file:raise RuntimeError("dct_gain requires --jpeg-gain-file")
+        gain_json=json.loads(args.jpeg_gain_file.read_text())
+        for v in args.training_views:
+            if v.startswith("jpeg"):
+                if f"protected_q{int(v[4:])}_model" not in gain_json:raise RuntimeError(f"No measured gain table for {v}")
+                jpeg_gain[int(v[4:])]=torch.tensor(gain_json[f"protected_q{int(v[4:])}_model"]["per_freq_gain"],device="cuda",dtype=torch.float32).clamp(0,1)
+    def jpeg_surrogate(d,q):
+        window=F.pad(d,(x0-ax0,ax1-x1,y0-ay0,ay1-y1))[0,0]
+        D=bdct(window)
+        if args.jpeg_backward=="dct_gain":
+            out=bidct(D*jpeg_gain[q])
+        else:
+            Qt=jpeg_qtable(q);x=(clean_coef+D)/Qt;base=torch.round(clean_coef/Qt)
+            if args.jpeg_backward=="dct_cubic":
+                soft=torch.round(x)+(x-torch.round(x))**3
+            else:
+                fl=torch.floor(x);soft=fl+torch.sigmoid((x-fl-.5)/args.soft_tau)
+            out=bidct((soft-base)*Qt)
+        return out[y0-ay0:y1-ay0,x0-ax0:x1-ax0][None,None]
     gy,gx=torch.meshgrid(torch.arange(128,device="cuda"),torch.arange(128,device="cuda"),indexing="ij")
     face_weight=(((gx-64)/45)**2+((gy-72)/54)**2<=1).float()[None,None]
-    meta={"status":"optimizing","arguments":{**vars(args),"warm_start":str(args.warm_start.resolve()) if args.warm_start else None,"input":str(source_path),"quality_profile":"face_sparse_luma","robust":args.training_views!=["raw"]},
+    meta={"status":"optimizing","arguments":{**vars(args),"warm_start":str(args.warm_start.resolve()) if args.warm_start else None,"jpeg_gain_file":str(args.jpeg_gain_file) if args.jpeg_gain_file else None,"input":str(source_path),"quality_profile":"face_sparse_luma","robust":args.training_views!=["raw"]},
           "gpu_uuid":GPU_UUID,"model_revision":"6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
           "model_revision_role":"Qwen evaluation compatibility revision only; it is not the INSwapper optimizer revision.",
           "optimizer_model_sha256":{"buffalo_l":hashlib.sha256(arc_path.read_bytes()).hexdigest(),"inswapper_128":hashlib.sha256(swap_path.read_bytes()).hexdigest()},
@@ -247,7 +293,9 @@ def main():
           "clean_generator_arcface_cosine_to_source":float((clean_output_feature*source_reference).sum()),
           "clean_generator_arcface_cosine_to_target":float((clean_output_feature*target_reference).sum()),
           "scope":"Encoder loss is reference-specific. Generator losses also depend on the supplied target photograph and INSwapper. Not universal or proof of transfer to Qwen/other models. SFace is never used in optimization.",
-          "transform_gradient":"Exact PIL JPEG85 and Lanczos resize forward, fresh face detection in each transformed view. JPEG backward uses identity BPDA; resize backward uses antialiased bilinear interpolation and bilinear alignment, a surrogate for PIL Lanczos. Raw alignment uses the existing bilinear surrogate.",
+          "jpeg_backward":{"mode":args.jpeg_backward,"soft_tau":args.soft_tau if args.jpeg_backward=="dct_sigmoid" else None,"gain_file":str(args.jpeg_gain_file) if args.jpeg_gain_file else None,
+                           "note":"Forward of every JPEG view is the exact PIL encode/decode. dct_* replaces only the JPEG backward: libjpeg luma 8x8 DCT, standard IJG table scaled by quality, quantization around the clean image coefficients with soft rounding (cubic or sigmoid) or a measured per-frequency gain. Chroma untouched because the delta is shared RGB."},
+          "transform_gradient":"Exact PIL JPEG and Lanczos resize forward, fresh face detection in each transformed view. JPEG backward uses identity BPDA; resize backward uses antialiased bilinear interpolation and bilinear alignment, a surrogate for PIL Lanczos. Raw alignment uses the existing bilinear surrogate.",
           "robust_objective_note":"soft_worst uses negative log-mean-exp of per-transform protection losses at temperature 0.05, focusing gradients and saved-candidate selection on transformations where protection is weakest. It does not establish actual synthesis failure.",
           "target_image_objective":"generator_target_image minimizes 100x RGB MSE in a fixed central face ellipse against a same-target, target-identity INSwapper output. This compares rendered faces directly; it does not optimize SFace. Target photograph remains part of the optimization.",
           "comparison_note":"Compare the requested loss modes with the same face ROI, initialization and steps. A warm-start run includes the previous PNG as a separately synthesized control. Compared with the prior ten-encoder experiment, mask placement also changed.","progress":[],"artifacts":[]}
@@ -313,8 +361,8 @@ def main():
                 views=[]
                 for name in args.training_views:
                     image=Image.fromarray(rgb)
-                    if name=="jpeg85":
-                        stream=io.BytesIO();image.save(stream,format="JPEG",quality=85,icc_profile=profile)
+                    if name.startswith("jpeg"):
+                        stream=io.BytesIO();image.save(stream,format="JPEG",quality=int(name[4:]),icc_profile=profile)
                         stream.seek(0);image=Image.open(stream).convert("RGB");image.load()
                     elif name=="resize1152":
                         image=ImageOps.contain(image,(1152,1152),Image.Resampling.LANCZOS)
@@ -341,6 +389,9 @@ def main():
                         grid_np=np.stack([2*coords_view[...,0]/(bgr.shape[1]-1)-1,2*coords_view[...,1]/(bgr.shape[0]-1)-1],axis=-1)
                         grid=torch.tensor(grid_np,device="cuda",dtype=torch.float32)[None]
                         sampled=F.grid_sample(resized,grid,mode="bilinear",padding_mode="zeros",align_corners=True)
+                    elif name.startswith("jpeg") and args.jpeg_backward!="bpda":
+                        grid,_=sampling(shifted)
+                        sampled=F.grid_sample(jpeg_surrogate(rounded,int(name[4:])),grid,mode="bilinear",padding_mode="zeros",align_corners=True)
                     else:
                         grid,_=sampling(shifted)
                         sampled=F.grid_sample(rounded,grid,mode="bilinear",padding_mode="zeros",align_corners=True)
