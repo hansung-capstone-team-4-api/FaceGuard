@@ -68,7 +68,11 @@ PAIRS = [("A1_cubic_v3", "A0_bpda_v3"), ("A2_sig_v3", "A0_bpda_v3"), ("A3_gain_v
          ("C0_sig_tau003_vr", "B1_sig_vr"), ("C1_sig_tau03_vr", "B1_sig_vr"),
          ("H1_sig_vr_rs", "H0_bpda_vr_rs"), ("E1_e8_sig_vr_rs", "E0_e8_bpda_vr_rs"), ("E1_e8_sig_vr_rs", "H1_sig_vr_rs"),
          ("E3_blk8_sig_vr", "E2_blk8_bpda_vr"), ("E5_blk4_sig_vr", "E4_blk4_bpda_vr"),
-         ("F_e2K2_sig_vr", "F_e2K2_bpda_vr"), ("G1_sig_vr_192", "G0_bpda_vr_192"), ("G1_sig_vr_192", "B1_sig_vr")]
+         ("F_e2K2_sig_vr", "F_e2K2_bpda_vr"), ("G1_sig_vr_192", "G0_bpda_vr_192"), ("G1_sig_vr_192", "B1_sig_vr"),
+         ("Y_h1K1_bpda_vr", "B0_bpda_vr"), ("Y_h1K2_bpda_vr", "B0_bpda_vr"), ("Y_h2K1_bpda_vr", "B0_bpda_vr"), ("Y_h2K2_bpda_vr", "B0_bpda_vr"),
+         ("Y_h1K2_bpda_v3", "A0_bpda_v3"), ("Y_h2K2_bpda_v3", "A0_bpda_v3"), ("Y_h1K2_sig_vr", "Y_h1K2_bpda_vr"), ("Y_h2K2_sig_vr", "Y_h2K2_bpda_vr"),
+         ("Y_h2K2_bpda_vr", "F_e2K2_bpda_vr"), ("Y_h1K2_bpda_vr", "F_e1K2_bpda_vr"),
+         ("F_e1K1_sig_vr", "F_e1K1_bpda_vr"), ("F_e2K1_sig_vr", "F_e2K1_bpda_vr"), ("F_e3K1_sig_vr", "F_e3K1_bpda_vr"), ("F_e3K2_sig_vr", "F_e3K2_bpda_vr")]
 contr = []
 for a, b in PAIRS:
     if a not in cfgs or b not in cfgs: continue

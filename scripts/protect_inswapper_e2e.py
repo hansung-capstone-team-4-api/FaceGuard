@@ -19,7 +19,7 @@ def main():
     ap.add_argument("--run-name",required=True)
     ap.add_argument("--steps",type=int,default=128)
     ap.add_argument("--step-size",type=float,default=.2)
-    ap.add_argument("--epsilon",type=int,choices=[1,2,4,8],default=1)
+    ap.add_argument("--epsilon",type=int,choices=[1,2,3,4,5,6,8],default=1)
     ap.add_argument("--changed-fraction",type=float,help="Optional hard cap on changed native pixels; sparse higher-amplitude research only")
     ap.add_argument("--modes",nargs="+",choices=["face_encoder","generator_identity","target_retention","generator_target_image"],default=["face_encoder","generator_identity","target_retention"])
     ap.add_argument("--eot-shift",type=float,default=.75)
@@ -28,6 +28,8 @@ def main():
     ap.add_argument("--seed",type=int,default=20261001)
     ap.add_argument("--eot-random",action="store_true",help="Resample the two non-zero EOT sub-pixel shifts uniformly in [-eot_shift,eot_shift]^2 every step")
     ap.add_argument("--view-grad-norm",action="store_true",help="Normalize each view gradient by its mean absolute value before soft_worst/mean weighting")
+    ap.add_argument("--hybrid-lowpass",type=int,help="Hybrid budget: sparse epsilon/changed-fraction component PLUS a dense luma DCT component with u+v<=K")
+    ap.add_argument("--hybrid-eps",type=int,default=1,help="Pixel bound of the dense low-frequency component of the hybrid budget")
     ap.add_argument("--dct-lowpass",type=int,help="Dense research budget: keep only luma 8x8 DCT coefficients with u+v<=K (block grid aligned to the image origin), then clip to epsilon")
     ap.add_argument("--jpeg-backward",choices=["bpda","dct_cubic","dct_sigmoid","dct_gain"],default="bpda",
                     help="Backward model for JPEG views. bpda=identity (legacy). dct_*=exact libjpeg luma 8x8 DCT/quantization around the clean coefficients with a soft rounding (cubic: Shin&Song 2017; sigmoid: boundary-focused) or a measured per-frequency gain table")
@@ -49,6 +51,8 @@ def main():
         ap.error("An epsilon above one requires an explicit <=0.1% sparse budget and unaccepted-quality labeling")
     if args.dct_lowpass is not None and (args.changed_fraction is not None or args.block_size!=1 or args.placement_profile!="all_face"):
         ap.error("dct-lowpass is a dense budget; do not combine with sparse/block/texture options")
+    if args.hybrid_lowpass is not None and (args.changed_fraction is None or args.dct_lowpass is not None or args.block_size!=1 or args.placement_profile!="all_face"):
+        ap.error("hybrid requires the plain sparse budget (changed-fraction, block 1, all_face) and no dct-lowpass")
     if args.changed_fraction is not None and args.epsilon*args.changed_fraction>.004+1e-12:
         ap.error("Sparse experiments must retain a global mean absolute channel-change bound <=0.004 pixel")
     if args.block_size>1 and args.changed_fraction is None:
@@ -111,9 +115,9 @@ def main():
         nh,nw=b.shape[:2];return b.permute(0,2,1,3).reshape(nh*8,nw*8)
     def bdct(t):return dct_m@to_blocks(t)@dct_m.T
     def bidct(c):return from_blocks(dct_m.T@c@dct_m)
-    if args.dct_lowpass is not None:
+    if args.dct_lowpass is not None or args.hybrid_lowpass is not None:
         uu,vv=np.meshgrid(np.arange(8),np.arange(8),indexing="ij")
-        lp_mask=torch.tensor((uu+vv)<=args.dct_lowpass,device="cuda",dtype=torch.float32)
+        lp_mask=torch.tensor((uu+vv)<=(args.dct_lowpass if args.dct_lowpass is not None else args.hybrid_lowpass),device="cuda",dtype=torch.float32)
     def lowpass(d):
         win=F.pad(d,(x0-ax0,ax1-x1,y0-ay0,ay1-y1))[0,0]
         return bidct(bdct(win)*lp_mask)[y0-ay0:y1-ay0,x0-ax0:x1-ax0][None,None]
@@ -157,7 +161,14 @@ def main():
         return F.pad(tiled,(bx,rw-bx-bw,by,rh-by-bh))
     def shadow(d):return (expand_groups(pool(d)) if block>1 else d)*placement
     def clip(d):return torch.maximum(torch.minimum(d,upper),lower)
+    total_eps=args.epsilon+(args.hybrid_eps if args.hybrid_lowpass is not None else 0)
+    lower_total=torch.tensor(np.maximum(-total_eps,-region.min(2)),device="cuda",dtype=torch.float32)[None,None]
+    upper_total=torch.tensor(np.minimum(total_eps,255-region.max(2)),device="cuda",dtype=torch.float32)[None,None]
     def project(d):
+        if args.hybrid_lowpass is None:return project_sparse(d)
+        dense=lowpass(d).clamp(-args.hybrid_eps,args.hybrid_eps).round()
+        return torch.maximum(torch.minimum(dense+project_sparse(d-dense),upper_total),lower_total)
+    def project_sparse(d):
         value=clip(lowpass(shadow(d))) if args.dct_lowpass is not None else clip(shadow(d))
         if max_changed is not None:
             importance=torch.ones_like(value) if selection_importance is None else selection_importance
@@ -332,8 +343,9 @@ def main():
     def save_variant(name,delta):
         rgb=native(delta)
         diff=rgb.astype(np.int16)-clean.astype(np.int16)
-        assert abs(diff).max()<=args.epsilon and np.ptp(diff,axis=2).max()==0
-        if max_changed is not None:assert np.any(diff,axis=2).sum()<=max_changed
+        bound=args.epsilon if name=="previous" else total_eps
+        assert abs(diff).max()<=bound and np.ptp(diff,axis=2).max()==0
+        if max_changed is not None and (args.hybrid_lowpass is None or name=="previous"):assert np.any(diff,axis=2).sum()<=max_changed
         assert not np.any(diff[eligible==0])
         if texture_meta and name!="previous":
             assert not np.any(delta[~placement_np])
@@ -372,7 +384,7 @@ def main():
         if q not in clean_jpeg:clean_jpeg[q]=jpeg_full(clean,q)
         out=clean_jpeg[q].copy();sub=jpeg_full(np.ascontiguousarray(rgb[cy0:cy1,cx0:cx1]),q);b=16
         out[cy0+b:cy1-b,cx0+b:cx1-b]=sub[b:-b,b:-b];return out
-    meta["ablation"]={"seed":args.seed,"eot_random":args.eot_random,"view_grad_norm":args.view_grad_norm,"dct_lowpass":args.dct_lowpass,"jpeg_rand_range":args.jpeg_rand_range if "jpegrand" in args.training_views else None,
+    meta["ablation"]={"seed":args.seed,"eot_random":args.eot_random,"hybrid_lowpass":args.hybrid_lowpass,"hybrid_eps":args.hybrid_eps if args.hybrid_lowpass is not None else None,"view_grad_norm":args.view_grad_norm,"dct_lowpass":args.dct_lowpass,"jpeg_rand_range":args.jpeg_rand_range if "jpegrand" in args.training_views else None,
                       "dense_budget_note":"Dense low-frequency luma budget; human acceptance not established, compare LPIPS" if args.dct_lowpass is not None else None}
     meta["jpeg_view_impl"]="whole-image encode" if args.full_jpeg else {"crop_xyxy":[cx0,cy0,cx1,cy1],"pasted_interior_margin":16,"rule":"clean whole-image JPEG cached per quality; changed face crop re-encoded and its interior pasted; bit-exactness asserted against whole-image JPEG at step 1 of each mode"}
     offsets=[(0.,0.)]
