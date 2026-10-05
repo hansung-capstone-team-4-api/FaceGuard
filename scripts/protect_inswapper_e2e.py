@@ -19,7 +19,8 @@ def main():
     ap.add_argument("--run-name",required=True)
     ap.add_argument("--steps",type=int,default=128)
     ap.add_argument("--step-size",type=float,default=.2)
-    ap.add_argument("--epsilon",type=int,choices=[1,2,3,4,5,6,8],default=1)
+    ap.add_argument("--epsilon",type=int,choices=[1,2,3,4,5,6,8,10,12,16,20,24,32],default=1)
+    ap.add_argument("--allow-large-budget",action="store_true",help="Research sweep: lift the 0.004 global mean-abs bound for sparse budgets (quality is measured, not presumed)")
     ap.add_argument("--changed-fraction",type=float,help="Optional hard cap on changed native pixels; sparse higher-amplitude research only")
     ap.add_argument("--modes",nargs="+",choices=["face_encoder","generator_identity","target_retention","generator_target_image"],default=["face_encoder","generator_identity","target_retention"])
     ap.add_argument("--eot-shift",type=float,default=.75)
@@ -53,7 +54,7 @@ def main():
         ap.error("dct-lowpass is a dense budget; do not combine with sparse/block/texture options")
     if args.hybrid_lowpass is not None and (args.changed_fraction is None or args.dct_lowpass is not None or args.block_size!=1 or args.placement_profile!="all_face"):
         ap.error("hybrid requires the plain sparse budget (changed-fraction, block 1, all_face) and no dct-lowpass")
-    if args.changed_fraction is not None and args.epsilon*args.changed_fraction>.004+1e-12:
+    if args.changed_fraction is not None and args.epsilon*args.changed_fraction>.004+1e-12 and not args.allow_large_budget:
         ap.error("Sparse experiments must retain a global mean absolute channel-change bound <=0.004 pixel")
     if args.block_size>1 and args.changed_fraction is None:
         ap.error("Block experiments require an explicit changed-pixel budget")
@@ -384,7 +385,7 @@ def main():
         if q not in clean_jpeg:clean_jpeg[q]=jpeg_full(clean,q)
         out=clean_jpeg[q].copy();sub=jpeg_full(np.ascontiguousarray(rgb[cy0:cy1,cx0:cx1]),q);b=16
         out[cy0+b:cy1-b,cx0+b:cx1-b]=sub[b:-b,b:-b];return out
-    meta["ablation"]={"seed":args.seed,"eot_random":args.eot_random,"hybrid_lowpass":args.hybrid_lowpass,"hybrid_eps":args.hybrid_eps if args.hybrid_lowpass is not None else None,"view_grad_norm":args.view_grad_norm,"dct_lowpass":args.dct_lowpass,"jpeg_rand_range":args.jpeg_rand_range if "jpegrand" in args.training_views else None,
+    meta["ablation"]={"seed":args.seed,"allow_large_budget":args.allow_large_budget,"eot_random":args.eot_random,"hybrid_lowpass":args.hybrid_lowpass,"hybrid_eps":args.hybrid_eps if args.hybrid_lowpass is not None else None,"view_grad_norm":args.view_grad_norm,"dct_lowpass":args.dct_lowpass,"jpeg_rand_range":args.jpeg_rand_range if "jpegrand" in args.training_views else None,
                       "dense_budget_note":"Dense low-frequency luma budget; human acceptance not established, compare LPIPS" if args.dct_lowpass is not None else None}
     meta["jpeg_view_impl"]="whole-image encode" if args.full_jpeg else {"crop_xyxy":[cx0,cy0,cx1,cy1],"pasted_interior_margin":16,"rule":"clean whole-image JPEG cached per quality; changed face crop re-encoded and its interior pasted; bit-exactness asserted against whole-image JPEG at step 1 of each mode"}
     offsets=[(0.,0.)]

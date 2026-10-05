@@ -98,6 +98,8 @@ clean = load("clean.png")
 for tag, f in (("protected", "protected_generator_identity.png"), ("random", "random.png")):
     prot = load(f)
     d = (prot - clean)
+    if not np.abs(d).any():
+        res[f"{tag}_png"] = {"changed_px": 0, "note": "no change in ROI; survival undefined"}; continue
     res[f"{tag}_png"] = {"changed_px": int((np.abs(d).max(axis=2) > 0).sum()), "roi_px": int(d.shape[0] * d.shape[1]),
                          "max_abs": int(np.abs(d).max()), "shared_rgb": bool((d[..., 0] == d[..., 1]).all() and (d[..., 1] == d[..., 2]).all()),
                          "hist_abs": {int(k): int(v) for k, v in zip(*np.unique(np.abs(d).max(axis=2)[np.abs(d).max(axis=2) > 0], return_counts=True))}}
