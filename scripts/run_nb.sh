@@ -14,7 +14,8 @@ one(){ N=$1; A=$2; log=$L/$N.log; echo "[$(date +%F' '%T)] start $N" >> $L/statu
     $PY scripts/measure_input_quality.py runs/$N --color-managed --variants random previous protected_generator_identity protected_generator_identity_q85 &&
     $PY scripts/jpeg_diag.py runs/$N runs/$N/jpeg_diag.json; } > $log 2>&1
   rc=$?; echo "[$(date +%F' '%T)] end $N rc=$rc" >> $L/status.txt; }
-lane(){ while true; do i=$(claim); [ "$i" = "-1" ] && break; line=$(sed -n "$((i+1))p" $Q); one "${line%%$'\t'*}" "${line#*$'\t'}"; done; }
+lane(){ if [ -n "${GPUS:-}" ]; then set -- $GPUS; n=$#; k=$(( ${LANE_IDX:-0} % n + 1 )); export DEEPFAKE_GPU_UUID=${!k}; fi
+  while true; do i=$(claim); [ "$i" = "-1" ] && break; line=$(sed -n "$((i+1))p" $Q); one "${line%%$'\t'*}" "${line#*$'\t'}"; done; }
 echo "[$(date +%F' '%T)] ALL START lanes=$1 queue=$Q jobs=$(wc -l < $Q)" >> $L/status.txt
-for k in $(seq 1 ${1:-5}); do lane & sleep 20; done; wait
+for k in $(seq 1 ${1:-5}); do LANE_IDX=$((k-1)) lane & sleep 20; done; wait
 echo "[$(date +%F' '%T)] ALL DONE queue=$Q" >> $L/status.txt

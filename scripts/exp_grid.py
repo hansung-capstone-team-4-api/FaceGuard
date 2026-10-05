@@ -19,7 +19,8 @@ def disp(p):
 def fit(im):
     im = im.copy(); im.thumbnail((TW, TH - 26), Image.Resampling.LANCZOS); c = Image.new("RGB", (TW, TH - 26), "white")
     c.paste(im, ((TW - im.width) // 2, (TH - 26 - im.height) // 2)); return c
-def noise_tile(d, gain=16):
+def noise_tile(d, gain=None):
+    gain = gain or max(1.0, 120.0 / max(1, int(np.abs(d).max())))
     h, w = d.shape; s = max(h / (TH - 26), w / TW); k = int(np.ceil(s))
     H, W = h // k, w // k; d = d[:H * k, :W * k].reshape(H, k, W, k).transpose(0, 2, 1, 3).reshape(H, W, k * k).astype(np.int16)
     idx = np.abs(d).argmax(2); v = np.take_along_axis(d, idx[..., None], 2)[..., 0]
@@ -30,7 +31,7 @@ def sface(m, v):
 def fake_tile(test, v):
     m = json.loads((test / "metrics.json").read_text()); box = m["edit_exclusion_boxes_xyxy"]["left"]
     return fit(disp(test / f"{v}_seed0.png").crop(box)), sface(m, v)
-cols = ["noise (x16, gray=0)", "protected input", "deepfake <- PNG", "deepfake <- JPEG85", "deepfake <- JPEG70"]
+cols = ["noise (auto gain, gray=0)", "protected input", "deepfake <- PNG", "deepfake <- JPEG85", "deepfake <- JPEG70"]
 rows = []
 ref_run = R / f"nb_{cfgs[0]}_s0"; ref_test = R / f"protection_test_nb_{cfgs[0]}_s0"
 roi = json.loads((ref_run / "manifest.json").read_text())["roi_xyxy"]

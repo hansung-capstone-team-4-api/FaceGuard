@@ -77,8 +77,9 @@ def main():
     from run_inswapper_test import align
     torch.set_num_threads(8);cv2.setNumThreads(4);torch.manual_seed(args.seed)
     torch.backends.cuda.matmul.allow_tf32=False;torch.backends.cudnn.allow_tf32=False
-    if not torch.cuda.is_available() or torch.cuda.mem_get_info()[0]<8*1024**3:
-        raise RuntimeError("Assigned GPU must have at least 8 GiB free")
+    min_free=float(os.environ.get("DEEPFAKE_MIN_FREE_GIB","8"))
+    if not torch.cuda.is_available() or torch.cuda.mem_get_info()[0]<min_free*1024**3:
+        raise RuntimeError(f"Assigned GPU must have at least {min_free} GiB free")
     validation=json.loads((ROOT/"models/encoders/inswapper_gradient_check.json").read_text())
     if validation["onnx_torch_relative_l2"]>1e-4 or validation["device"]!="cuda":
         raise RuntimeError("Require successful GPU generator conversion validation")
