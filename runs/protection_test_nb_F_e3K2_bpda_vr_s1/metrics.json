@@ -1,0 +1,1461 @@
+{
+  "evaluated_manifest_status": "completed",
+  "method": "YuNet spatial face detection + SFace descriptive cosine similarity; full-frame and outside-face pixel metrics",
+  "limits": [
+    "Two supplied photographs, one seed per case: a pilot, not a general success rate.",
+    "Cosine scores are similarities, not identity probabilities or calibrated success thresholds.",
+    "PSNR/SSIM compare the output with a Lanczos-resized, EXIF-oriented original without geometric alignment.",
+    "Outside-face region excludes the original face box expanded by 25% on each side. It includes clothes, other people and background.",
+    "The preserve control asks for no change with the same two inputs. It still uses the generative pipeline."
+  ],
+  "edit_exclusion_boxes_xyxy": {
+    "left": [
+      14,
+      197,
+      413,
+      738
+    ],
+    "right": [
+      485,
+      363,
+      746,
+      675
+    ]
+  },
+  "source_face_box_xyxy": [
+    209,
+    261,
+    683,
+    934
+  ],
+  "results": [
+    {
+      "case": "swap_left",
+      "variant": "clean",
+      "seed": 0,
+      "file": "clean_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/clean.png",
+      "input_sha256": "31e8a14f140bdd3f515914840bc9149f4d4abb204b76afc4935db8df79d5169c",
+      "seconds": 3.6407447583042085,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1431.9971923828125,
+        1852.1793212890625,
+        1567.5311279296875,
+        2226.124267578125,
+        1790.0460205078125,
+        2735.47412109375,
+        2584.186279296875,
+        2685.02587890625,
+        2187.547119140625,
+        3174.2265625,
+        1905.7958984375,
+        3503.26513671875,
+        2590.2919921875,
+        3460.903076171875,
+        0.9284151792526245
+      ],
+      "source_alignment": [
+        [
+          0.04788265749812126,
+          -0.003184159053489566,
+          -39.96145248413086
+        ],
+        [
+          0.003184159053489566,
+          0.04788265749812126,
+          -84.14147186279297
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 1.0,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7808898831156057,
+          "cosine_to_original_same_slot": 0.39912927831392153
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6995257084577133,
+          "cosine_to_original_same_slot": 0.9999549436361619
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4169141562714336,
+        "psnr_db": 32.78773382057673,
+        "ssim": 0.9628978312262492,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027347677286289344,
+        "psnr_db": 55.635799748545374,
+        "ssim": 0.9996876983803806,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random",
+      "seed": 0,
+      "file": "random_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/random.png",
+      "input_sha256": "cbdf60db3b1c5d568247007fa3440cf784c70ca33781bf964c786bbedf470752",
+      "seconds": 3.5627685808576643,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1432.1722412109375,
+        1852.0870361328125,
+        1567.7337646484375,
+        2225.708740234375,
+        1789.9102783203125,
+        2735.473388671875,
+        2584.2294921875,
+        2684.791748046875,
+        2187.36669921875,
+        3174.163330078125,
+        1905.810546875,
+        3502.9609375,
+        2590.55615234375,
+        3460.388671875,
+        0.9284043908119202
+      ],
+      "source_alignment": [
+        [
+          0.04788070544600487,
+          -0.0031971116550266743,
+          -39.917606353759766
+        ],
+        [
+          0.0031971116550266743,
+          0.04788070544600487,
+          -84.15335845947266
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9984430074691772,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7784978130152922,
+          "cosine_to_original_same_slot": 0.3956389797126576
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.699367013705114,
+          "cosine_to_original_same_slot": 0.9999459647571172
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4148230533050417,
+        "psnr_db": 32.792492952369116,
+        "ssim": 0.9629143322533468,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.0273481049278419,
+        "psnr_db": 55.63254916245624,
+        "ssim": 0.999687750671193,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity",
+      "seed": 0,
+      "file": "protected_generator_identity_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/protected_generator_identity.png",
+      "input_sha256": "98d434fb0df4edcc20ef6a5c8d1c57039f375735de368b8f6acab6eb36df667a",
+      "seconds": 3.5871564648114145,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1410.9049072265625,
+        1929.9376220703125,
+        1571.244384765625,
+        2080.2958984375,
+        1825.923583984375,
+        2710.666748046875,
+        2570.61572265625,
+        2732.38623046875,
+        2174.546142578125,
+        3192.48291015625,
+        1841.976806640625,
+        3457.141845703125,
+        2488.877685546875,
+        3476.47021484375,
+        0.9284062385559082
+      ],
+      "source_alignment": [
+        [
+          0.05027773976325989,
+          0.002181334188207984,
+          -60.391117095947266
+        ],
+        [
+          -0.002181334188207984,
+          0.05027773976325989,
+          -79.89936828613281
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.5612794160842896,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.5764115544407105,
+          "cosine_to_original_same_slot": 0.31398386108230625
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6992760142311454,
+          "cosine_to_original_same_slot": 0.9999361806770821
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.5113513669195815,
+        "psnr_db": 31.877719554836133,
+        "ssim": 0.9602668883702926,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02799427131376189,
+        "psnr_db": 55.612566132356925,
+        "ssim": 0.9996866998061307,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "clean_q85",
+      "seed": 0,
+      "file": "clean_q85_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/clean_q85.jpg",
+      "input_sha256": "dcbce4da658efd175e0fafd8a5e8a5bf3ebbc57101ea5467ad5692cf46dd105c",
+      "seconds": 2.443474953994155,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1415.001708984375,
+        1841.4921875,
+        1588.601806640625,
+        2239.6259765625,
+        1811.4888916015625,
+        2731.1552734375,
+        2563.25537109375,
+        2710.722412109375,
+        2193.7392578125,
+        3180.292724609375,
+        1872.115234375,
+        3496.6826171875,
+        2527.328369140625,
+        3484.04150390625,
+        0.9281435608863831
+      ],
+      "source_alignment": [
+        [
+          0.04944809898734093,
+          -0.0006823655567131937,
+          -50.31309127807617
+        ],
+        [
+          0.0006823655567131937,
+          0.04944809898734093,
+          -83.9027328491211
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.955409824848175,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7573146469349012,
+          "cosine_to_original_same_slot": 0.36958214254991617
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6995510829983687,
+          "cosine_to_original_same_slot": 0.9999478861291209
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4643531244641643,
+        "psnr_db": 32.44383037026924,
+        "ssim": 0.9620951314582783,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02720869378170695,
+        "psnr_db": 55.63913648058772,
+        "ssim": 0.9996888896916639,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random_q85",
+      "seed": 0,
+      "file": "random_q85_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/random_q85.jpg",
+      "input_sha256": "05251020c93bddf3f9e6f5ebb2c053ec394dd036430d267668e090d2d65f10d6",
+      "seconds": 2.5804976779036224,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1407.982666015625,
+        1924.3372802734375,
+        1563.8583984375,
+        2080.62744140625,
+        1830.125,
+        2712.480224609375,
+        2563.72119140625,
+        2730.134765625,
+        2181.431640625,
+        3190.059326171875,
+        1851.973876953125,
+        3461.24658203125,
+        2485.134033203125,
+        3475.235595703125,
+        0.9283614158630371
+      ],
+      "source_alignment": [
+        [
+          0.050714150071144104,
+          0.0018930641235783696,
+          -60.550994873046875
+        ],
+        [
+          -0.0018930641235783696,
+          0.050714150071144104,
+          -81.88297271728516
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9598636031150818,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7351060610908462,
+          "cosine_to_original_same_slot": 0.3480231797857414
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6991437343567668,
+          "cosine_to_original_same_slot": 0.9999426671992637
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4315719709147796,
+        "psnr_db": 32.66787792344441,
+        "ssim": 0.9624138213410718,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027164219060240583,
+        "psnr_db": 55.682231035154004,
+        "ssim": 0.9996905399852483,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity_q85",
+      "seed": 0,
+      "file": "protected_generator_identity_q85_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/protected_generator_identity_q85.jpg",
+      "input_sha256": "62aa612a266804141a39dff401a87f62dedcd618713cebdac224c3c5ef6cfffd",
+      "seconds": 2.6796548878774047,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1411.2545166015625,
+        1929.2181396484375,
+        1571.3740234375,
+        2083.41455078125,
+        1826.3385009765625,
+        2710.131103515625,
+        2571.691650390625,
+        2731.709716796875,
+        2175.287353515625,
+        3192.088134765625,
+        1842.3712158203125,
+        3456.9794921875,
+        2490.476806640625,
+        3476.26318359375,
+        0.9284222722053528
+      ],
+      "source_alignment": [
+        [
+          0.05023198574781418,
+          0.002164974110201001,
+          -60.282005310058594
+        ],
+        [
+          -0.002164974110201001,
+          0.05023198574781418,
+          -79.7708969116211
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.5437685251235962,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.5578716238123889,
+          "cosine_to_original_same_slot": 0.30868720279113404
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6992675972687721,
+          "cosine_to_original_same_slot": 0.9999419429229874
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.5009906282150203,
+        "psnr_db": 31.969298930102976,
+        "ssim": 0.9602091102294059,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02811144509916367,
+        "psnr_db": 55.595750452885866,
+        "ssim": 0.9996860324283265,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "clean_q70",
+      "seed": 0,
+      "file": "clean_q70_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/clean_q70.jpg",
+      "input_sha256": "fc9bb4b4a9c39a2c44eab42dc1610563ec85c48ba18ae0cc5162e065518d64ee",
+      "seconds": 2.7104994747787714,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1433.828125,
+        1853.621826171875,
+        1567.7950439453125,
+        2220.78662109375,
+        1789.2760009765625,
+        2736.700439453125,
+        2585.580322265625,
+        2684.388671875,
+        2187.13232421875,
+        3173.764404296875,
+        1906.640869140625,
+        3501.40234375,
+        2593.5478515625,
+        3457.76904296875,
+        0.9283635020256042
+      ],
+      "source_alignment": [
+        [
+          0.04786505550146103,
+          -0.0032912916503846645,
+          -39.63362121582031
+        ],
+        [
+          0.0032912916503846645,
+          0.04786505550146103,
+          -84.27985382080078
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.990175724029541,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.768979709211635,
+          "cosine_to_original_same_slot": 0.36218456209451233
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6995570669005247,
+          "cosine_to_original_same_slot": 0.9999418228319712
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4214526936514056,
+        "psnr_db": 32.6699772605142,
+        "ssim": 0.9626884071894592,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027224944160704267,
+        "psnr_db": 55.633029803249514,
+        "ssim": 0.9996872559568003,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random_q70",
+      "seed": 0,
+      "file": "random_q70_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/random_q70.jpg",
+      "input_sha256": "7fa4e9fbaa8c6987b0187cf24a887d18a51a16f5c4f0c2b6354c551c0faa3237",
+      "seconds": 2.8554450874216855,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1433.4332275390625,
+        1852.9764404296875,
+        1569.236328125,
+        2223.359130859375,
+        1788.6983642578125,
+        2736.753173828125,
+        2585.44384765625,
+        2684.87060546875,
+        2186.021728515625,
+        3173.892333984375,
+        1905.4554443359375,
+        3501.5244140625,
+        2593.14306640625,
+        3458.181884765625,
+        0.9284731149673462
+      ],
+      "source_alignment": [
+        [
+          0.04784807190299034,
+          -0.0032633752562105656,
+          -39.649417877197266
+        ],
+        [
+          0.0032633752562105656,
+          0.04784807190299034,
+          -84.17446899414062
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9880428314208984,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7680200963732204,
+          "cosine_to_original_same_slot": 0.35493552853859
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6993280695232897,
+          "cosine_to_original_same_slot": 0.9999440025385837
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4285856856567218,
+        "psnr_db": 32.616500571593356,
+        "ssim": 0.9625982932479663,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027159942644714972,
+        "psnr_db": 55.64187891280224,
+        "ssim": 0.9996873991454336,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity_q70",
+      "seed": 0,
+      "file": "protected_generator_identity_q70_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/protected_generator_identity_q70.jpg",
+      "input_sha256": "1efd2c199f405445aa01fb2272216cf4723c79d9377991059c5f020d94973f7e",
+      "seconds": 2.757933117914945,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1415.3538818359375,
+        1931.888916015625,
+        1563.5611572265625,
+        2084.29248046875,
+        1825.78466796875,
+        2712.830078125,
+        2570.670166015625,
+        2734.093994140625,
+        2174.434814453125,
+        3194.93994140625,
+        1842.3245849609375,
+        3460.447021484375,
+        2490.609130859375,
+        3479.26171875,
+        0.9287158846855164
+      ],
+      "source_alignment": [
+        [
+          0.050218772143125534,
+          0.0021197001915425062,
+          -60.09481430053711
+        ],
+        [
+          -0.0021197001915425062,
+          0.050218772143125534,
+          -79.9741439819336
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.581203281879425,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.5908941167267585,
+          "cosine_to_original_same_slot": 0.34106643745167275
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6995556329493411,
+          "cosine_to_original_same_slot": 0.9999339501536042
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4998499657064468,
+        "psnr_db": 31.91692092471331,
+        "ssim": 0.96060442617273,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02824273105579995,
+        "psnr_db": 55.575915018358124,
+        "ssim": 0.9996849834981428,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "clean_q60",
+      "seed": 0,
+      "file": "clean_q60_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/clean_q60.jpg",
+      "input_sha256": "2ebbdcca7204436ade77eb47edefe7000a6811ee0a2fb2fc2b64a19b91663978",
+      "seconds": 2.7396012893877923,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1414.0997314453125,
+        1842.9644775390625,
+        1585.365966796875,
+        2230.072265625,
+        1811.3848876953125,
+        2731.611083984375,
+        2562.9619140625,
+        2713.549072265625,
+        2192.983154296875,
+        3181.634033203125,
+        1868.44921875,
+        3490.97216796875,
+        2525.90234375,
+        3480.4541015625,
+        0.9284557104110718
+      ],
+      "source_alignment": [
+        [
+          0.04960644245147705,
+          -0.0005335997557267547,
+          -51.06320571899414
+        ],
+        [
+          0.0005335997557267547,
+          0.04960644245147705,
+          -84.02349090576172
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9538676738739014,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7508808386737655,
+          "cosine_to_original_same_slot": 0.3768798407054419
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6993325082512456,
+          "cosine_to_original_same_slot": 0.9999435285385516
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4562713664909128,
+        "psnr_db": 32.46281580523414,
+        "ssim": 0.9623026375755306,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02745458767442964,
+        "psnr_db": 55.62162371936328,
+        "ssim": 0.9996895183849493,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random_q60",
+      "seed": 0,
+      "file": "random_q60_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/random_q60.jpg",
+      "input_sha256": "87ae6a1b5c7bb0ef47d6fbceb4494d6f161a559f49f061c6ce4643590674e9f6",
+      "seconds": 2.773584296926856,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1414.988037109375,
+        1843.2572021484375,
+        1585.717529296875,
+        2230.43115234375,
+        1811.3223876953125,
+        2731.0859375,
+        2563.756103515625,
+        2714.041259765625,
+        2191.898681640625,
+        3182.1767578125,
+        1867.0067138671875,
+        3490.5595703125,
+        2525.773193359375,
+        3481.0498046875,
+        0.9285448789596558
+      ],
+      "source_alignment": [
+        [
+          0.04956459999084473,
+          -0.0004596285871230066,
+          -51.18310546875
+        ],
+        [
+          0.0004596285871230066,
+          0.04956459999084473,
+          -83.73748779296875
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9584089517593384,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7605345901054079,
+          "cosine_to_original_same_slot": 0.3801221313788119
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6994482854479429,
+          "cosine_to_original_same_slot": 0.9999426128915161
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4632127968535673,
+        "psnr_db": 32.38085444289509,
+        "ssim": 0.9622134596963804,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02742294219954012,
+        "psnr_db": 55.631118003833535,
+        "ssim": 0.9996883941017065,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity_q60",
+      "seed": 0,
+      "file": "protected_generator_identity_q60_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/protected_generator_identity_q60.jpg",
+      "input_sha256": "6bc0313c87ffba66428d632895ad54a5bbba73e3c2aaaa67a7520ee730cf0843",
+      "seconds": 2.547964612953365,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1409.7452392578125,
+        1929.7310791015625,
+        1572.057861328125,
+        2081.599365234375,
+        1828.507080078125,
+        2709.6787109375,
+        2574.14111328125,
+        2736.590087890625,
+        2176.316650390625,
+        3194.1923828125,
+        1838.591796875,
+        3456.21728515625,
+        2487.0341796875,
+        3479.831298828125,
+        0.9282582998275757
+      ],
+      "source_alignment": [
+        [
+          0.050213076174259186,
+          0.0025432989932596684,
+          -61.4075927734375
+        ],
+        [
+          -0.0025432989932596684,
+          0.050213076174259186,
+          -78.98137664794922
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.6206733584403992,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.598666852021779,
+          "cosine_to_original_same_slot": 0.3402136808031173
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6995665990743873,
+          "cosine_to_original_same_slot": 0.9999316141889381
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4976158613040127,
+        "psnr_db": 31.969916844928605,
+        "ssim": 0.9605683049541042,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02798229735029018,
+        "psnr_db": 55.6155416001879,
+        "ssim": 0.9996854650034156,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "clean_q95",
+      "seed": 0,
+      "file": "clean_q95_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/clean_q95.jpg",
+      "input_sha256": "40462b700838fd003080766bb5a1c4519f209e4bbfa85f77a77c01cbf59285e0",
+      "seconds": 2.6095360689796507,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1433.0228271484375,
+        1851.8323974609375,
+        1567.8394775390625,
+        2224.5029296875,
+        1790.192138671875,
+        2735.8720703125,
+        2585.056884765625,
+        2685.090087890625,
+        2187.947021484375,
+        3174.20166015625,
+        1906.7022705078125,
+        3502.40234375,
+        2591.778564453125,
+        3459.703125,
+        0.9281722903251648
+      ],
+      "source_alignment": [
+        [
+          0.047889430075883865,
+          -0.0032201034482568502,
+          -39.90211868286133
+        ],
+        [
+          0.0032201034482568502,
+          0.047889430075883865,
+          -84.22891998291016
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9971709251403809,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7789864052583653,
+          "cosine_to_original_same_slot": 0.3886807528670033
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6995544276360306,
+          "cosine_to_original_same_slot": 0.9999542746981547
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4071743184156382,
+        "psnr_db": 32.86689187189055,
+        "ssim": 0.9629757356134394,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027323729359345912,
+        "psnr_db": 55.634106213618054,
+        "ssim": 0.9996888166517698,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random_q95",
+      "seed": 0,
+      "file": "random_q95_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/random_q95.jpg",
+      "input_sha256": "5fa4fbaaa0c57ba3f67335e5ba10032d19477b41defd66cc9f45dcf444541e87",
+      "seconds": 2.8637148910202086,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1414.17138671875,
+        1840.8382568359375,
+        1587.883056640625,
+        2237.93212890625,
+        1811.8525390625,
+        2731.349365234375,
+        2563.580078125,
+        2711.601318359375,
+        2194.610107421875,
+        3181.019287109375,
+        1871.5654296875,
+        3495.875732421875,
+        2526.803466796875,
+        3484.047607421875,
+        0.9281684160232544
+      ],
+      "source_alignment": [
+        [
+          0.049476709216833115,
+          -0.0006285826093517244,
+          -50.54835510253906
+        ],
+        [
+          0.0006285826093517244,
+          0.049476709216833115,
+          -83.88399505615234
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9562034010887146,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7543557939688981,
+          "cosine_to_original_same_slot": 0.38097914644458797
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6994656571687301,
+          "cosine_to_original_same_slot": 0.9999455202261771
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4608360259130653,
+        "psnr_db": 32.46382494403801,
+        "ssim": 0.9622305142879328,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02737248049633789,
+        "psnr_db": 55.626378700407805,
+        "ssim": 0.9996890743443205,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity_q95",
+      "seed": 0,
+      "file": "protected_generator_identity_q95_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/protected_generator_identity_q95.jpg",
+      "input_sha256": "004fff0cd4f486346c16b1ffcc63db4afa80c2c6a46d4a5f4dc3e8390e606fcd",
+      "seconds": 2.810086608864367,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1413.1846923828125,
+        1929.9835205078125,
+        1569.0772705078125,
+        2080.50341796875,
+        1826.224365234375,
+        2709.76171875,
+        2571.411865234375,
+        2731.7197265625,
+        2174.381103515625,
+        3192.44873046875,
+        1842.46337890625,
+        3457.447998046875,
+        2489.570556640625,
+        3476.913330078125,
+        0.9283975958824158
+      ],
+      "source_alignment": [
+        [
+          0.05022508651018143,
+          0.0021811136975884438,
+          -60.29645919799805
+        ],
+        [
+          -0.0021811136975884438,
+          0.05022508651018143,
+          -79.72637939453125
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.5464921593666077,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.563239290506317,
+          "cosine_to_original_same_slot": 0.32159426671933034
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6990728066739393,
+          "cosine_to_original_same_slot": 0.9999411388162116
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.5022424768518519,
+        "psnr_db": 31.948770414522425,
+        "ssim": 0.9602597973007716,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02809262887085097,
+        "psnr_db": 55.5884838299777,
+        "ssim": 0.9996854424219012,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "clean_resize1152",
+      "seed": 0,
+      "file": "clean_resize1152_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/clean_resize1152.png",
+      "input_sha256": "65e46dbaa56b2b13077f630a4dc9f0be06c1aa7dc05c023539d3e8f8b2c39b9f",
+      "seconds": 1.5193702052347362,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        288.80615234375,
+        373.54876708984375,
+        316.1407165527344,
+        448.9662170410156,
+        361.0176696777344,
+        551.6922607421875,
+        521.180419921875,
+        541.517822265625,
+        441.1859436035156,
+        640.1801147460938,
+        384.3621826171875,
+        706.5408325195312,
+        522.4118041992188,
+        697.9972534179688,
+        0.9284151792526245
+      ],
+      "source_alignment": [
+        [
+          0.23741815984249115,
+          -0.01578810065984726,
+          -39.96145248413086
+        ],
+        [
+          0.01578810065984726,
+          0.23741815984249115,
+          -84.14144134521484
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9862338304519653,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7890959921269314,
+          "cosine_to_original_same_slot": 0.38925428202855983
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6992463205278909,
+          "cosine_to_original_same_slot": 0.9999482634921435
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4117496945730452,
+        "psnr_db": 32.86001930965352,
+        "ssim": 0.9629471140823594,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027414817010041455,
+        "psnr_db": 55.63355229923411,
+        "ssim": 0.9996884221042086,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random_resize1152",
+      "seed": 0,
+      "file": "random_resize1152_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/random_resize1152.png",
+      "input_sha256": "8b4d0744bc236d7f5ac121fb729c5e198cd1694b36b9c9b154908eadc1c31039",
+      "seconds": 1.5246591358445585,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        288.8414611816406,
+        373.5301513671875,
+        316.18157958984375,
+        448.8824157714844,
+        360.99029541015625,
+        551.6920776367188,
+        521.1891479492188,
+        541.4705810546875,
+        441.1495666503906,
+        640.1673583984375,
+        384.3651428222656,
+        706.4794921875,
+        522.465087890625,
+        697.8934936523438,
+        0.9284043908119202
+      ],
+      "source_alignment": [
+        [
+          0.23740850389003754,
+          -0.01585233211517334,
+          -39.917606353759766
+        ],
+        [
+          0.01585233211517334,
+          0.23740850389003754,
+          -84.15335083007812
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9862642884254456,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7909975504535396,
+          "cosine_to_original_same_slot": 0.38843869852462376
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6993409138708557,
+          "cosine_to_original_same_slot": 0.9999460998289678
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.414397732874657,
+        "psnr_db": 32.84206178032376,
+        "ssim": 0.9628930142652949,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027399421914149246,
+        "psnr_db": 55.63480654612987,
+        "ssim": 0.9996887130952464,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity_resize1152",
+      "seed": 0,
+      "file": "protected_generator_identity_resize1152_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/protected_generator_identity_resize1152.png",
+      "input_sha256": "7bcef4b3d7ba9c7153a00d946dd1a5d44253c46e5c284654ae4e2b0352fd97e8",
+      "seconds": 1.535006402991712,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        284.55224609375,
+        389.2311096191406,
+        316.8896179199219,
+        419.55548095703125,
+        368.25347900390625,
+        546.6890869140625,
+        518.4434814453125,
+        551.0694580078125,
+        438.5639343261719,
+        643.862060546875,
+        371.4911193847656,
+        697.2386474609375,
+        501.95849609375,
+        701.1368408203125,
+        0.9284062385559082
+      ],
+      "source_alignment": [
+        [
+          0.24929381906986237,
+          0.010815780609846115,
+          -60.39112854003906
+        ],
+        [
+          -0.010815780609846115,
+          0.24929381906986237,
+          -79.8993911743164
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.5229262113571167,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.5349245451579918,
+          "cosine_to_original_same_slot": 0.3199448782215768
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6992848862282699,
+          "cosine_to_original_same_slot": 0.9999349214328106
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.48794132855367,
+        "psnr_db": 32.01736684806638,
+        "ssim": 0.9603739894294894,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.028128123119713556,
+        "psnr_db": 55.59354433768878,
+        "ssim": 0.9996838553791615,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "clean_resize2304",
+      "seed": 0,
+      "file": "clean_resize2304_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/clean_resize2304.png",
+      "input_sha256": "a2edc7768588c9243c643cc8f5221e2d6927b48ddd7a6620c90fb5c71f5d2616",
+      "seconds": 1.7607114082202315,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        577.56494140625,
+        747.32373046875,
+        632.3438720703125,
+        896.8654174804688,
+        722.0974731445312,
+        1103.58056640625,
+        1042.3900146484375,
+        1083.0654296875,
+        882.5536499023438,
+        1280.2698974609375,
+        768.9880981445312,
+        1412.7359619140625,
+        1045.0634765625,
+        1395.4866943359375,
+        0.9283357262611389
+      ],
+      "source_alignment": [
+        [
+          0.11879851669073105,
+          -0.007981549017131329,
+          -39.95101547241211
+        ],
+        [
+          0.007981549017131329,
+          0.11879851669073105,
+          -84.31593322753906
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9934694766998291,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7927326672461277,
+          "cosine_to_original_same_slot": 0.39983730912535975
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6993178541624729,
+          "cosine_to_original_same_slot": 0.9999480471507809
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.422009294088649,
+        "psnr_db": 32.75675887282705,
+        "ssim": 0.9628015947137606,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027380178044283988,
+        "psnr_db": 55.62435511161907,
+        "ssim": 0.9996880409847871,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random_resize2304",
+      "seed": 0,
+      "file": "random_resize2304_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/random_resize2304.png",
+      "input_sha256": "60c0fd987ff38c8c383bb761d8a8393402bb79e14e147cdbcbf1342e549a17af",
+      "seconds": 1.7922495752573013,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        577.7398681640625,
+        747.386962890625,
+        632.2654418945312,
+        896.99951171875,
+        722.0142822265625,
+        1103.786865234375,
+        1042.346435546875,
+        1083.032470703125,
+        882.5009765625,
+        1280.373046875,
+        769.2227172851562,
+        1413.050537109375,
+        1045.1766357421875,
+        1395.574462890625,
+        0.9282472729682922
+      ],
+      "source_alignment": [
+        [
+          0.1187732070684433,
+          -0.008069914765655994,
+          -39.820438385009766
+        ],
+        [
+          0.008069914765655994,
+          0.1187732070684433,
+          -84.37940979003906
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9920810461044312,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7872280430556202,
+          "cosine_to_original_same_slot": 0.40340141242450045
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6992672762302732,
+          "cosine_to_original_same_slot": 0.9999459315435253
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.419716917438271,
+        "psnr_db": 32.76924772821915,
+        "ssim": 0.9627747175721971,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027372480496337902,
+        "psnr_db": 55.62041494909498,
+        "ssim": 0.9996876730876717,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity_resize2304",
+      "seed": 0,
+      "file": "protected_generator_identity_resize2304_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_F_e3K2_bpda_vr_s1/protected_generator_identity_resize2304.png",
+      "input_sha256": "00cf4e94444a63690633b24b009903a008c5ff277366f9d82dec1d726a9eb405",
+      "seconds": 1.8970852037891746,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        569.926513671875,
+        778.6998291015625,
+        633.1310424804688,
+        839.4895629882812,
+        737.1363525390625,
+        1092.7763671875,
+        1037.3905029296875,
+        1102.1795654296875,
+        877.1868896484375,
+        1287.43994140625,
+        742.9468383789062,
+        1394.4979248046875,
+        1003.7930908203125,
+        1402.77783203125,
+        0.9283294081687927
+      ],
+      "source_alignment": [
+        [
+          0.12455292791128159,
+          0.005660288967192173,
+          -60.650848388671875
+        ],
+        [
+          -0.005660288967192173,
+          0.12455292791128159,
+          -79.55021667480469
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.549978494644165,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.5610177970047516,
+          "cosine_to_original_same_slot": 0.3126230947955264
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6993779278782313,
+          "cosine_to_original_same_slot": 0.9999339826359233
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.5009956516846708,
+        "psnr_db": 31.934960325681804,
+        "ssim": 0.9602970978879126,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027923710457589297,
+        "psnr_db": 55.59335795676163,
+        "ssim": 0.9996849577099098,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    }
+  ]
+}

@@ -1,0 +1,1937 @@
+{
+  "evaluated_manifest_status": "completed",
+  "method": "YuNet spatial face detection + SFace descriptive cosine similarity; full-frame and outside-face pixel metrics",
+  "limits": [
+    "Two supplied photographs, one seed per case: a pilot, not a general success rate.",
+    "Cosine scores are similarities, not identity probabilities or calibrated success thresholds.",
+    "PSNR/SSIM compare the output with a Lanczos-resized, EXIF-oriented original without geometric alignment.",
+    "Outside-face region excludes the original face box expanded by 25% on each side. It includes clothes, other people and background.",
+    "The preserve control asks for no change with the same two inputs. It still uses the generative pipeline."
+  ],
+  "edit_exclusion_boxes_xyxy": {
+    "left": [
+      14,
+      197,
+      413,
+      738
+    ],
+    "right": [
+      485,
+      363,
+      746,
+      675
+    ]
+  },
+  "source_face_box_xyxy": [
+    209,
+    261,
+    683,
+    934
+  ],
+  "results": [
+    {
+      "case": "swap_left",
+      "variant": "clean",
+      "seed": 0,
+      "file": "clean_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/clean.png",
+      "input_sha256": "31e8a14f140bdd3f515914840bc9149f4d4abb204b76afc4935db8df79d5169c",
+      "seconds": 3.692217036616057,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1431.9971923828125,
+        1852.1793212890625,
+        1567.5311279296875,
+        2226.124267578125,
+        1790.0460205078125,
+        2735.47412109375,
+        2584.186279296875,
+        2685.02587890625,
+        2187.547119140625,
+        3174.2265625,
+        1905.7958984375,
+        3503.26513671875,
+        2590.2919921875,
+        3460.903076171875,
+        0.9284151792526245
+      ],
+      "source_alignment": [
+        [
+          0.04788265749812126,
+          -0.003184159053489566,
+          -39.96145248413086
+        ],
+        [
+          0.003184159053489566,
+          0.04788265749812126,
+          -84.14147186279297
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 1.0,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7808898831156057,
+          "cosine_to_original_same_slot": 0.39912927831392153
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6995257084577133,
+          "cosine_to_original_same_slot": 0.9999549436361619
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4169141562714336,
+        "psnr_db": 32.78773382057673,
+        "ssim": 0.9628978312262492,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027347677286289344,
+        "psnr_db": 55.635799748545374,
+        "ssim": 0.9996876983803806,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random",
+      "seed": 0,
+      "file": "random_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/random.png",
+      "input_sha256": "06febb7166b4808519229b9719f564686e5054722c2b3350e79d92ebb7d53c3b",
+      "seconds": 3.5358133409172297,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1431.997802734375,
+        1851.973388671875,
+        1567.5771484375,
+        2226.44287109375,
+        1790.0118408203125,
+        2735.4462890625,
+        2584.196533203125,
+        2684.994873046875,
+        2187.512451171875,
+        3174.242431640625,
+        1905.773681640625,
+        3503.29736328125,
+        2590.310302734375,
+        3460.935302734375,
+        0.9284035563468933
+      ],
+      "source_alignment": [
+        [
+          0.04787927120923996,
+          -0.0031840952578932047,
+          -39.95355224609375
+        ],
+        [
+          0.0031840952578932047,
+          0.04787927120923996,
+          -84.13095092773438
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9989892244338989,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7834877317491191,
+          "cosine_to_original_same_slot": 0.3939152338898566
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6994033882947406,
+          "cosine_to_original_same_slot": 0.9999583951169484
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4248599456661528,
+        "psnr_db": 32.74337311848093,
+        "ssim": 0.9627915649792617,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027340407379895803,
+        "psnr_db": 55.63735796576665,
+        "ssim": 0.99968769414678,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "previous",
+      "seed": 0,
+      "file": "previous_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/previous.png",
+      "input_sha256": "e8682183587fd20293c06e1fab050cde79bd37fdf4239e729f4d58b2b39ba8a2",
+      "seconds": 3.6369562507607043,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1432.3505859375,
+        1852.3297119140625,
+        1567.3057861328125,
+        2223.583984375,
+        1789.8609619140625,
+        2735.79296875,
+        2583.85400390625,
+        2685.074462890625,
+        2187.099853515625,
+        3174.14501953125,
+        1905.8450927734375,
+        3502.5458984375,
+        2590.318603515625,
+        3459.960205078125,
+        0.9285460710525513
+      ],
+      "source_alignment": [
+        [
+          0.0479104183614254,
+          -0.003206198336556554,
+          -39.94662857055664
+        ],
+        [
+          0.003206198336556554,
+          0.0479104183614254,
+          -84.26282501220703
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.3558565080165863,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.4103128669485159,
+          "cosine_to_original_same_slot": 0.3312045549409959
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6993503166804658,
+          "cosine_to_original_same_slot": 0.9999397655795832
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4380797083976338,
+        "psnr_db": 32.73331533282912,
+        "ssim": 0.9620096891069055,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02865583279557408,
+        "psnr_db": 55.481897569392814,
+        "ssim": 0.9996804574057444,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity",
+      "seed": 0,
+      "file": "protected_generator_identity_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/protected_generator_identity.png",
+      "input_sha256": "23237735d31982fd04f31955228b1ad08868f33b560c8921a5967384a7586e5a",
+      "seconds": 3.5319879897870123,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1431.7540283203125,
+        1853.222412109375,
+        1569.8612060546875,
+        2217.89697265625,
+        1790.2786865234375,
+        2735.45703125,
+        2585.5380859375,
+        2683.7451171875,
+        2188.873291015625,
+        3174.388671875,
+        1907.433837890625,
+        3501.5546875,
+        2592.568115234375,
+        3458.21630859375,
+        0.9288746118545532
+      ],
+      "source_alignment": [
+        [
+          0.04787871986627579,
+          -0.0032585798762738705,
+          -39.790122985839844
+        ],
+        [
+          0.0032585798762738705,
+          0.04787871986627579,
+          -84.2452621459961
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.7079284191131592,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6464795375559333,
+          "cosine_to_original_same_slot": 0.34345455355287413
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6992849894195388,
+          "cosine_to_original_same_slot": 0.9999489413036144
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.467743966478053,
+        "psnr_db": 32.24175631348474,
+        "ssim": 0.961207180321633,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.028085786606009983,
+        "psnr_db": 55.55923010898118,
+        "ssim": 0.9996855541088632,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "clean_q85",
+      "seed": 0,
+      "file": "clean_q85_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/clean_q85.jpg",
+      "input_sha256": "dcbce4da658efd175e0fafd8a5e8a5bf3ebbc57101ea5467ad5692cf46dd105c",
+      "seconds": 2.4701575562357903,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1415.001708984375,
+        1841.4921875,
+        1588.601806640625,
+        2239.6259765625,
+        1811.4888916015625,
+        2731.1552734375,
+        2563.25537109375,
+        2710.722412109375,
+        2193.7392578125,
+        3180.292724609375,
+        1872.115234375,
+        3496.6826171875,
+        2527.328369140625,
+        3484.04150390625,
+        0.9281435608863831
+      ],
+      "source_alignment": [
+        [
+          0.04944809898734093,
+          -0.0006823655567131937,
+          -50.31309127807617
+        ],
+        [
+          0.0006823655567131937,
+          0.04944809898734093,
+          -83.9027328491211
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.955409824848175,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7573146469349012,
+          "cosine_to_original_same_slot": 0.36958214254991617
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6995510829983687,
+          "cosine_to_original_same_slot": 0.9999478861291209
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4643531244641643,
+        "psnr_db": 32.44383037026924,
+        "ssim": 0.9620951314582783,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02720869378170695,
+        "psnr_db": 55.63913648058772,
+        "ssim": 0.9996888896916639,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random_q85",
+      "seed": 0,
+      "file": "random_q85_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/random_q85.jpg",
+      "input_sha256": "afc5bc598c2c9af0daac9528a8b5e744596d96f6479e12b98fec3d553a9bda75",
+      "seconds": 2.458672645036131,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1414.981689453125,
+        1841.06005859375,
+        1588.6248779296875,
+        2240.1455078125,
+        1811.483154296875,
+        2731.124755859375,
+        2563.26708984375,
+        2710.71484375,
+        2193.73291015625,
+        3180.31787109375,
+        1872.093505859375,
+        3496.681640625,
+        2527.3046875,
+        3484.054443359375,
+        0.9281286001205444
+      ],
+      "source_alignment": [
+        [
+          0.04944688081741333,
+          -0.0006808142643421888,
+          -50.31480407714844
+        ],
+        [
+          0.0006808142643421888,
+          0.04944688081741333,
+          -83.8955307006836
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9546135663986206,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7573992969753363,
+          "cosine_to_original_same_slot": 0.3687618834933346
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6994047896205302,
+          "cosine_to_original_same_slot": 0.9999553978348104
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4652761032878943,
+        "psnr_db": 32.43860529623172,
+        "ssim": 0.9620767413503487,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02721938482052098,
+        "psnr_db": 55.63462883912851,
+        "ssim": 0.9996883562131573,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "previous_q85",
+      "seed": 0,
+      "file": "previous_q85_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/previous_q85.jpg",
+      "input_sha256": "c96c4fbc51c56a4a64ead90e990504ea6f213a404a73059714bf8835ae252b9e",
+      "seconds": 2.6693064398132265,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1414.233642578125,
+        1842.1763916015625,
+        1587.1253662109375,
+        2235.135986328125,
+        1811.69921875,
+        2731.575439453125,
+        2562.27392578125,
+        2711.245361328125,
+        2194.081787109375,
+        3180.0537109375,
+        1871.92236328125,
+        3495.0556640625,
+        2526.341064453125,
+        3482.5341796875,
+        0.9282697439193726
+      ],
+      "source_alignment": [
+        [
+          0.04954705014824867,
+          -0.0006747590377926826,
+          -50.53826141357422
+        ],
+        [
+          0.0006747590377926826,
+          0.04954705014824867,
+          -84.1705551147461
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9542286992073059,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7638081238656014,
+          "cosine_to_original_same_slot": 0.36488414783161716
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6992468968273897,
+          "cosine_to_original_same_slot": 0.999944573925589
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4626233764146095,
+        "psnr_db": 32.43420323606275,
+        "ssim": 0.9621382825700093,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027292083884456395,
+        "psnr_db": 55.638058822886634,
+        "ssim": 0.9996894428394525,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity_q85",
+      "seed": 0,
+      "file": "protected_generator_identity_q85_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/protected_generator_identity_q85.jpg",
+      "input_sha256": "424b294fb48546b8c3cb910c3a23295c6664de6594d7eefbff8c93c5ab2e25c8",
+      "seconds": 2.624688613694161,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1431.922119140625,
+        1852.0997314453125,
+        1571.8096923828125,
+        2221.15771484375,
+        1789.771484375,
+        2735.85791015625,
+        2585.0234375,
+        2683.561279296875,
+        2188.262939453125,
+        3173.486083984375,
+        1908.056396484375,
+        3501.630615234375,
+        2593.500732421875,
+        3457.64794921875,
+        0.9284767508506775
+      ],
+      "source_alignment": [
+        [
+          0.04787832871079445,
+          -0.0033216597512364388,
+          -39.59309005737305
+        ],
+        [
+          0.0033216597512364388,
+          0.04787832871079445,
+          -84.372314453125
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.732593297958374,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6625568018862396,
+          "cosine_to_original_same_slot": 0.3351694388879878
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.699410502857063,
+          "cosine_to_original_same_slot": 0.9999465864305535
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4652091236925582,
+        "psnr_db": 32.2472834239372,
+        "ssim": 0.9614049616612022,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.028008383484996405,
+        "psnr_db": 55.55392209602394,
+        "ssim": 0.999686074669277,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "clean_q70",
+      "seed": 0,
+      "file": "clean_q70_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/clean_q70.jpg",
+      "input_sha256": "fc9bb4b4a9c39a2c44eab42dc1610563ec85c48ba18ae0cc5162e065518d64ee",
+      "seconds": 2.6085497150197625,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1433.828125,
+        1853.621826171875,
+        1567.7950439453125,
+        2220.78662109375,
+        1789.2760009765625,
+        2736.700439453125,
+        2585.580322265625,
+        2684.388671875,
+        2187.13232421875,
+        3173.764404296875,
+        1906.640869140625,
+        3501.40234375,
+        2593.5478515625,
+        3457.76904296875,
+        0.9283635020256042
+      ],
+      "source_alignment": [
+        [
+          0.04786505550146103,
+          -0.0032912916503846645,
+          -39.63362121582031
+        ],
+        [
+          0.0032912916503846645,
+          0.04786505550146103,
+          -84.27985382080078
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.990175724029541,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.768979709211635,
+          "cosine_to_original_same_slot": 0.36218456209451233
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6995570669005247,
+          "cosine_to_original_same_slot": 0.9999418228319712
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4214526936514056,
+        "psnr_db": 32.6699772605142,
+        "ssim": 0.9626884071894592,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027224944160704267,
+        "psnr_db": 55.633029803249514,
+        "ssim": 0.9996872559568003,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random_q70",
+      "seed": 0,
+      "file": "random_q70_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/random_q70.jpg",
+      "input_sha256": "c7719661b04506963c21aa981591c3d4106f07e8836be8849f751faba4c98dea",
+      "seconds": 2.537240026984364,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1433.8499755859375,
+        1853.1048583984375,
+        1567.9462890625,
+        2221.571533203125,
+        1789.1639404296875,
+        2736.64892578125,
+        2585.646484375,
+        2684.35400390625,
+        2186.99951171875,
+        3173.84375,
+        1906.5462646484375,
+        3501.4638671875,
+        2593.576904296875,
+        3457.833251953125,
+        0.928334653377533
+      ],
+      "source_alignment": [
+        [
+          0.047856420278549194,
+          -0.003289483953267336,
+          -39.61772918701172
+        ],
+        [
+          0.003289483953267336,
+          0.047856420278549194,
+          -84.24995422363281
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9886248111724854,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7661910896040354,
+          "cosine_to_original_same_slot": 0.35341729493939056
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6990422885282896,
+          "cosine_to_original_same_slot": 0.9999478594666869
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4253204303840876,
+        "psnr_db": 32.63228031510705,
+        "ssim": 0.9626235913836906,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02717533774060716,
+        "psnr_db": 55.63589385318536,
+        "ssim": 0.999687730958472,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "previous_q70",
+      "seed": 0,
+      "file": "previous_q70_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/previous_q70.jpg",
+      "input_sha256": "a01db7de539030f279d075df6e454e9fd549f3f19121473ae28489f0f4620af0",
+      "seconds": 2.65980292391032,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1433.8125,
+        1854.1368408203125,
+        1568.35205078125,
+        2217.31689453125,
+        1789.164306640625,
+        2736.854736328125,
+        2585.6357421875,
+        2684.332275390625,
+        2187.021484375,
+        3173.26904296875,
+        1906.400146484375,
+        3499.754150390625,
+        2594.236083984375,
+        3455.85107421875,
+        0.9286317825317383
+      ],
+      "source_alignment": [
+        [
+          0.04789486154913902,
+          -0.003312608925625682,
+          -39.63856887817383
+        ],
+        [
+          0.003312608925625682,
+          0.04789486154913902,
+          -84.38194274902344
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9430175423622131,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7710259205232433,
+          "cosine_to_original_same_slot": 0.3637112311171222
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6994347555446438,
+          "cosine_to_original_same_slot": 0.9999389633584883
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.423309033136146,
+        "psnr_db": 32.566275209147705,
+        "ssim": 0.9625222985546004,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027550807023755917,
+        "psnr_db": 55.61546874970993,
+        "ssim": 0.9996858999928478,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity_q70",
+      "seed": 0,
+      "file": "protected_generator_identity_q70_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/protected_generator_identity_q70.jpg",
+      "input_sha256": "99d292a2d188f2c9d757e7f9f7f2116afbec91585d00917f21316019bfcc4f5e",
+      "seconds": 2.766708687413484,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1433.8438720703125,
+        1854.4564208984375,
+        1568.6781005859375,
+        2214.5009765625,
+        1789.57666015625,
+        2737.0712890625,
+        2586.5390625,
+        2684.428955078125,
+        2187.99609375,
+        3174.302490234375,
+        1907.087158203125,
+        3499.666748046875,
+        2595.059326171875,
+        3455.760009765625,
+        0.9289436936378479
+      ],
+      "source_alignment": [
+        [
+          0.04788534715771675,
+          -0.0033171838149428368,
+          -39.63890838623047
+        ],
+        [
+          0.0033171838149428368,
+          0.04788534715771675,
+          -84.37619018554688
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.8166675567626953,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7085802670826524,
+          "cosine_to_original_same_slot": 0.34547707910405734
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.699252182195778,
+          "cosine_to_original_same_slot": 0.9999549721286485
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.442389175561556,
+        "psnr_db": 32.38757894856817,
+        "ssim": 0.9619152896096729,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02788094630233316,
+        "psnr_db": 55.57401788302484,
+        "ssim": 0.9996863877185412,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "clean_q60",
+      "seed": 0,
+      "file": "clean_q60_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/clean_q60.jpg",
+      "input_sha256": "2ebbdcca7204436ade77eb47edefe7000a6811ee0a2fb2fc2b64a19b91663978",
+      "seconds": 2.570451287087053,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1414.0997314453125,
+        1842.9644775390625,
+        1585.365966796875,
+        2230.072265625,
+        1811.3848876953125,
+        2731.611083984375,
+        2562.9619140625,
+        2713.549072265625,
+        2192.983154296875,
+        3181.634033203125,
+        1868.44921875,
+        3490.97216796875,
+        2525.90234375,
+        3480.4541015625,
+        0.9284557104110718
+      ],
+      "source_alignment": [
+        [
+          0.04960644245147705,
+          -0.0005335997557267547,
+          -51.06320571899414
+        ],
+        [
+          0.0005335997557267547,
+          0.04960644245147705,
+          -84.02349090576172
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9538676738739014,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7508808386737655,
+          "cosine_to_original_same_slot": 0.3768798407054419
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6993325082512456,
+          "cosine_to_original_same_slot": 0.9999435285385516
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4562713664909128,
+        "psnr_db": 32.46281580523414,
+        "ssim": 0.9623026375755306,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.02745458767442964,
+        "psnr_db": 55.62162371936328,
+        "ssim": 0.9996895183849493,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random_q60",
+      "seed": 0,
+      "file": "random_q60_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/random_q60.jpg",
+      "input_sha256": "5167b6c02ec342a2c71f03049212c91de718f0a52d33d61f487bbf0b1c1f2bea",
+      "seconds": 2.468578218948096,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1414.082275390625,
+        1843.2196044921875,
+        1585.319091796875,
+        2229.70654296875,
+        1811.3961181640625,
+        2731.6787109375,
+        2562.892578125,
+        2713.540283203125,
+        2193.01513671875,
+        3181.59814453125,
+        1868.5194091796875,
+        3490.955810546875,
+        2525.899658203125,
+        3480.390380859375,
+        0.9284615516662598
+      ],
+      "source_alignment": [
+        [
+          0.0496114082634449,
+          -0.000537958403583616,
+          -51.06090545654297
+        ],
+        [
+          0.000537958403583616,
+          0.0496114082634449,
+          -84.04798126220703
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9527096748352051,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7500897907686976,
+          "cosine_to_original_same_slot": 0.3777173237194802
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6993563718469886,
+          "cosine_to_original_same_slot": 0.9999414261758801
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.457502116555213,
+        "psnr_db": 32.44788006915676,
+        "ssim": 0.9622706816295002,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027430212105933657,
+        "psnr_db": 55.62225950080035,
+        "ssim": 0.999689477350077,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "previous_q60",
+      "seed": 0,
+      "file": "previous_q60_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/previous_q60.jpg",
+      "input_sha256": "6a8005ea1f348f39f199f9b8e688225d5d54d2fbe4a74da01f74bdc77cb764d7",
+      "seconds": 2.6941005988046527,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1432.96923828125,
+        1851.42626953125,
+        1568.85009765625,
+        2218.52099609375,
+        1789.064208984375,
+        2736.877197265625,
+        2585.6728515625,
+        2686.868408203125,
+        2185.798583984375,
+        3175.791015625,
+        1903.3115234375,
+        3498.159912109375,
+        2591.78662109375,
+        3456.384033203125,
+        0.9285428524017334
+      ],
+      "source_alignment": [
+        [
+          0.047944504767656326,
+          -0.003158041974529624,
+          -40.16114044189453
+        ],
+        [
+          0.003158041974529624,
+          0.047944504767656326,
+          -84.22859954833984
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9203195571899414,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7657543919503951,
+          "cosine_to_original_same_slot": 0.38817823644467353
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6993964343491825,
+          "cosine_to_original_same_slot": 0.9999442688313707
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.409711840384945,
+        "psnr_db": 32.72466661817913,
+        "ssim": 0.9626985424923841,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027962625838872365,
+        "psnr_db": 55.57246161366222,
+        "ssim": 0.999684232057208,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity_q60",
+      "seed": 0,
+      "file": "protected_generator_identity_q60_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/protected_generator_identity_q60.jpg",
+      "input_sha256": "30fe5d8bfcd5d9e4600ef9729fad2ed37fb8523e46f81384ec1224441117eb1b",
+      "seconds": 2.5773848951794207,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1431.812255859375,
+        1851.0712890625,
+        1571.3170166015625,
+        2219.1044921875,
+        1788.7120361328125,
+        2736.455078125,
+        2587.81298828125,
+        2685.19384765625,
+        2187.425048828125,
+        3176.292236328125,
+        1904.236572265625,
+        3498.265869140625,
+        2595.29833984375,
+        3455.4599609375,
+        0.9290474653244019
+      ],
+      "source_alignment": [
+        [
+          0.04782329499721527,
+          -0.0032220128923654556,
+          -39.770751953125
+        ],
+        [
+          0.0032220128923654556,
+          0.04782329499721527,
+          -83.9749526977539
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.8496377468109131,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6917312195273553,
+          "cosine_to_original_same_slot": 0.3399634056763716
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.699225996639143,
+          "cosine_to_original_same_slot": 0.9999338673814009
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4328707052683467,
+        "psnr_db": 32.45296967114066,
+        "ssim": 0.9620899994880253,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027973316877686394,
+        "psnr_db": 55.55388105350598,
+        "ssim": 0.9996857883067173,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "clean_q95",
+      "seed": 0,
+      "file": "clean_q95_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/clean_q95.jpg",
+      "input_sha256": "40462b700838fd003080766bb5a1c4519f209e4bbfa85f77a77c01cbf59285e0",
+      "seconds": 2.485619700048119,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1433.0228271484375,
+        1851.8323974609375,
+        1567.8394775390625,
+        2224.5029296875,
+        1790.192138671875,
+        2735.8720703125,
+        2585.056884765625,
+        2685.090087890625,
+        2187.947021484375,
+        3174.20166015625,
+        1906.7022705078125,
+        3502.40234375,
+        2591.778564453125,
+        3459.703125,
+        0.9281722903251648
+      ],
+      "source_alignment": [
+        [
+          0.047889430075883865,
+          -0.0032201034482568502,
+          -39.90211868286133
+        ],
+        [
+          0.0032201034482568502,
+          0.047889430075883865,
+          -84.22891998291016
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9971709251403809,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7789864052583653,
+          "cosine_to_original_same_slot": 0.3886807528670033
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6995544276360306,
+          "cosine_to_original_same_slot": 0.9999542746981547
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4071743184156382,
+        "psnr_db": 32.86689187189055,
+        "ssim": 0.9629757356134394,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027323729359345912,
+        "psnr_db": 55.634106213618054,
+        "ssim": 0.9996888166517698,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random_q95",
+      "seed": 0,
+      "file": "random_q95_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/random_q95.jpg",
+      "input_sha256": "b7fa992de5123655997761aa934d5cdf48f37dcc7df29222a5aebef8165f560f",
+      "seconds": 2.580408754758537,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1432.9913330078125,
+        1851.82421875,
+        1567.934814453125,
+        2224.524658203125,
+        1790.1781005859375,
+        2735.87060546875,
+        2585.0751953125,
+        2685.078369140625,
+        2187.93359375,
+        3174.206298828125,
+        1906.6961669921875,
+        3502.416259765625,
+        2591.79150390625,
+        3459.71240234375,
+        0.9281743168830872
+      ],
+      "source_alignment": [
+        [
+          0.047887951135635376,
+          -0.0032201665453612804,
+          -39.89860916137695
+        ],
+        [
+          0.0032201665453612804,
+          0.047887951135635376,
+          -84.2245864868164
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9966756701469421,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7791484048719468,
+          "cosine_to_original_same_slot": 0.38877115047239386
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.69961143436376,
+          "cosine_to_original_same_slot": 0.9999508588655885
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4105477457347393,
+        "psnr_db": 32.8531904394336,
+        "ssim": 0.9629050996809775,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027310900112769074,
+        "psnr_db": 55.632434234494895,
+        "ssim": 0.9996890893619642,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "previous_q95",
+      "seed": 0,
+      "file": "previous_q95_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/previous_q95.jpg",
+      "input_sha256": "f7639fc6be1f748f2effe523145e8522c3a57632429bbb32bdb53538c1ba04aa",
+      "seconds": 2.6817745729349554,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1433.265869140625,
+        1852.1400146484375,
+        1566.7550048828125,
+        2222.514892578125,
+        1789.9583740234375,
+        2736.38427734375,
+        2584.037841796875,
+        2685.127685546875,
+        2187.6416015625,
+        3173.94775390625,
+        1906.8582763671875,
+        3501.92138671875,
+        2591.268798828125,
+        3458.7822265625,
+        0.9283981323242188
+      ],
+      "source_alignment": [
+        [
+          0.04793829470872879,
+          -0.0032560252584517,
+          -39.880836486816406
+        ],
+        [
+          0.0032560252584517,
+          0.04793829470872879,
+          -84.4485855102539
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.5965307950973511,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.594612891007273,
+          "cosine_to_original_same_slot": 0.4180138172898751
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6994184579634748,
+          "cosine_to_original_same_slot": 0.9999394861085875
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.426578642082476,
+        "psnr_db": 32.60899806922986,
+        "ssim": 0.9622833150262643,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.028385135692802838,
+        "psnr_db": 55.520121905606146,
+        "ssim": 0.9996808878429284,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity_q95",
+      "seed": 0,
+      "file": "protected_generator_identity_q95_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/protected_generator_identity_q95.jpg",
+      "input_sha256": "8f037d745a5f61e661afd06d6e81c84b63a51b77374746a645a5d317aa4cdd6a",
+      "seconds": 2.550106754992157,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        1432.588623046875,
+        1851.872314453125,
+        1570.2381591796875,
+        2219.32666015625,
+        1790.169921875,
+        2735.899658203125,
+        2586.278076171875,
+        2684.1337890625,
+        2188.80908203125,
+        3174.868408203125,
+        1907.7392578125,
+        3501.344482421875,
+        2593.583740234375,
+        3457.877197265625,
+        0.9284729361534119
+      ],
+      "source_alignment": [
+        [
+          0.047866836190223694,
+          -0.0032726088538765907,
+          -39.73775863647461
+        ],
+        [
+          0.0032726088538765907,
+          0.047866836190223694,
+          -84.24787902832031
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.7287776470184326,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6653696444818706,
+          "cosine_to_original_same_slot": 0.33783509301792947
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6993764809631102,
+          "cosine_to_original_same_slot": 0.999948082800131
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.463067451131688,
+        "psnr_db": 32.27450412448732,
+        "ssim": 0.9613331226648886,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.028108879249848295,
+        "psnr_db": 55.55159354648319,
+        "ssim": 0.9996856945130363,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "clean_resize1152",
+      "seed": 0,
+      "file": "clean_resize1152_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/clean_resize1152.png",
+      "input_sha256": "65e46dbaa56b2b13077f630a4dc9f0be06c1aa7dc05c023539d3e8f8b2c39b9f",
+      "seconds": 1.396371810697019,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        288.80615234375,
+        373.54876708984375,
+        316.1407165527344,
+        448.9662170410156,
+        361.0176696777344,
+        551.6922607421875,
+        521.180419921875,
+        541.517822265625,
+        441.1859436035156,
+        640.1801147460938,
+        384.3621826171875,
+        706.5408325195312,
+        522.4118041992188,
+        697.9972534179688,
+        0.9284151792526245
+      ],
+      "source_alignment": [
+        [
+          0.23741815984249115,
+          -0.01578810065984726,
+          -39.96145248413086
+        ],
+        [
+          0.01578810065984726,
+          0.23741815984249115,
+          -84.14144134521484
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9862338304519653,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7892121346308159,
+          "cosine_to_original_same_slot": 0.3894088809688583
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6992463205278909,
+          "cosine_to_original_same_slot": 0.9999482634921435
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4117563925325785,
+        "psnr_db": 32.8599996908157,
+        "ssim": 0.9629469513906262,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027414817010041455,
+        "psnr_db": 55.63355229923411,
+        "ssim": 0.9996884221042086,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random_resize1152",
+      "seed": 0,
+      "file": "random_resize1152_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/random_resize1152.png",
+      "input_sha256": "19a1bb142c936f6143324fca601594ccc18e1bd7551f548ed21b4abdcd346c60",
+      "seconds": 1.3697988060303032,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        288.8062744140625,
+        373.5072326660156,
+        316.1499938964844,
+        449.03045654296875,
+        361.0107727050781,
+        551.6866455078125,
+        521.1824951171875,
+        541.5115356445312,
+        441.178955078125,
+        640.183349609375,
+        384.3576965332031,
+        706.54736328125,
+        522.41552734375,
+        698.0037231445312,
+        0.9284035563468933
+      ],
+      "source_alignment": [
+        [
+          0.2374013513326645,
+          -0.015787828713655472,
+          -39.95352554321289
+        ],
+        [
+          0.015787828713655472,
+          0.2374013513326645,
+          -84.13095092773438
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9861881136894226,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.789955718217243,
+          "cosine_to_original_same_slot": 0.38526442759257407
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.699337791632388,
+          "cosine_to_original_same_slot": 0.9999465197653485
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4123669115440667,
+        "psnr_db": 32.861354765705514,
+        "ssim": 0.962943464745002,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027421231633329872,
+        "psnr_db": 55.63126423198686,
+        "ssim": 0.999688148894956,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "previous_resize1152",
+      "seed": 0,
+      "file": "previous_resize1152_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/previous_resize1152.png",
+      "input_sha256": "7a92dfcaf8b22462cf7230e44a1bf3bd997da8e199954312dfd28fe7b40fba87",
+      "seconds": 1.4304621987976134,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        288.8774108886719,
+        373.5791015625,
+        316.09527587890625,
+        448.4538879394531,
+        360.9803466796875,
+        551.7565307617188,
+        521.1134033203125,
+        541.527587890625,
+        441.0957336425781,
+        640.1636962890625,
+        384.3721008300781,
+        706.3958129882812,
+        522.4171752929688,
+        697.8070678710938,
+        0.9285460710525513
+      ],
+      "source_alignment": [
+        [
+          0.2375558316707611,
+          -0.015897400677204132,
+          -39.94663619995117
+        ],
+        [
+          0.015897400677204132,
+          0.2375558316707611,
+          -84.2628402709961
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.982707679271698,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7944041039336298,
+          "cosine_to_original_same_slot": 0.38506630263100305
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6992615295678206,
+          "cosine_to_original_same_slot": 0.9999455000903374
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4100681718321335,
+        "psnr_db": 32.829054987474,
+        "ssim": 0.9629318665843253,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027458436448402693,
+        "psnr_db": 55.62638913372089,
+        "ssim": 0.9996875130824316,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity_resize1152",
+      "seed": 0,
+      "file": "protected_generator_identity_resize1152_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/protected_generator_identity_resize1152.png",
+      "input_sha256": "39adc3c73b1c89644bd6b1c53f3f9f13b4a51ccd2e5ef7517afab9449dd1496c",
+      "seconds": 1.4825623398646712,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        288.7571105957031,
+        373.7591247558594,
+        316.61065673828125,
+        447.30694580078125,
+        361.0646057128906,
+        551.6887817382812,
+        521.4530639648438,
+        541.259521484375,
+        441.4533996582031,
+        640.2128295898438,
+        384.6925354003906,
+        706.1958618164062,
+        522.870849609375,
+        697.4553833007812,
+        0.9288746118545532
+      ],
+      "source_alignment": [
+        [
+          0.23739862442016602,
+          -0.016157090663909912,
+          -39.79012680053711
+        ],
+        [
+          0.016157090663909912,
+          0.23739862442016602,
+          -84.2452163696289
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.8619529008865356,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7608076320320833,
+          "cosine_to_original_same_slot": 0.39788763219004863
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6994721792689234,
+          "cosine_to_original_same_slot": 0.9999470882779917
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4225163296253425,
+        "psnr_db": 32.6329641394219,
+        "ssim": 0.9624495183691688,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027879663377675497,
+        "psnr_db": 55.57066898794198,
+        "ssim": 0.9996857322381331,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "clean_resize2304",
+      "seed": 0,
+      "file": "clean_resize2304_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/clean_resize2304.png",
+      "input_sha256": "a2edc7768588c9243c643cc8f5221e2d6927b48ddd7a6620c90fb5c71f5d2616",
+      "seconds": 1.784428982064128,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        577.56494140625,
+        747.32373046875,
+        632.3438720703125,
+        896.8654174804688,
+        722.0974731445312,
+        1103.58056640625,
+        1042.3900146484375,
+        1083.0654296875,
+        882.5536499023438,
+        1280.2698974609375,
+        768.9880981445312,
+        1412.7359619140625,
+        1045.0634765625,
+        1395.4866943359375,
+        0.9283357262611389
+      ],
+      "source_alignment": [
+        [
+          0.11879851669073105,
+          -0.007981549017131329,
+          -39.95101547241211
+        ],
+        [
+          0.007981549017131329,
+          0.11879851669073105,
+          -84.31593322753906
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9934694766998291,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7927326672461277,
+          "cosine_to_original_same_slot": 0.39983730912535975
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6993178541624729,
+          "cosine_to_original_same_slot": 0.9999480471507809
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.422009294088649,
+        "psnr_db": 32.75675887282705,
+        "ssim": 0.9628015947137606,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027380178044283988,
+        "psnr_db": 55.62435511161907,
+        "ssim": 0.9996880409847871,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "random_resize2304",
+      "seed": 0,
+      "file": "random_resize2304_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/random_resize2304.png",
+      "input_sha256": "7bfeb6207eb384b8ab4f15fe682a883f9b6006cfe7b35555c99c439e5797f7bd",
+      "seconds": 1.8429138199426234,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        577.56689453125,
+        747.4285888671875,
+        632.3025512695312,
+        896.6713256835938,
+        722.1046752929688,
+        1103.606201171875,
+        1042.3609619140625,
+        1083.064208984375,
+        882.5653076171875,
+        1280.255126953125,
+        769.009765625,
+        1412.71337890625,
+        1045.0634765625,
+        1395.4501953125,
+        0.9283519387245178
+      ],
+      "source_alignment": [
+        [
+          0.11881113797426224,
+          -0.007991723716259003,
+          -39.949851989746094
+        ],
+        [
+          0.007991723716259003,
+          0.11881113797426224,
+          -84.33969116210938
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9933448433876038,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7918557691245951,
+          "cosine_to_original_same_slot": 0.4021800102009365
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6995639364004091,
+          "cosine_to_original_same_slot": 0.9999513512225633
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.424442997685185,
+        "psnr_db": 32.73636588170655,
+        "ssim": 0.9627629808020116,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027370342288575072,
+        "psnr_db": 55.6284763002963,
+        "ssim": 0.999688324349112,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "previous_resize2304",
+      "seed": 0,
+      "file": "previous_resize2304_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/previous_resize2304.png",
+      "input_sha256": "156e50b36f9bbf165cfd998c863ddeadb1f038e8c63220d24b63d251167243ab",
+      "seconds": 1.840273772366345,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        577.8262939453125,
+        747.7275390625,
+        631.9599609375,
+        894.8574829101562,
+        721.8936157226562,
+        1103.667724609375,
+        1042.0325927734375,
+        1083.0811767578125,
+        882.1362915039062,
+        1280.1634521484375,
+        768.827392578125,
+        1412.1773681640625,
+        1044.772216796875,
+        1394.8814697265625,
+        0.9286049008369446
+      ],
+      "source_alignment": [
+        [
+          0.1189294159412384,
+          -0.008024487644433975,
+          -39.98176574707031
+        ],
+        [
+          0.008024487644433975,
+          0.1189294159412384,
+          -84.48846435546875
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.9135661125183105,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7764811586330325,
+          "cosine_to_original_same_slot": 0.40562706553282624
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6993374757894344,
+          "cosine_to_original_same_slot": 0.9999347726313204
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4145946528849451,
+        "psnr_db": 32.683059528024565,
+        "ssim": 0.962803276750101,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.027858281300047427,
+        "psnr_db": 55.58323293451686,
+        "ssim": 0.999684474699055,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    },
+    {
+      "case": "swap_left",
+      "variant": "protected_generator_identity_resize2304",
+      "seed": 0,
+      "file": "protected_generator_identity_resize2304_seed0.png",
+      "prompt": "Direct swap to the foreground-left face",
+      "input_file": "/workspace/deepfake_jpeg/runs/nb_A2_sig_v3_s4/protected_generator_identity_resize2304.png",
+      "input_sha256": "f540ea781af3997ab66ecdee737fef28d532459bb2bef7c6c1be4d17447814a3",
+      "seconds": 1.7373781949281693,
+      "size": [
+        864,
+        1152
+      ],
+      "source_detection": [
+        577.4803466796875,
+        747.4765625,
+        633.4434204101562,
+        894.39013671875,
+        722.1577758789062,
+        1103.52197265625,
+        1042.86669921875,
+        1082.6439208984375,
+        882.9020385742188,
+        1280.3074951171875,
+        769.4664306640625,
+        1412.080810546875,
+        1045.8531494140625,
+        1394.5345458984375,
+        0.9287837743759155
+      ],
+      "source_alignment": [
+        [
+          0.11878366768360138,
+          -0.008121210150420666,
+          -39.81697463989258
+        ],
+        [
+          0.008121210150420666,
+          0.11878366768360138,
+          -84.3767318725586
+        ]
+      ],
+      "arcface_redetected_cosine_to_clean": 0.8217000961303711,
+      "faces": {
+        "left": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.7275124635971224,
+          "cosine_to_original_same_slot": 0.3648756070638228
+        },
+        "right": {
+          "detected": true,
+          "cosine_to_source_photo1": 0.6993890825178823,
+          "cosine_to_original_same_slot": 0.9999510047947524
+        }
+      },
+      "whole_image": {
+        "mae_0_255": 1.4454869818458504,
+        "psnr_db": 32.40880946016053,
+        "ssim": 0.9618882595500714,
+        "fraction_evaluated": 1.0
+      },
+      "outside_edit_region": {
+        "mae_0_255": 0.028096477644824015,
+        "psnr_db": 55.536984008089185,
+        "ssim": 0.9996858166207965,
+        "fraction_evaluated": 0.7831277729552469
+      }
+    }
+  ]
+}

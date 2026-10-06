@@ -19,11 +19,24 @@ def main():
     ap.add_argument("--run-name",required=True)
     ap.add_argument("--steps",type=int,default=128)
     ap.add_argument("--step-size",type=float,default=.2)
-    ap.add_argument("--epsilon",type=int,choices=[1,2,4,8],default=1)
+    ap.add_argument("--epsilon",type=int,choices=[1,2,3,4,5,6,8,10,12,16,20,24,32],default=1)
+    ap.add_argument("--allow-large-budget",action="store_true",help="Research sweep: lift the 0.004 global mean-abs bound for sparse budgets (quality is measured, not presumed)")
     ap.add_argument("--changed-fraction",type=float,help="Optional hard cap on changed native pixels; sparse higher-amplitude research only")
     ap.add_argument("--modes",nargs="+",choices=["face_encoder","generator_identity","target_retention","generator_target_image"],default=["face_encoder","generator_identity","target_retention"])
     ap.add_argument("--eot-shift",type=float,default=.75)
-    ap.add_argument("--training-views",nargs="+",choices=["raw","jpeg85","resize1152"],default=["raw"])
+    ap.add_argument("--training-views",nargs="+",choices=["raw","jpeg70","jpeg75","jpeg85","jpeg90","jpeg95","jpegrand","resize1152"],default=["raw"])
+    ap.add_argument("--jpeg-rand-range",nargs=2,type=int,default=[75,95],help="Quality range sampled every step for the jpegrand view")
+    ap.add_argument("--seed",type=int,default=20261001)
+    ap.add_argument("--eot-random",action="store_true",help="Resample the two non-zero EOT sub-pixel shifts uniformly in [-eot_shift,eot_shift]^2 every step")
+    ap.add_argument("--view-grad-norm",action="store_true",help="Normalize each view gradient by its mean absolute value before soft_worst/mean weighting")
+    ap.add_argument("--hybrid-lowpass",type=int,help="Hybrid budget: sparse epsilon/changed-fraction component PLUS a dense luma DCT component with u+v<=K")
+    ap.add_argument("--hybrid-eps",type=int,default=1,help="Pixel bound of the dense low-frequency component of the hybrid budget")
+    ap.add_argument("--dct-lowpass",type=int,help="Dense research budget: keep only luma 8x8 DCT coefficients with u+v<=K (block grid aligned to the image origin), then clip to epsilon")
+    ap.add_argument("--jpeg-backward",choices=["bpda","dct_cubic","dct_sigmoid","dct_gain"],default="bpda",
+                    help="Backward model for JPEG views. bpda=identity (legacy). dct_*=exact libjpeg luma 8x8 DCT/quantization around the clean coefficients with a soft rounding (cubic: Shin&Song 2017; sigmoid: boundary-focused) or a measured per-frequency gain table")
+    ap.add_argument("--full-jpeg",action="store_true",help="Encode the whole native image every step (legacy). Default encodes only a 16-aligned face crop and pastes it into a cached clean JPEG; verified bit-exact at step 1")
+    ap.add_argument("--soft-tau",type=float,default=.1,help="Temperature of dct_sigmoid soft rounding")
+    ap.add_argument("--jpeg-gain-file",type=Path,help="jpeg_diag.py JSON with protected_q{Q}_model.per_freq_gain tables (dct_gain)")
     ap.add_argument("--warm-start",type=Path,help="Previous native PNG; validate all pixel constraints before using it")
     ap.add_argument("--robust-objective",choices=["mean","soft_worst"],default="mean")
     ap.add_argument("--block-size",type=int,choices=[1,4,8],default=1,help="Globally aligned square groups with a shared scalar delta")
@@ -35,9 +48,13 @@ def main():
         ap.error("Invalid run settings")
     if args.changed_fraction is not None and not 0<args.changed_fraction<=.001:
         ap.error("Sparse experiments may change at most 0.1% of native pixels")
-    if args.epsilon>1 and args.changed_fraction is None:
+    if args.epsilon>1 and args.changed_fraction is None and args.dct_lowpass is None:
         ap.error("An epsilon above one requires an explicit <=0.1% sparse budget and unaccepted-quality labeling")
-    if args.changed_fraction is not None and args.epsilon*args.changed_fraction>.004+1e-12:
+    if args.dct_lowpass is not None and (args.changed_fraction is not None or args.block_size!=1 or args.placement_profile!="all_face"):
+        ap.error("dct-lowpass is a dense budget; do not combine with sparse/block/texture options")
+    if args.hybrid_lowpass is not None and (args.changed_fraction is None or args.dct_lowpass is not None or args.block_size!=1 or args.placement_profile!="all_face"):
+        ap.error("hybrid requires the plain sparse budget (changed-fraction, block 1, all_face) and no dct-lowpass")
+    if args.changed_fraction is not None and args.epsilon*args.changed_fraction>.004+1e-12 and not args.allow_large_budget:
         ap.error("Sparse experiments must retain a global mean absolute channel-change bound <=0.004 pixel")
     if args.block_size>1 and args.changed_fraction is None:
         ap.error("Block experiments require an explicit changed-pixel budget")
@@ -58,10 +75,11 @@ def main():
     from PIL import Image,ImageOps,ImageCms
     from native_face_detection import detect_native
     from run_inswapper_test import align
-    torch.set_num_threads(8);cv2.setNumThreads(4);torch.manual_seed(20261001)
+    torch.set_num_threads(8);cv2.setNumThreads(4);torch.manual_seed(args.seed)
     torch.backends.cuda.matmul.allow_tf32=False;torch.backends.cudnn.allow_tf32=False
-    if not torch.cuda.is_available() or torch.cuda.mem_get_info()[0]<8*1024**3:
-        raise RuntimeError("Assigned GPU must have at least 8 GiB free")
+    min_free=float(os.environ.get("DEEPFAKE_MIN_FREE_GIB","8"))
+    if not torch.cuda.is_available() or torch.cuda.mem_get_info()[0]<min_free*1024**3:
+        raise RuntimeError(f"Assigned GPU must have at least {min_free} GiB free")
     validation=json.loads((ROOT/"models/encoders/inswapper_gradient_check.json").read_text())
     if validation["onnx_torch_relative_l2"]>1e-4 or validation["device"]!="cuda":
         raise RuntimeError("Require successful GPU generator conversion validation")
@@ -77,8 +95,8 @@ def main():
     source.save(run/"clean_q85.jpg",quality=85,icc_profile=profile)
     detector=cv2.FaceDetectorYN.create(str(ROOT/"models/evaluation/face_detection_yunet_2023mar.onnx"),"",(864,1152),.7,.3,5000)
     clean_bgr=cv2.cvtColor(clean,cv2.COLOR_RGB2BGR)
-    def main_face(rgb):
-        faces=detect_native(detector,cv2.cvtColor(rgb,cv2.COLOR_RGB2BGR))
+    def main_face(rgb,det=None):
+        faces=detect_native(det or detector,cv2.cvtColor(rgb,cv2.COLOR_RGB2BGR))
         if faces is None:raise RuntimeError("No source face: detection failure is not counted as protection")
         return max(faces,key=lambda f:f[2]*f[3])
     face=main_face(clean)
@@ -89,6 +107,22 @@ def main():
     eligible=np.zeros((height,width),np.uint8);eligible[y0:y1,x0:x1]=255
     Image.fromarray(eligible).save(run/"eligible_texture_mask.png")
     region=clean[y0:y1,x0:x1].astype(np.int16)
+    kk=np.arange(8);dct_np=np.sqrt(2/8)*np.cos(np.pi*(2*kk[None,:]+1)*kk[:,None]/16);dct_np[0]/=np.sqrt(2)
+    dct_m=torch.tensor(dct_np,device="cuda",dtype=torch.float32)
+    ax0,ay0=x0//8*8,y0//8*8;ax1,ay1=min(-(-x1//8)*8,width),min(-(-y1//8)*8,height)
+    if (ax1-ax0)%8 or (ay1-ay0)%8:raise RuntimeError("Face ROI window must be block aligned inside the image")
+    def to_blocks(t):
+        h,w=t.shape[-2:];return t.reshape(h//8,8,w//8,8).permute(0,2,1,3)
+    def from_blocks(b):
+        nh,nw=b.shape[:2];return b.permute(0,2,1,3).reshape(nh*8,nw*8)
+    def bdct(t):return dct_m@to_blocks(t)@dct_m.T
+    def bidct(c):return from_blocks(dct_m.T@c@dct_m)
+    if args.dct_lowpass is not None or args.hybrid_lowpass is not None:
+        uu,vv=np.meshgrid(np.arange(8),np.arange(8),indexing="ij")
+        lp_mask=torch.tensor((uu+vv)<=(args.dct_lowpass if args.dct_lowpass is not None else args.hybrid_lowpass),device="cuda",dtype=torch.float32)
+    def lowpass(d):
+        win=F.pad(d,(x0-ax0,ax1-x1,y0-ay0,ay1-y1))[0,0]
+        return bidct(bdct(win)*lp_mask)[y0-ay0:y1-ay0,x0-ax0:x1-ax0][None,None]
     placement_np=np.ones((rh,rw),bool)
     amplitude_np=np.full((rh,rw),args.epsilon,np.int16)
     texture_meta=None
@@ -129,8 +163,15 @@ def main():
         return F.pad(tiled,(bx,rw-bx-bw,by,rh-by-bh))
     def shadow(d):return (expand_groups(pool(d)) if block>1 else d)*placement
     def clip(d):return torch.maximum(torch.minimum(d,upper),lower)
+    total_eps=args.epsilon+(args.hybrid_eps if args.hybrid_lowpass is not None else 0)
+    lower_total=torch.tensor(np.maximum(-total_eps,-region.min(2)),device="cuda",dtype=torch.float32)[None,None]
+    upper_total=torch.tensor(np.minimum(total_eps,255-region.max(2)),device="cuda",dtype=torch.float32)[None,None]
     def project(d):
-        value=clip(shadow(d))
+        if args.hybrid_lowpass is None:return project_sparse(d)
+        dense=lowpass(d).clamp(-args.hybrid_eps,args.hybrid_eps).round()
+        return torch.maximum(torch.minimum(dense+project_sparse(d-dense),upper_total),lower_total)
+    def project_sparse(d):
+        value=clip(lowpass(shadow(d))) if args.dct_lowpass is not None else clip(shadow(d))
         if max_changed is not None:
             importance=torch.ones_like(value) if selection_importance is None else selection_importance
             if args.placement_profile=="texture_cells":
@@ -178,7 +219,8 @@ def main():
             px,py=p[...,0]+ox,p[...,1]+oy
             valid=(px>=0)&(px<rw)&(py>=0)&(py<rh)
             initial_support[py[valid],px[valid]]=True
-    rng=np.random.default_rng(20261001)
+    rng=np.random.default_rng(args.seed)
+    rng_eot=np.random.default_rng(args.seed+7919)
     initial=rng.choice([-1.,1.],size=(rh,rw)).astype(np.float32)*initial_support*args.epsilon
     initial=clip(torch.tensor(initial,device="cuda")[None,None])
     if args.random_start or block>1:
@@ -233,9 +275,42 @@ def main():
         clean_generated=generator(source_reference)
         clean_output_feature=output_feature(clean_generated)
         target_generated=generator(target_reference)
+    # ---- JPEG luma surrogate (backward only; forward always uses the exact PIL JPEG view) ----
+    # Shared-RGB delta d changes libjpeg luma by exactly d and leaves Cb/Cr unchanged, so chroma
+    # subsampling is irrelevant. Luma blocks are aligned to the image origin.
+    JPEG_BASE=np.array([[16,11,10,16,24,40,51,61],[12,12,14,19,26,58,60,55],[14,13,16,24,40,57,69,56],[14,17,22,29,51,87,80,62],
+                        [18,22,37,56,68,109,103,77],[24,35,55,64,81,104,113,92],[49,64,78,87,103,121,120,101],[72,92,95,98,112,100,103,99]],np.float64)
+    def jpeg_qtable(q):
+        scale=5000/q if q<50 else 200-2*q
+        return torch.tensor(np.clip(np.floor((JPEG_BASE*scale+50)/100),1,255),device="cuda",dtype=torch.float32)
+    win_rgb=clean[ay0:ay1,ax0:ax1].astype(np.float64)
+    clean_luma=torch.tensor(np.floor(win_rgb@np.array([.299,.587,.114])+.5),device="cuda",dtype=torch.float32)
+    clean_coef=bdct(clean_luma-128)
+    jpeg_gain={}
+    if args.jpeg_backward=="dct_gain":
+        if not args.jpeg_gain_file:raise RuntimeError("dct_gain requires --jpeg-gain-file")
+        gain_json=json.loads(args.jpeg_gain_file.read_text())
+        for v in args.training_views:
+            if v=="jpegrand":raise RuntimeError("dct_gain has no table for random quality")
+            if v.startswith("jpeg"):
+                if f"protected_q{int(v[4:])}_model" not in gain_json:raise RuntimeError(f"No measured gain table for {v}")
+                jpeg_gain[int(v[4:])]=torch.tensor(gain_json[f"protected_q{int(v[4:])}_model"]["per_freq_gain"],device="cuda",dtype=torch.float32).clamp(0,1)
+    def jpeg_surrogate(d,q):
+        window=F.pad(d,(x0-ax0,ax1-x1,y0-ay0,ay1-y1))[0,0]
+        D=bdct(window)
+        if args.jpeg_backward=="dct_gain":
+            out=bidct(D*jpeg_gain[q])
+        else:
+            Qt=jpeg_qtable(q);x=(clean_coef+D)/Qt;base=torch.round(clean_coef/Qt)
+            if args.jpeg_backward=="dct_cubic":
+                soft=torch.round(x)+(x-torch.round(x))**3
+            else:
+                fl=torch.floor(x);soft=fl+torch.sigmoid((x-fl-.5)/args.soft_tau)
+            out=bidct((soft-base)*Qt)
+        return out[y0-ay0:y1-ay0,x0-ax0:x1-ax0][None,None]
     gy,gx=torch.meshgrid(torch.arange(128,device="cuda"),torch.arange(128,device="cuda"),indexing="ij")
     face_weight=(((gx-64)/45)**2+((gy-72)/54)**2<=1).float()[None,None]
-    meta={"status":"optimizing","arguments":{**vars(args),"warm_start":str(args.warm_start.resolve()) if args.warm_start else None,"input":str(source_path),"quality_profile":"face_sparse_luma","robust":args.training_views!=["raw"]},
+    meta={"status":"optimizing","arguments":{**vars(args),"warm_start":str(args.warm_start.resolve()) if args.warm_start else None,"jpeg_gain_file":str(args.jpeg_gain_file) if args.jpeg_gain_file else None,"input":str(source_path),"quality_profile":"face_sparse_luma","robust":args.training_views!=["raw"]},
           "gpu_uuid":GPU_UUID,"model_revision":"6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
           "model_revision_role":"Qwen evaluation compatibility revision only; it is not the INSwapper optimizer revision.",
           "optimizer_model_sha256":{"buffalo_l":hashlib.sha256(arc_path.read_bytes()).hexdigest(),"inswapper_128":hashlib.sha256(swap_path.read_bytes()).hexdigest()},
@@ -247,7 +322,9 @@ def main():
           "clean_generator_arcface_cosine_to_source":float((clean_output_feature*source_reference).sum()),
           "clean_generator_arcface_cosine_to_target":float((clean_output_feature*target_reference).sum()),
           "scope":"Encoder loss is reference-specific. Generator losses also depend on the supplied target photograph and INSwapper. Not universal or proof of transfer to Qwen/other models. SFace is never used in optimization.",
-          "transform_gradient":"Exact PIL JPEG85 and Lanczos resize forward, fresh face detection in each transformed view. JPEG backward uses identity BPDA; resize backward uses antialiased bilinear interpolation and bilinear alignment, a surrogate for PIL Lanczos. Raw alignment uses the existing bilinear surrogate.",
+          "jpeg_backward":{"mode":args.jpeg_backward,"soft_tau":args.soft_tau if args.jpeg_backward=="dct_sigmoid" else None,"gain_file":str(args.jpeg_gain_file) if args.jpeg_gain_file else None,
+                           "note":"Forward of every JPEG view is the exact PIL encode/decode. dct_* replaces only the JPEG backward: libjpeg luma 8x8 DCT, standard IJG table scaled by quality, quantization around the clean image coefficients with soft rounding (cubic or sigmoid) or a measured per-frequency gain. Chroma untouched because the delta is shared RGB."},
+          "transform_gradient":"Exact PIL JPEG and Lanczos resize forward, fresh face detection in each transformed view. JPEG backward uses identity BPDA; resize backward uses antialiased bilinear interpolation and bilinear alignment, a surrogate for PIL Lanczos. Raw alignment uses the existing bilinear surrogate.",
           "robust_objective_note":"soft_worst uses negative log-mean-exp of per-transform protection losses at temperature 0.05, focusing gradients and saved-candidate selection on transformations where protection is weakest. It does not establish actual synthesis failure.",
           "target_image_objective":"generator_target_image minimizes 100x RGB MSE in a fixed central face ellipse against a same-target, target-identity INSwapper output. This compares rendered faces directly; it does not optimize SFace. Target photograph remains part of the optimization.",
           "comparison_note":"Compare the requested loss modes with the same face ROI, initialization and steps. A warm-start run includes the previous PNG as a separately synthesized control. Compared with the prior ten-encoder experiment, mask placement also changed.","progress":[],"artifacts":[]}
@@ -268,8 +345,9 @@ def main():
     def save_variant(name,delta):
         rgb=native(delta)
         diff=rgb.astype(np.int16)-clean.astype(np.int16)
-        assert abs(diff).max()<=args.epsilon and np.ptp(diff,axis=2).max()==0
-        if max_changed is not None:assert np.any(diff,axis=2).sum()<=max_changed
+        bound=args.epsilon if name=="previous" else total_eps
+        assert abs(diff).max()<=bound and np.ptp(diff,axis=2).max()==0
+        if max_changed is not None and (args.hybrid_lowpass is None or name=="previous"):assert np.any(diff,axis=2).sum()<=max_changed
         assert not np.any(diff[eligible==0])
         if texture_meta and name!="previous":
             assert not np.any(delta[~placement_np])
@@ -295,6 +373,22 @@ def main():
     if warm_delta is not None:save_variant("previous",warm_delta)
     clean_jpeg=run/"clean_q85.jpg"
     meta["artifacts"].append({"file":clean_jpeg.name,"sha256":hashlib.sha256(clean_jpeg.read_bytes()).hexdigest()})
+    # ---- fast exact JPEG views: only the 16-aligned face crop changes, JPEG is block-local ----
+    from concurrent.futures import ThreadPoolExecutor
+    view_pool=ThreadPoolExecutor(max_workers=len(args.training_views))
+    view_detectors={n:cv2.FaceDetectorYN.create(str(ROOT/"models/evaluation/face_detection_yunet_2023mar.onnx"),"",(864,1152),.7,.3,5000) for n in args.training_views}
+    def jpeg_full(rgb,q):
+        stream=io.BytesIO();Image.fromarray(rgb).save(stream,format="JPEG",quality=q,icc_profile=profile)
+        stream.seek(0);image=Image.open(stream).convert("RGB");image.load();return np.asarray(image)
+    JM=256;cx0,cy0=max(0,(x0-JM)//16*16),max(0,(y0-JM)//16*16);cx1,cy1=min(width,-(-(x1+JM)//16)*16),min(height,-(-(y1+JM)//16)*16)
+    clean_jpeg={}
+    def jpeg_crop(rgb,q):
+        if q not in clean_jpeg:clean_jpeg[q]=jpeg_full(clean,q)
+        out=clean_jpeg[q].copy();sub=jpeg_full(np.ascontiguousarray(rgb[cy0:cy1,cx0:cx1]),q);b=16
+        out[cy0+b:cy1-b,cx0+b:cx1-b]=sub[b:-b,b:-b];return out
+    meta["ablation"]={"seed":args.seed,"allow_large_budget":args.allow_large_budget,"eot_random":args.eot_random,"hybrid_lowpass":args.hybrid_lowpass,"hybrid_eps":args.hybrid_eps if args.hybrid_lowpass is not None else None,"view_grad_norm":args.view_grad_norm,"dct_lowpass":args.dct_lowpass,"jpeg_rand_range":args.jpeg_rand_range if "jpegrand" in args.training_views else None,
+                      "dense_budget_note":"Dense low-frequency luma budget; human acceptance not established, compare LPIPS" if args.dct_lowpass is not None else None}
+    meta["jpeg_view_impl"]="whole-image encode" if args.full_jpeg else {"crop_xyxy":[cx0,cy0,cx1,cy1],"pasted_interior_margin":16,"rule":"clean whole-image JPEG cached per quality; changed face crop re-encoded and its interior pasted; bit-exactness asserted against whole-image JPEG at step 1 of each mode"}
     offsets=[(0.,0.)]
     if args.eot_shift:offsets += [(-args.eot_shift,args.eot_shift),(args.eot_shift,-args.eot_shift)]
     try:
@@ -310,22 +404,27 @@ def main():
                 total=0.;details=[]
                 view_gradients={name:torch.zeros_like(delta) for name in args.training_views}
                 view_losses={name:0. for name in args.training_views}
-                views=[]
-                for name in args.training_views:
-                    image=Image.fromarray(rgb)
-                    if name=="jpeg85":
-                        stream=io.BytesIO();image.save(stream,format="JPEG",quality=85,icc_profile=profile)
-                        stream.seek(0);image=Image.open(stream).convert("RGB");image.load()
+                step_q={n:(int(rng_eot.integers(args.jpeg_rand_range[0],args.jpeg_rand_range[1]+1)) if n=="jpegrand" else int(n[4:])) for n in args.training_views if n.startswith("jpeg")}
+                if args.eot_random and args.eot_shift:
+                    offsets=[(0.,0.)]+[tuple(rng_eot.uniform(-args.eot_shift,args.eot_shift,2)) for _ in range(2)]
+                def build_view(name,rgb=rgb,check=(step==0)):
+                    if name.startswith("jpeg"):
+                        q=step_q[name]
+                        view=jpeg_full(rgb,q) if args.full_jpeg else jpeg_crop(rgb,q)
+                        if check and not args.full_jpeg and not np.array_equal(view,jpeg_full(rgb,q)):
+                            raise RuntimeError(f"Crop JPEG q{q} is not bit-exact to whole-image JPEG")
                     elif name=="resize1152":
-                        image=ImageOps.contain(image,(1152,1152),Image.Resampling.LANCZOS)
-                    view=np.asarray(image);vh,vw=view.shape[:2];sx,sy=vw/width,vh/height
-                    face_now=main_face(view)
+                        view=np.asarray(ImageOps.contain(Image.fromarray(rgb),(1152,1152),Image.Resampling.LANCZOS))
+                    else:view=rgb
+                    vh,vw=view.shape[:2];sx,sy=vw/width,vh/height
+                    face_now=main_face(view,view_detectors[name])
                     center=(face_now[:2]+face_now[2:4]/2)/np.array([sx,sy])
                     if np.linalg.norm(center-(face[:2]+face[2:4]/2))>.25*max(w,h):
                         raise RuntimeError("Source face detection jumped to a different region")
                     bgr=cv2.cvtColor(view,cv2.COLOR_RGB2BGR)
                     _,matrix=align(bgr,face_now,112)
-                    views.append((name,bgr,matrix,sx,sy))
+                    return (name,bgr,matrix,sx,sy)
+                views=list(view_pool.map(build_view,args.training_views))
                 for name,bgr,matrix,sx,sy in views:
                   for dx,dy in offsets:
                     # A source-coordinate shift modifies the affine translation.
@@ -341,6 +440,9 @@ def main():
                         grid_np=np.stack([2*coords_view[...,0]/(bgr.shape[1]-1)-1,2*coords_view[...,1]/(bgr.shape[0]-1)-1],axis=-1)
                         grid=torch.tensor(grid_np,device="cuda",dtype=torch.float32)[None]
                         sampled=F.grid_sample(resized,grid,mode="bilinear",padding_mode="zeros",align_corners=True)
+                    elif name.startswith("jpeg") and args.jpeg_backward!="bpda":
+                        grid,_=sampling(shifted)
+                        sampled=F.grid_sample(jpeg_surrogate(rounded,step_q[name]),grid,mode="bilinear",padding_mode="zeros",align_corners=True)
                     else:
                         grid,_=sampling(shifted)
                         sampled=F.grid_sample(rounded,grid,mode="bilinear",padding_mode="zeros",align_corners=True)
@@ -368,7 +470,10 @@ def main():
                     total=float(-.05*(torch.logsumexp(-values/.05,dim=0)-np.log(len(views))))
                 else:
                     weights=torch.ones_like(values)/len(views);total=float(values.mean())
-                for i,name in enumerate(args.training_views):combined.add_(view_gradients[name]*weights[i])
+                for i,name in enumerate(args.training_views):
+                    g_view=view_gradients[name]
+                    if args.view_grad_norm:g_view=g_view/g_view.abs().mean().clamp_min(1e-20)
+                    combined.add_(g_view*weights[i])
                 if total>best_loss:best_loss=total;best_delta=discrete.copy()
                 with torch.no_grad():
                     scale=combined.abs().sum()/(combined!=0).sum().clamp_min(1)
@@ -377,7 +482,7 @@ def main():
                     delta=clip(delta+args.step_size*momentum.sign()).detach()
                     if max_changed is not None:selection_importance=momentum.abs().detach()
                 if step==0 or (step+1)%16==0 or step+1==args.steps:
-                    record={"mode":mode,"step":step+1,"loss":total,"best_loss":best_loss,"transform_losses":view_losses,"transform_weights":weights.detach().cpu().tolist(),"seconds":time.monotonic()-began,"views":details}
+                    record={"mode":mode,"step":step+1,"loss":total,"best_loss":best_loss,"transform_losses":view_losses,"transform_weights":weights.detach().cpu().tolist(),"jpeg_q":step_q,"offsets":[list(map(float,o)) for o in offsets],"seconds":time.monotonic()-began,"views":details}
                     meta["progress"].append(record);dump(run/"manifest.json",meta);print(json.dumps({k:v for k,v in record.items() if k!="views"}),flush=True)
                 del rgb,bgr,views
             save_variant("protected_"+mode,best_delta)
