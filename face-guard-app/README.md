@@ -1,0 +1,123 @@
+# Face Guard (페이스가드) — 한 바퀴 시제품
+
+사진 열기 → 보호 노이즈 → 딥페이크 확인 → 결과·저장 한 바퀴를 실제로 돌리는 시제품이다 (2026-10-26).
+설계 문서는 [docs/team_documents/20261026](../docs/team_documents/20261026/README.md)(architecture·specs·core)이고, 이 코드는 그 초안을 따른다.
+
+## 인계 확인 및 후속 작업 (2026-10-26)
+
+이전 작업은 05:04 UTC에 중단됐다. 백그라운드 학습은 계속되어
+`gen_v2_luma_lp1`은 05:33, `gen_v2_luma_lp3`은 05:34에 평가까지 정상 종료했다.
+**앱은 한 바퀴가 동작하는 시제품이며, 생성기의 보호 성능은 아직 제품 수준으로 검증되지 않았다.**
+
+학습에 쓰지 않은 FFHQ 200명, 256px 원본에 노이즈를 되붙인 JPEG85, INSwapper-128 평가:
+
+| 방법 | 합성 결과 ↔ 원래 인물 SFace | 게시본 얼굴 LPIPS | 가상 인물 쪽이 더 가까운 비율 |
+|---|---:|---:|---:|
+| 원본 | 0.7554 | 0 | 0% |
+| 무작위 노이즈 | 0.6939 | 0.0955 | 0% |
+| 범용 패턴 | 0.5748 | 0.1099 | 3.5% |
+| 생성기 v1 | 0.5157 | 0.1051 | 19.5% |
+| 생성기 v2, 밝기 노이즈·LPIPS 가중치 1 | 0.5528 | 0.0504 | 10% |
+| 생성기 v2, 밝기 노이즈·LPIPS 가중치 3 | 0.5632 | 0.0384 | 7.5% |
+| 사진별 최적화 기준선 (200회) | 0.3435 | 0.0741 | 77% |
+
+원본 결과는 `../face-guard-data/results/` 각 실행의 `results.json`이다. v2는 화질 차이를 줄였지만
+신원 변화 효과도 약해졌다. 마지막 열과 SFace는 보호 성공률이 아니다. 화질 평균만으로 모든 사진이
+기준을 통과한다고 판단할 수도 없다. 이 기준선의 사진별 최적화와 앱의 `optimize`는 설정이 다르다.
+
+이번에 이어서 한 일:
+
+- ONNX 입력을 학습과 같은 RGB `[0,1]`로 맞췄다. 출력 `delta112`의 3개 채널을 보존하고
+  `×255`로 픽셀 단위로 환산한다. 기존 연결은 `[-1,1]` 입력·첫 채널만 사용·강도 값 재곱셈으로 잘못 처리했다.
+- 모델 manifest·SHA-256·입출력·유한값·학습 epsilon 범위를 검사한다. 실제 모델 버전을 결과와 health에 기록한다.
+  약/보통/강은 학습 노이즈의 0.5/0.75/1배이며, 기존 사진별 최적화의 강도와 수치가 같다는 뜻은 아니다.
+- 실제 v2 LPIPS-3 모델의 PyTorch↔ONNX 출력을 8장으로 대조했다. 최대 절대 오차 `4.33e-6` 미만.
+  서버 CPU 4스레드에서 얼굴 crop 1장의 순수 추론 중앙값 약 **9.2ms**. 전체 앱 처리 시간이나 노트북 성능은 아니다.
+  [원본 검증 결과](../face-guard-data/checks/20261026_v2_lp3_export.json)
+- 기존 평가 얼굴 3장을 512px로 확대하여 엔진 검사→노이즈→JPEG85→화질 검사→합성 검사를 실행했다.
+  3강도 총 9건 중 8건 저장 완료, 1건 `QUALITY_FAIL`; 성공 건 중 2건은 강도를 낮춰 재시도했다.
+  보통 강도에서 SFace는 `0.8183→0.7873`, `0.7683→0.6656`, `0.8133→0.6298`이었다.
+  이것은 연결 검증이며 새 독립 평가나 충분한 신원 보호의 증거가 아니다.
+  [연결 검증 결과](out/20261026_v2_pipeline/results.json) — 얼굴 산출물은 팀 내부 전용.
+- 엔진 테스트 20개 통과(기존 API 12개 + ONNX 회귀검사 8개), 앱 타입 검사·린트·빌드 통과.
+  이번 UI 화면 흐름 재실행은 하지 않았으며, 아래 화면 점검 기록은 이전 실행 결과다.
+- 이후 학습 결과의 방법 이름이 모두 `generator_v1`로 기록되던 부분을 실제 run 이름으로 수정했다.
+  기존 결과 파일은 보존했다.
+
+**기본 시연 엔진은 `optimize`를 유지한다.** 생성기를 기본 assets에 설치하거나 실행 중인 엔진을 재시작하지 않았다.
+생성기 품질과 효과의 상충이 해결되지 않아 자동 기본 전환 대상으로 채택하지 않았다.
+
+다음 작업은 (1) 실제 게시 크기에서 화질 제한을 적용하는 손실과 학습·엔진의 되붙이기 조건을 맞추기,
+(2) 사진별 결과·유효 clean 대조·동일 형태 무작위 노이즈를 남겨 재평가하기,
+(3) 동의받은 팀 사진과 사람 평가, (4) Windows 엔진·설치 파일과 끌어다 놓기·취소 구현이다.
+이번 v2 200명 평가는 평균 집계만 남아 있어 개별 성공 판정과 임계값 검증에는 부족하다.
+
+```
+face-guard-app/
+  app/      Electron + React 데스크톱 앱 (캡스톤 앱 템플릿에서 시작)
+  engine/   로컬 Python 엔진 — FastAPI, 127.0.0.1:8765
+  out/      시연·점검 결과 (얼굴 사진이 들어 있다 — 팀 내부 전용, 저장소에 올리지 않는다)
+```
+
+## 실행 (팀 GPU 서버 기준)
+
+```bash
+# 1) 엔진 — 공용 실험 venv + engine/.deps(fastapi·uvicorn). GPU는 0~2만 쓴다 (기본 0)
+FACEGUARD_DEV_TOOLS=1 engine/run_engine.sh --port 8765
+
+# 2) 한 바퀴 (HTTP만으로): 검사 → 보호 → 딥페이크 확인 → out/<시각>/summary.json·comparison.jpg
+/workspace/deepfake_jpeg/.venv/bin/python engine/scripts/loop_demo.py <보호할 사진> <합성 대상 사진> --strength normal
+
+# 3) 앱 — pnpm 10 (서버 기본 pnpm은 12라서 npx로 10을 쓴다)
+cd app
+CI=true npx -y pnpm@10 install
+FACEGUARD_ENGINE_URL=http://127.0.0.1:8765 npx -y pnpm@10 dev   # 화면이 있는 PC에서
+# 화면 없는 서버에서 UI 점검 (파일 선택 창을 데모 사진으로 바꿔 끼우고 화면마다 PNG 저장)
+FACEGUARD_ENGINE_URL=http://127.0.0.1:8765 UI_SMOKE_PHOTO=<사진> UI_SMOKE_TARGET=<합성 대상> \
+  UI_SMOKE_OUT=../out/ui_smoke CI=true xvfb-run -a npx -y pnpm@10 smoke:ui
+```
+
+`FACEGUARD_ENGINE_URL`이 없으면 앱이 엔진(`engine/run_engine.sh`, Windows는 `run_engine.bat`)을 직접 켜고 끈다.
+
+## 확인한 것 (2026-10-26, 팀 서버 RTX 3090)
+
+| 항목 | 결과 |
+|---|---|
+| 엔진 테스트 | `pytest` 12개 통과 (health, inspect 오류 코드 — 형식·용량·얼굴 없음 등) |
+| 한 바퀴 (`loop_demo.py`, 강도 보통) | 보호 16.6초(GPU) · 게시본 얼굴 LPIPS 0.028 / PSNR 29.9 / SSIM 0.957 · 등급 "약간 다름" · 재시도 0 |
+| 딥페이크 확인 (INSwapper-128) | 합성 결과의 원래 인물 SFace 유사도 0.77(원본) → 0.20(보호) |
+| 앱 | `typecheck` · `lint` · `build` 통과, `smoke:ui`로 시작 → 사진 확인 → 처리 중 → 결과 → 딥페이크 확인 → 저장 → 갤러리 화면 확인 |
+
+사진 1장(팀 동의 사진)·합성 모델 1종 결과다. SFace 유사도는 보호율이 아니다.
+
+## 임시인 것
+
+- **노이즈:** 생성기는 학습됐지만 효과가 부족하여 기본은 `optimize` 백엔드(사진별 계산)다.
+  ONNX와 대응하는 `generator-manifest.json`이 있고 해시가 맞으면 `auto`가 ONNX를 선택한다.
+  `.sha256` 또는 `FACEGUARD_GENERATOR_SHA256`을 추가하면 해당 해시도 일치해야 한다.
+- **가상 인물:** `engine/assets/decoy_k1.npy` — FFHQ 얼굴 약 600명의 신원 특징 평균(군집 중심). 실존 인물이 아니다. 확정은 위키 미결 D8.
+- **엔진 실행:** 공용 실험 venv에 기대고 있다. 배포판은 PyInstaller 실행 파일로 바꾼다 (6주차).
+- **끌어다 놓기·취소 버튼:** 아직 없다.
+
+## 알려진 문제
+
+- 강도 "보통"에서 눈썹·눈 밑 음영이 조금 짙어 보인다 — 시연 전 "약"과 같이 비교한다.
+- 앱 엔진 실행 경로와 의존성이 리눅스 서버 기준이다. Windows PC에서는 Python 환경을 따로 만들어야 한다 (`engine/requirements.txt`).
+
+## 생성기 후보 재현 (기본 시연과 분리)
+
+```bash
+# 실제 학습 모델의 CPU ONNX 출력·속도 검증. 결과 경로는 실행마다 새 이름을 쓴다.
+cd /workspace/face-guard-train
+CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 /workspace/deepfake_jpeg/.venv/bin/python \
+  validate_generator.py /workspace/face-guard-data/results/gen_v2_luma_lp3 \
+  --output /workspace/face-guard-data/checks/new_export_check.json
+
+# 앱 엔진 파이프라인 검증. 기존 시연 서버와 독립 프로세스/출력 폴더를 쓴다.
+cd /workspace/face-guard-app
+PYTHONPATH=engine:engine/.deps CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4 \
+  FACEGUARD_NOISE_BACKEND=onnx \
+  FACEGUARD_GENERATOR=/workspace/face-guard-data/results/gen_v2_luma_lp3/generator.onnx \
+  /workspace/deepfake_jpeg/.venv/bin/python engine/scripts/check_generator_pipeline.py \
+  --output /workspace/face-guard-app/out/new_generator_check
+```

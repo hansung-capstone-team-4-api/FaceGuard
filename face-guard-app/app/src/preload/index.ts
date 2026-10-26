@@ -1,0 +1,35 @@
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import { IPC, type Api } from '../shared/ipc'
+import type { ProtectProgress, ProtectResult, Result } from '../shared/types'
+
+// renderer가 main에 닿는 유일한 통로. 메서드를 추가할 때는 `shared/ipc.ts`의 `Api`부터 고친다.
+const api: Api = {
+  engineStatus: () => ipcRenderer.invoke(IPC.engineStatus),
+  pickPhoto: () => ipcRenderer.invoke(IPC.photoPick),
+  inspect: (path) => ipcRenderer.invoke(IPC.photoInspect, path),
+  startProtect: (req) => ipcRenderer.invoke(IPC.protectStart, req),
+  onProgress: (cb) => {
+    const listener = (_e: IpcRendererEvent, jobId: string, p: ProtectProgress): void => cb(jobId, p)
+    ipcRenderer.on(IPC.protectProgress, listener)
+    return () => {
+      ipcRenderer.removeListener(IPC.protectProgress, listener)
+    }
+  },
+  onDone: (cb) => {
+    const listener = (_e: IpcRendererEvent, jobId: string, r: Result<ProtectResult>): void =>
+      cb(jobId, r)
+    ipcRenderer.on(IPC.protectDone, listener)
+    return () => {
+      ipcRenderer.removeListener(IPC.protectDone, listener)
+    }
+  },
+  loadImage: (path) => ipcRenderer.invoke(IPC.imageLoad, path),
+  saveResult: (postedPath, suggestedName) =>
+    ipcRenderer.invoke(IPC.resultSave, postedPath, suggestedName),
+  galleryList: () => ipcRenderer.invoke(IPC.galleryList),
+  galleryAdd: (input) => ipcRenderer.invoke(IPC.galleryAdd, input),
+  galleryRemove: (id) => ipcRenderer.invoke(IPC.galleryRemove, id),
+  devDeepfakeCheck: (req) => ipcRenderer.invoke(IPC.devDeepfakeCheck, req)
+}
+
+contextBridge.exposeInMainWorld('api', api)

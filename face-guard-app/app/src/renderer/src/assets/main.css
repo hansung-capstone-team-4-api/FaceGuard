@@ -1,0 +1,502 @@
+/* 색은 여기 토큰으로만 쓴다. 글자 크기는 12/13/15/18px, 간격은 4의 배수만 쓴다. */
+/* 값이 둘인 토큰은 light-dark(라이트, 다크)다. 어느 쪽을 쓸지는 color-scheme이 정한다. */
+:root {
+  /* 기본은 OS 설정(prefers-color-scheme)을 따른다. */
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #1a1917);
+  --hover: light-dark(#f5f3ef, #24221f);
+  --line: light-dark(#e3e0da, #35322d);
+  /* 버튼 · 입력창 테두리 */
+  --edge: light-dark(#b8b3aa, #5a554d);
+  --text: light-dark(#1f1d1a, #ebe8e2);
+  --muted: light-dark(#6b665e, #a39d93);
+  /* 포인트 색은 하나다. 글자색으로는 쓰지 않는다(흰 바탕에서 대비가 모자란다). */
+  --accent: #d96a12;
+  --accent-soft: light-dark(#fbf0e6, #2e2218);
+  --on-accent: #1f1206;
+  /* 결과물 HTML은 밝은 배경을 전제로 하므로 미리보기는 다크에서도 흰 바탕이다 */
+  --paper: #ffffff;
+}
+
+/* 앱 바의 테마 버튼이 <html data-theme>을 바꾼다 (App.tsx). system이면 위 기본값 그대로다. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+h1,
+h2,
+p,
+ul,
+ol,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2 {
+  font-size: inherit;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 위에서부터: 앱 바 | 본문 | 알림 한 줄(있을 때만) */
+.app {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+}
+
+.appbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.appbar h1 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.appbar-end {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.status {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.status.ok::before {
+  content: '●';
+  margin-right: 4px;
+  color: #2e9e5b;
+}
+
+.status.dev {
+  padding: 0 8px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+
+.body {
+  min-height: 0;
+  overflow: auto;
+}
+
+button {
+  padding: 4px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--hover);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* 채운 버튼은 화면마다 하나(다음 단계로 가는 버튼)뿐이다. */
+.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.primary:hover {
+  background: var(--accent);
+  filter: brightness(1.05);
+}
+
+.ghost {
+  border-color: transparent;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.notice {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+}
+
+/* 가운데 정렬 화면: 시작 · 처리 중 */
+.center {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 24px;
+}
+
+.hero {
+  display: grid;
+  gap: 12px;
+  max-width: 480px;
+  text-align: center;
+}
+
+.hero h2 {
+  font-size: 18px;
+}
+
+.hero .actions {
+  justify-content: center;
+}
+
+.stages {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.stages li {
+  color: var(--muted);
+}
+
+.stages li + li::before {
+  content: '→';
+  margin-right: 8px;
+  color: var(--line);
+}
+
+.stages li.done {
+  color: var(--text);
+}
+
+.stages li.now {
+  color: var(--text);
+  font-weight: 700;
+}
+
+progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+/* 2분할 화면: 사진 | 설정·지표 */
+.split {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  height: 100%;
+}
+
+.stage {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 16px;
+  overflow: auto;
+  border-right: 1px solid var(--line);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  overflow: auto;
+}
+
+.side h2 {
+  font-size: 15px;
+  word-break: break-all;
+}
+
+.photo {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* 세로 사진도 창 높이 안에 들어오게 한다 */
+.photo img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 140px);
+}
+
+.photo svg {
+  display: block;
+  width: 100%;
+}
+
+.photo svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+.face {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 8;
+  vector-effect: non-scaling-stroke;
+}
+
+.face.selected {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.choice {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.choice legend {
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.choice label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* 결과 비교: 같은 크기 사진 두 장을 겹치고 위 사진을 슬라이더 위치에서 자른다 */
+.compare {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.compare img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 180px);
+}
+
+.compare .over {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.compare.zoom {
+  width: auto;
+  max-height: calc(100vh - 180px);
+  overflow: auto;
+}
+
+.compare.zoom img {
+  width: 200%;
+  max-width: none;
+  max-height: none;
+}
+
+.compare.zoom .over {
+  width: 200%;
+  height: auto;
+}
+
+.divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+}
+
+.compare-tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  max-width: 720px;
+}
+
+.compare-tools input {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+.grade {
+  display: grid;
+  padding: 12px;
+  border-left: 4px solid var(--line);
+  background: var(--hover);
+}
+
+.grade strong {
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.grade.same {
+  border-left-color: #2e9e5b;
+}
+
+.grade.slight {
+  border-left-color: var(--accent);
+}
+
+.grade.visible {
+  border-left-color: #c0392b;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.metrics dt {
+  color: var(--muted);
+}
+
+.metrics dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.dev {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--edge);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pair figure {
+  margin: 0;
+}
+
+.pair img {
+  display: block;
+  width: 100%;
+}
+
+.pair figcaption {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* 갤러리 */
+.gallery {
+  padding: 16px;
+}
+
+.gallery-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.gallery-head button {
+  margin-left: auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.grid li {
+  display: grid;
+  gap: 4px;
+}
+
+.thumb {
+  padding: 0;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumb-meta {
+  display: grid;
+  word-break: break-all;
+}
+
+.toast {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--accent-soft);
+}

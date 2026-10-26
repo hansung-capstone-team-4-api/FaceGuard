@@ -1,0 +1,87 @@
+"""Lazily loaded models shared by the noise backends, quality check and the dev deepfake check."""
+import threading
+
+import numpy as np
+
+from . import config
+
+_lock = threading.Lock()
+_cache = {}
+
+
+def device():
+    import torch
+
+    return "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def _get(name, build):
+    with _lock:
+        if name not in _cache:
+            _cache[name] = build()
+        return _cache[name]
+
+
+def arcface_torch():
+    """buffalo_l w600k_r50 converted with onnx2torch; input RGB in [-1, 1], output L2-normalised 512-d."""
+    def build():
+        import torch
+        from onnx2torch import convert
+
+        return convert(str(config.ARCFACE_PATH)).float().eval().requires_grad_(False).to(device())
+
+    return _get("arcface_torch", build)
+
+
+def lpips_net():
+    def build():
+        import lpips
+
+        return lpips.LPIPS(net="alex", version="0.1", verbose=False).eval().requires_grad_(False).to(device())
+
+    return _get("lpips", build)
+
+
+def _session(path):
+    import onnxruntime as ort
+
+    opts = ort.SessionOptions()
+    opts.intra_op_num_threads = 8
+    opts.inter_op_num_threads = 1
+    return ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"])
+
+
+def arcface_ort():
+    return _get("arcface_ort", lambda: _session(config.ARCFACE_PATH))
+
+
+def inswapper():
+    def build():
+        import onnx
+
+        graph = onnx.load(str(config.INSWAPPER_PATH))
+        emap = onnx.numpy_helper.to_array(graph.graph.initializer[-1]).copy()
+        return _session(config.INSWAPPER_PATH), emap
+
+    return _get("inswapper", build)
+
+
+def arcface_embedding_ort(aligned_rgb):
+    """ArcFace embedding of a 112x112 aligned RGB crop (uint8) with ONNX Runtime."""
+    import cv2
+
+    sess = arcface_ort()
+    blob = cv2.dnn.blobFromImage(cv2.cvtColor(aligned_rgb, cv2.COLOR_RGB2BGR), 1 / 127.5, (112, 112), (127.5, 127.5, 127.5), swapRB=True)
+    f = sess.run(None, {sess.get_inputs()[0].name: blob})[0][0]
+    return f / np.linalg.norm(f)
+
+
+def decoy_embedding():
+    """Decoy identity embedding — 가상 인물 k1 — FFHQ 군집 중심, 실존 인물 아님 (D8 제안)."""
+    def build():
+        if not config.DECOY_PATH.is_file():
+            raise FileNotFoundError(f"Decoy embedding missing: {config.DECOY_PATH}")
+        e = np.load(config.DECOY_PATH).astype(np.float32).reshape(-1)
+        return e / np.linalg.norm(e)
+
+    return _get("decoy", build)

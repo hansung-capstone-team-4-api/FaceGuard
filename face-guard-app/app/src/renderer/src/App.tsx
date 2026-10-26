@@ -1,0 +1,298 @@
+import { useEffect, useRef, useState } from 'react'
+import type {
+  DeepfakeResult,
+  EngineHealth,
+  GalleryItem,
+  InspectResult,
+  LongSide,
+  PickedPhoto,
+  ProtectProgress,
+  ProtectRequest,
+  ProtectResult,
+  Strength
+} from '../../shared/types'
+import GalleryScreen from './components/GalleryScreen'
+import PhotoScreen from './components/PhotoScreen'
+import ProcessingScreen from './components/ProcessingScreen'
+import ResultScreen from './components/ResultScreen'
+import StartScreen from './components/StartScreen'
+
+// 화면 흐름은 위키 specs/README.md의 사용 시나리오 ①~⑧을 따른다.
+type Screen = 'start' | 'photo' | 'processing' | 'result' | 'gallery' | 'gallery-item'
+
+const THEMES = [
+  { id: 'system', label: '시스템' },
+  { id: 'light', label: '라이트' },
+  { id: 'dark', label: '다크' }
+]
+const WEAKER: Record<Strength, Strength | null> = { high: 'normal', normal: 'low', low: null }
+
+function stem(name: string): string {
+  return name.replace(/\.[^.]+$/, '')
+}
+
+function App(): React.JSX.Element {
+  const [screen, setScreen] = useState<Screen>('start')
+  const [health, setHealth] = useState<EngineHealth | null>(null)
+  const [notice, setNotice] = useState('')
+  const [themeIndex, setThemeIndex] = useState(0)
+  // 지금 처리 중인 사진
+  const [photo, setPhoto] = useState<PickedPhoto | null>(null)
+  const [photoUrl, setPhotoUrl] = useState('')
+  const [inspect, setInspect] = useState<InspectResult | null>(null)
+  const [strength, setStrength] = useState<Strength>('normal')
+  const [longSide, setLongSide] = useState<LongSide>(1440)
+  const [progress, setProgress] = useState<ProtectProgress | null>(null)
+  const [job, setJob] = useState<{
+    id: string
+    request: ProtectRequest
+    result: ProtectResult
+  } | null>(null)
+  const [urls, setUrls] = useState<{ original: string; protected: string } | null>(null)
+  const [saved, setSaved] = useState<string | null>(null)
+  // 갤러리
+  const [items, setItems] = useState<GalleryItem[]>([])
+  const [openItem, setOpenItem] = useState<GalleryItem | null>(null)
+  const jobIdRef = useRef('')
+  const pendingRef = useRef<ProtectRequest | null>(null)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = THEMES[themeIndex].id
+  }, [themeIndex])
+
+  // ① 앱 시작: 엔진이 뜰 때까지 상태를 묻는다 (위키 specs/app-start, 최대 30초)
+  useEffect(() => {
+    let tries = 0
+    let timer: ReturnType<typeof setTimeout>
+    const check = async (): Promise<void> => {
+      const r = await window.api.engineStatus()
+      if (r.ok) return setHealth(r.data)
+      if (++tries < 30) timer = setTimeout(check, 1000)
+      else setNotice('엔진을 켜지 못했어요. 앱을 다시 켜 주세요.')
+    }
+    check()
+    return () => clearTimeout(timer)
+  }, [])
+
+  // ④ 진행·완료 알림 구독
+  useEffect(() => {
+    const offProgress = window.api.onProgress((jobId, p) => {
+      if (jobId === jobIdRef.current) setProgress(p)
+    })
+    const offDone = window.api.onDone(async (jobId, r) => {
+      if (jobId !== jobIdRef.current) return
+      if (!r.ok) {
+        setNotice(r.error.message)
+        setScreen('photo')
+        return
+      }
+      const request = pendingRef.current as ProtectRequest
+      setJob({ id: jobId, request, result: r.data })
+      setUrls({
+        original: await window.api.loadImage(r.data.originalPostedPath),
+        protected: await window.api.loadImage(r.data.postedPath)
+      })
+      setSaved(null)
+      setScreen('result')
+    })
+    return () => {
+      offProgress()
+      offDone()
+    }
+  }, [])
+
+  // ②③ 사진 열기 → 검사
+  async function openPhoto(): Promise<void> {
+    setNotice('')
+    const picked = await window.api.pickPhoto()
+    if (!picked) return
+    const r = await window.api.inspect(picked.path)
+    if (!r.ok) {
+      setNotice(r.error.message)
+      return
+    }
+    setPhoto(picked)
+    setInspect(r.data)
+    setPhotoUrl(await window.api.loadImage(picked.path))
+    setScreen('photo')
+  }
+
+  // ④ 보호 처리
+  async function protect(s: Strength = strength): Promise<void> {
+    if (!photo) return
+    setNotice('')
+    const request: ProtectRequest = {
+      path: photo.path,
+      strength: s,
+      posting: { longSide, jpegQuality: 85 }
+    }
+    pendingRef.current = request
+    setProgress(null)
+    setScreen('processing')
+    const r = await window.api.startProtect(request)
+    if (!r.ok) {
+      setNotice(r.error.message)
+      setScreen('photo')
+      return
+    }
+    jobIdRef.current = r.data
+  }
+
+  // ⑥ 저장 → 갤러리 등록
+  async function save(): Promise<void> {
+    if (!job || !photo) return
+    const path = await window.api.saveResult(
+      job.result.postedPath,
+      `${stem(photo.name)}_faceguard.jpg`
+    )
+    if (!path) return
+    setSaved(path)
+    await window.api.galleryAdd({
+      jobId: job.id,
+      originalPath: photo.path,
+      request: job.request,
+      result: job.result
+    })
+  }
+
+  async function showGallery(): Promise<void> {
+    setItems(await window.api.galleryList())
+    setScreen('gallery')
+  }
+
+  async function openGalleryItem(it: GalleryItem): Promise<void> {
+    setOpenItem(it)
+    setUrls({
+      original: await window.api.loadImage(it.originalPostedPath),
+      protected: await window.api.loadImage(it.postedPath)
+    })
+    setSaved(null)
+    setScreen('gallery-item')
+  }
+
+  async function removeItem(it: GalleryItem): Promise<void> {
+    await window.api.galleryRemove(it.id)
+    setItems(await window.api.galleryList())
+  }
+
+  // ⑧ 딥페이크 확인 (개발자 모드): 합성 대상 사진을 고르고 원본·보호 게시본으로 각각 합성
+  async function devCheck(
+    originalPostedPath: string,
+    protectedPostedPath: string
+  ): Promise<{ result: DeepfakeResult; originalUrl: string; protectedUrl: string } | null> {
+    const target = await window.api.pickPhoto()
+    if (!target) return null
+    const r = await window.api.devDeepfakeCheck({
+      originalPostedPath,
+      protectedPostedPath,
+      targetPath: target.path
+    })
+    if (!r.ok) {
+      setNotice(r.error.message)
+      return null
+    }
+    return {
+      result: r.data,
+      originalUrl: await window.api.loadImage(r.data.original.imagePath),
+      protectedUrl: await window.api.loadImage(r.data.protected.imagePath)
+    }
+  }
+
+  const engineLabel = health
+    ? `엔진 정상 · ${health.noise.backend === 'onnx' ? `생성기 ${health.noise.generatorVersion}` : `노이즈: ${health.noise.backend}`} · ${health.device.toUpperCase()}`
+    : '엔진 켜는 중'
+
+  return (
+    <div className="app">
+      <header className="appbar">
+        <h1>페이스가드</h1>
+        <span className={health ? 'status ok' : 'status'}>{engineLabel}</span>
+        {health?.devTools && <span className="status dev">개발자 모드</span>}
+        <div className="appbar-end">
+          <button onClick={showGallery}>갤러리</button>
+          <button onClick={() => setThemeIndex((themeIndex + 1) % THEMES.length)}>
+            {THEMES[themeIndex].label}
+          </button>
+        </div>
+      </header>
+      <main className="body">
+        {screen === 'start' && (
+          <StartScreen onOpen={openPhoto} onGallery={showGallery} busy={!health} />
+        )}
+        {screen === 'photo' && photo && inspect && (
+          <PhotoScreen
+            name={photo.name}
+            imageUrl={photoUrl}
+            inspect={inspect}
+            strength={strength}
+            longSide={longSide}
+            onStrength={setStrength}
+            onLongSide={setLongSide}
+            onProtect={() => protect()}
+            onBack={openPhoto}
+          />
+        )}
+        {screen === 'processing' && <ProcessingScreen progress={progress} />}
+        {screen === 'result' && job && urls && photo && (
+          <ResultScreen
+            title={photo.name}
+            originalUrl={urls.original}
+            protectedUrl={urls.protected}
+            metrics={job.result.metrics}
+            strengthUsed={job.result.strengthUsed}
+            retries={job.result.retries}
+            saved={saved}
+            onSave={save}
+            onWeaker={
+              WEAKER[job.result.strengthUsed]
+                ? () => protect(WEAKER[job.result.strengthUsed] as Strength)
+                : undefined
+            }
+            onNew={openPhoto}
+            devCheck={
+              health?.devTools
+                ? () => devCheck(job.result.originalPostedPath, job.result.postedPath)
+                : undefined
+            }
+          />
+        )}
+        {screen === 'gallery' && (
+          <GalleryScreen
+            items={items}
+            onOpen={openGalleryItem}
+            onRemove={removeItem}
+            onBack={() => setScreen('start')}
+          />
+        )}
+        {screen === 'gallery-item' && openItem && urls && (
+          <ResultScreen
+            title={openItem.originalName}
+            originalUrl={urls.original}
+            protectedUrl={urls.protected}
+            metrics={openItem.metrics}
+            strengthUsed={openItem.strengthUsed}
+            saved={saved}
+            onSave={async () => {
+              const p = await window.api.saveResult(
+                openItem.postedPath,
+                `${stem(openItem.originalName)}_faceguard.jpg`
+              )
+              if (p) setSaved(p)
+            }}
+            onNew={showGallery}
+          />
+        )}
+      </main>
+      {notice && (
+        <footer className="toast" role="status">
+          {notice}
+          <button className="ghost" onClick={() => setNotice('')}>
+            닫기
+          </button>
+        </footer>
+      )}
+    </div>
+  )
+}
+
+export default App

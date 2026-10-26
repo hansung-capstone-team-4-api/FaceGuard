@@ -1,0 +1,71 @@
+"""Minimal API tests: /health and /inspect error codes. Test images are synthesized (no face photos)."""
+import os
+
+import numpy as np
+import pytest
+from PIL import Image
+
+os.environ.setdefault("FACEGUARD_NOISE_BACKEND", "none")
+from fastapi.testclient import TestClient  # noqa: E402
+
+from faceguard_engine.app import app  # noqa: E402
+
+client = TestClient(app)
+
+
+def err(resp):
+    return resp.status_code, resp.json()["error"]["code"]
+
+
+def test_health():
+    r = client.get("/health")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["status"] == "ok" and body["noise"]["backend"] == "none" and body["devTools"] is False
+
+
+def test_file_not_found(tmp_path):
+    assert err(client.post("/inspect", json={"path": str(tmp_path / "nope.jpg")})) == (400, "FILE_NOT_FOUND")
+
+
+def test_unsupported_format(tmp_path):
+    p = tmp_path / "a.gif"
+    Image.new("RGB", (800, 600), "gray").save(p)
+    assert err(client.post("/inspect", json={"path": str(p)})) == (400, "UNSUPPORTED_FORMAT")
+
+
+def test_file_too_large(tmp_path):
+    p = tmp_path / "big.jpg"
+    with open(p, "wb") as f:
+        f.truncate(31 * 1024 * 1024)
+    assert err(client.post("/inspect", json={"path": str(p)})) == (400, "FILE_TOO_LARGE")
+
+
+def test_image_too_small(tmp_path):
+    p = tmp_path / "small.png"
+    Image.new("RGB", (300, 300), "gray").save(p)
+    assert err(client.post("/inspect", json={"path": str(p)})) == (400, "IMAGE_TOO_SMALL")
+
+
+def test_no_face(tmp_path):
+    p = tmp_path / "noface.jpg"
+    g = np.tile(np.linspace(0, 255, 800, dtype=np.uint8), (600, 1))
+    Image.fromarray(np.stack([g, g[:, ::-1], g], -1)).save(p, quality=90)
+    assert err(client.post("/inspect", json={"path": str(p)})) == (400, "NO_FACE")
+
+
+def test_bad_request():
+    assert err(client.post("/jobs/protect", json={"path": "x", "strength": "max"})) == (400, "BAD_REQUEST")
+
+
+def test_unknown_job():
+    assert err(client.get("/jobs/j_missing")) == (404, "JOB_NOT_FOUND")
+
+
+def test_dev_tools_off():
+    assert client.post("/dev/deepfake-check", json={}).status_code == 404
+
+
+@pytest.mark.parametrize("strength", ["low", "normal", "high"])
+def test_protect_rejects_missing_file(strength, tmp_path):
+    assert err(client.post("/jobs/protect", json={"path": str(tmp_path / "x.jpg"), "strength": strength})) == (400, "FILE_NOT_FOUND")

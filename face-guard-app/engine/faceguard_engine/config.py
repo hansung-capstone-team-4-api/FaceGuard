@@ -1,0 +1,35 @@
+"""Paths and policy numbers. Policy values mirror capstone-wiki projects/face-guard-ai/core/policy.md (draft 2026-10-29)."""
+import os
+from pathlib import Path
+
+ENGINE_DIR = Path(__file__).resolve().parents[1]
+MODELS_DIR = Path(os.environ.get("FACEGUARD_MODELS_DIR", "/workspace/deepfake_jpeg/models"))
+YUNET_PATH = MODELS_DIR / "evaluation/face_detection_yunet_2023mar.onnx"
+SFACE_PATH = MODELS_DIR / "evaluation/face_recognition_sface_2021dec.onnx"
+ARCFACE_PATH = MODELS_DIR / "encoders/buffalo_l_w600k_r50.onnx"
+INSWAPPER_PATH = MODELS_DIR / "encoders/inswapper_128.onnx"
+os.environ.setdefault("TORCH_HOME", str(MODELS_DIR / "torch_cache"))
+
+# 가상 인물 k1 — FFHQ 군집 중심, 실존 인물 아님 (D8 제안). Normalised buffalo_l ArcFace embedding (1x512):
+# spherical k-means centroid of ~600 FFHQ identities (copied from face-guard-data/prepared/decoy_k1.npy).
+# Override with env FACEGUARD_DECOY or `--decoy`.
+DECOY_PATH = Path(os.environ.get("FACEGUARD_DECOY", ENGINE_DIR / "assets/decoy_k1.npy"))
+GENERATOR_PATH = Path(os.environ.get("FACEGUARD_GENERATOR", ENGINE_DIR / "assets/generator.onnx"))
+GENERATOR_SHA256 = os.environ.get("FACEGUARD_GENERATOR_SHA256")  # else read <generator>.sha256
+
+DEV_TOOLS = os.environ.get("FACEGUARD_DEV_TOOLS") == "1"
+NOISE_BACKEND = os.environ.get("FACEGUARD_NOISE_BACKEND", "auto")  # auto | optimize | onnx | none
+
+# --- policy (core/policy.md) ---
+FORMATS = {"JPEG", "PNG"}
+MAX_BYTES = 30 * 1024 * 1024
+MAX_LONG_SIDE = 10_000
+MIN_SHORT_SIDE = 400
+MIN_FACE = 112
+FACE_SCORE = 0.7
+POST_LONG_SIDE = 1440
+POST_QUALITY = 85
+STRENGTHS = ["low", "normal", "high"]
+LPIPS_LIMIT = {"low": 0.02, "normal": 0.03, "high": 0.05}
+MAX_RETRIES = 2
+GRADES = [(0.02, "same"), (0.05, "slight")]  # else "visible"

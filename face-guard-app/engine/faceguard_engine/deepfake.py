@@ -1,0 +1,67 @@
+"""Developer-mode deepfake check: INSwapper-128 swap of the original and protected posted faces.
+
+Swap pipeline follows deepfake-protection scripts/run_inswapper_test.py. Similarity is the SFace
+cosine between each swap result and the original person — a similarity, not a protection rate.
+"""
+import uuid
+from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import Image, ImageOps
+
+from . import faces, models
+from .errors import EngineError
+
+
+def _load(path, max_side=None):
+    p = Path(path)
+    if not p.is_file():
+        raise EngineError("FILE_NOT_FOUND")
+    image = ImageOps.exif_transpose(Image.open(p)).convert("RGB")
+    if max_side and max(image.size) > max_side:
+        image = ImageOps.contain(image, (max_side, max_side), Image.Resampling.LANCZOS)
+    return np.asarray(image).copy()
+
+
+def _largest(rgb):
+    found = faces.detect(rgb)
+    if not len(found):
+        raise EngineError("NO_FACE")
+    return found[0]
+
+
+def swap(source_rgb, target_rgb, target_face):
+    sess, emap = models.inswapper()
+    src_face = _largest(source_rgb)
+    aligned, _ = faces.align(source_rgb, src_face[4:14].reshape(5, 2), 112)
+    latent = models.arcface_embedding_ort(aligned)[None] @ emap
+    latent /= np.linalg.norm(latent)
+    crop, matrix = faces.align(target_rgb, target_face[4:14].reshape(5, 2), 128)
+    blob = cv2.dnn.blobFromImage(crop, 1 / 255, (128, 128), swapRB=False)
+    pred = sess.run(None, {sess.get_inputs()[0].name: blob, sess.get_inputs()[1].name: latent.astype(np.float32)})[0]
+    fake = np.clip(pred[0].transpose(1, 2, 0) * 255, 0, 255).astype(np.uint8)
+    return faces.paste_back(target_rgb, fake, matrix)
+
+
+def check(original_posted_path, protected_posted_path, target_path, out_root):
+    original = _load(original_posted_path)
+    protected = _load(protected_posted_path)
+    target = _load(target_path, max_side=1280)
+    target_face = _largest(target)
+    person = faces.sface_feature(original, _largest(original))
+    out = Path(out_root) / f"dev_{uuid.uuid4().hex[:8]}"
+    out.mkdir(parents=True, exist_ok=True)
+    center = target_face[:2] + target_face[2:4] / 2
+    result = {"model": "INSwapper-128", "metric": "SFace 코사인 — 합성 결과와 원래 인물. 보호율이 아니다"}
+    for name, src in (("original", original), ("protected", protected)):
+        swapped = swap(src, target, target_face)
+        path = out / f"swap_{name}.png"
+        Image.fromarray(swapped).save(path)
+        found = faces.detect(swapped)
+        sim = None
+        if len(found):
+            near = min(found, key=lambda f: np.linalg.norm(f[:2] + f[2:4] / 2 - center))
+            sim = round(faces.sface_cosine(faces.sface_feature(swapped, near), person), 4)
+        result[name] = {"imagePath": str(path), "similarityToPerson": sim}
+    return result

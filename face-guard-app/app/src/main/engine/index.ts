@@ -1,0 +1,116 @@
+import { spawn, type ChildProcess } from 'child_process'
+import { join } from 'path'
+import { app } from 'electron'
+import type {
+  DeepfakeRequest,
+  DeepfakeResult,
+  EngineHealth,
+  InspectResult,
+  ProtectProgress,
+  ProtectRequest,
+  ProtectResult,
+  Result
+} from '../../shared/types'
+
+// 로컬 엔진(위키 architecture/backend.md)을 켜고 HTTP로 부르는 곳.
+// FACEGUARD_ENGINE_URL이 있으면 이미 떠 있는 엔진을 쓰고, 없으면 엔진을 자식 프로세스로 켠다.
+const PORT = Number(process.env['FACEGUARD_ENGINE_PORT'] ?? 8765)
+const EXTERNAL_URL = process.env['FACEGUARD_ENGINE_URL']
+export const ENGINE_URL = EXTERNAL_URL ?? `http://127.0.0.1:${PORT}`
+const POLL_MS = 500
+
+let child: ChildProcess | null = null
+
+function defaultCommand(): string {
+  // 배포판의 엔진 실행 파일은 6주차 패키징(PyInstaller) 때 만든다.
+  if (app.isPackaged) {
+    const exe = process.platform === 'win32' ? 'faceguard-engine.exe' : 'faceguard-engine'
+    return join(process.resourcesPath, 'engine', exe)
+  }
+  const script = process.platform === 'win32' ? 'run_engine.bat' : 'run_engine.sh'
+  return join(app.getAppPath(), '..', 'engine', script)
+}
+
+export function startEngine(): void {
+  if (EXTERNAL_URL || child) return
+  const cmd = process.env['FACEGUARD_ENGINE_CMD'] ?? defaultCommand()
+  const args = ['--port', String(PORT)]
+  if (process.env['FACEGUARD_DEV_TOOLS'] === '1') args.push('--dev-tools')
+  child = spawn(cmd, args, { stdio: 'inherit', shell: process.platform === 'win32' })
+  child.on('error', (error) => console.error('엔진을 켜지 못했습니다:', error.message))
+  child.on('exit', (code) => {
+    console.log(`엔진 종료 (code ${code})`)
+    child = null
+  })
+}
+
+export function stopEngine(): void {
+  child?.kill()
+  child = null
+}
+
+async function call<T>(
+  method: 'GET' | 'POST' | 'DELETE',
+  path: string,
+  body?: unknown
+): Promise<Result<T>> {
+  try {
+    const res = await fetch(ENGINE_URL + path, {
+      method,
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body)
+    })
+    const json = await res.json()
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: json?.error ?? { code: 'INTERNAL', message: `엔진 오류 (${res.status})` }
+      }
+    }
+    return { ok: true, data: json as T }
+  } catch {
+    // 앱 쪽에서만 쓰는 코드: 엔진이 아직 안 떴거나 꺼졌다.
+    return { ok: false, error: { code: 'ENGINE_OFFLINE', message: '엔진에 연결하지 못했어요' } }
+  }
+}
+
+interface JobState {
+  jobId: string
+  state: 'queued' | 'running' | 'done' | 'failed'
+  progress: ProtectProgress
+  result: ProtectResult | null
+  error: { code: string; message: string } | null
+}
+
+export const engine = {
+  health: () => call<EngineHealth>('GET', '/health'),
+  inspect: (path: string) => call<InspectResult>('POST', '/inspect', { path }),
+  deleteJob: (jobId: string) => call<unknown>('DELETE', `/jobs/${jobId}`),
+  deepfakeCheck: (req: DeepfakeRequest) => call<DeepfakeResult>('POST', '/dev/deepfake-check', req),
+
+  /** 작업을 넣고 끝날 때까지 상태를 물어 진행·결과를 알린다. 반환값은 jobId */
+  async protect(
+    req: ProtectRequest,
+    onProgress: (p: ProtectProgress) => void,
+    onDone: (r: Result<ProtectResult>) => void
+  ): Promise<Result<string>> {
+    const started = await call<{ jobId: string }>('POST', '/jobs/protect', req)
+    if (!started.ok) return started
+    const { jobId } = started.data
+    const poll = async (): Promise<void> => {
+      const job = await call<JobState>('GET', `/jobs/${jobId}`)
+      if (!job.ok) return onDone(job)
+      const { state, progress, result, error } = job.data
+      if (state === 'done' && result) return onDone({ ok: true, data: result })
+      if (state === 'failed') {
+        return onDone({ ok: false, error: error ?? { code: 'INTERNAL', message: '처리 실패' } })
+      }
+      onProgress(progress)
+      setTimeout(poll, POLL_MS)
+    }
+    setTimeout(poll, POLL_MS)
+    return { ok: true, data: jobId }
+  }
+}
+
+export type EngineClient = typeof engine
