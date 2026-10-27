@@ -50,8 +50,10 @@ renderer는 `window.api`만 부른다. 채널 상수는 `src/shared/ipc.ts`에 �
 |---|---|---|
 | `engine:status` | renderer → main | 엔진 `GET /health` 결과 |
 | `photo:pick` | renderer → main | 파일 선택 창을 띄우고 고른 경로를 돌려준다 (JPG·PNG만) |
+| `photo:open-path` | renderer → main | 끌어다 놓은 파일이 JPG·PNG 파일인지 확인한다. 경로는 preload가 `webUtils.getPathForFile`로 얻는다 |
 | `photo:inspect` | renderer → main | 엔진 `POST /inspect` |
 | `protect:start` | renderer → main | 엔진 `POST /jobs/protect` 후 main이 상태를 물어 진행을 알린다 |
+| `protect:cancel` | renderer → main | 엔진 `POST /jobs/{jobId}/cancel`. 멈추면 `protect:done`으로 `CANCELLED` 오류가 온다 |
 | `protect:progress` · `protect:done` | main → renderer | 진행 상태 · 결과(또는 오류). 첫 인자는 작업 번호(`jobId`) |
 | `image:load` | renderer → main | 로컬 이미지 파일(JPG·PNG만)을 화면에 띄울 수 있게 data URL로 돌려준다 |
 | `result:save` | renderer → main | 저장 창을 띄우고 게시본을 복사한다 |

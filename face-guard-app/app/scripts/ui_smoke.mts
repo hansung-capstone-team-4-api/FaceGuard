@@ -1,5 +1,6 @@
 // UI smoke test (dev only): runs the built app under Electron, replaces the native file dialogs with fixed
 // paths, clicks through 시작 → 사진 확인 → 보호 처리 → 결과 → 딥페이크 확인 → 저장 → 갤러리, and saves a PNG per screen.
+// Also checks a drop of a non-photo file, the dropped-path format check, and cancel during processing.
 // Usage (engine already running): FACEGUARD_ENGINE_URL=http://127.0.0.1:8765 \
 //   UI_SMOKE_PHOTO=... UI_SMOKE_TARGET=... UI_SMOKE_OUT=... pnpm smoke:ui
 import { app, dialog, type BrowserWindow } from 'electron'
@@ -44,10 +45,35 @@ async function run(win: BrowserWindow): Promise<void> {
   await waitText('엔진 정상', 60000)
   await sleep(300)
   await shot('01_start')
+  // ② 끌어다 놓기: 디스크 파일이 아닌 것을 놓으면 안내, 경로 확인은 JPG·PNG만 통과
+  await js(
+    `(() => { const dt = new DataTransfer(); dt.items.add(new File(['x'], 'note.txt')); document.querySelector('main.body').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })) })()`
+  )
+  await waitText('사진 파일을 끌어다 놓아 주세요')
+  const bad = (await js(
+    `window.api.openPhotoPath(${JSON.stringify(path.join(HERE, 'ui_smoke.mjs'))})`
+  )) as {
+    ok: boolean
+    error?: { code: string }
+  }
+  if (bad.ok || bad.error?.code !== 'UNSUPPORTED_FORMAT')
+    throw new Error('drop format check failed')
+  const good = (await js(`window.api.openPhotoPath(${JSON.stringify(picks[0])})`)) as {
+    ok: boolean
+  }
+  if (!good.ok) throw new Error('drop path check rejected the photo')
   await click('사진 열기')
   await waitText('보호 강도')
   await sleep(800)
   await shot('02_photo')
+  // ④ 처리 중 취소 → 사진 확인 화면으로 돌아온다
+  await click('보호하기')
+  await waitText('보호 노이즈를 만드는 중')
+  await click('취소')
+  await waitText('처리를 취소했어요', 60000)
+  await waitText('보호 강도')
+  await sleep(500)
+  await shot('02b_cancelled')
   await click('보호하기')
   await sleep(1500)
   await shot('03_processing')

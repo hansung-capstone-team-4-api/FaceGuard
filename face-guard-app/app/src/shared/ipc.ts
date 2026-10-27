@@ -16,8 +16,10 @@ export const IPC = {
   // renderer → main (invoke)
   engineStatus: 'engine:status',
   photoPick: 'photo:pick',
+  photoOpenPath: 'photo:open-path',
   photoInspect: 'photo:inspect',
   protectStart: 'protect:start',
+  protectCancel: 'protect:cancel',
   imageLoad: 'image:load',
   resultSave: 'result:save',
   galleryList: 'gallery:list',
@@ -35,9 +37,15 @@ export interface Api {
   engineStatus(): Promise<Result<EngineHealth>>
   /** 파일 선택 창 (JPG·PNG). 취소하면 null */
   pickPhoto(): Promise<PickedPhoto | null>
+  /** 창에 끌어다 놓은 파일의 실제 경로 (Electron webUtils). 디스크 파일이 아니면 빈 문자열 */
+  pathForFile(file: File): string
+  /** 끌어다 놓은 파일이 JPG·PNG 파일인지 확인한다 */
+  openPhotoPath(path: string): Promise<Result<PickedPhoto>>
   inspect(path: string): Promise<Result<InspectResult>>
   /** 보호 처리를 시작한다. 진행은 onProgress, 끝은 onDone으로 온다. 반환값은 jobId */
   startProtect(req: ProtectRequest): Promise<Result<string>>
+  /** 처리 중인 작업을 멈춘다. 멈추면 onDone으로 CANCELLED 오류가 온다 */
+  cancelProtect(jobId: string): Promise<Result<unknown>>
   onProgress(cb: (jobId: string, p: ProtectProgress) => void): () => void
   onDone(cb: (jobId: string, r: Result<ProtectResult>) => void): () => void
   /** 로컬 이미지 파일을 화면에 띄울 data URL로 */

@@ -96,6 +96,11 @@ def job(job_id: str):
     return jobs.get(job_id)
 
 
+@app.post("/jobs/{job_id}/cancel")
+def cancel_job(job_id: str):
+    return jobs.cancel(job_id)
+
+
 @app.delete("/jobs/{job_id}")
 def delete_job(job_id: str):
     jobs.delete(job_id)

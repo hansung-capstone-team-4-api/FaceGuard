@@ -20,7 +20,9 @@ export default function StartScreen({ onOpen, onGallery, busy }: Props): React.J
           </button>
           <button onClick={onGallery}>갤러리</button>
         </div>
-        <p className="muted small">JPG·PNG · 30MB 이하 · 얼굴 1개 기준</p>
+        <p className="muted small">
+          사진을 이 창으로 끌어다 놓아도 돼요 · JPG·PNG · 30MB 이하 · 얼굴 1개 기준
+        </p>
       </div>
     </section>
   )

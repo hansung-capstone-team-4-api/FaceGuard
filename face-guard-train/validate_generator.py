@@ -13,7 +13,7 @@ import onnxruntime as ort
 import torch
 
 from fg_common import DATA
-from train_generator import Generator
+from train_generator import Generator, width_channels
 
 
 def main():
@@ -28,7 +28,8 @@ def main():
     model_path = args.run / "generator.onnx"
     digest = hashlib.sha256(model_path.read_bytes()).hexdigest()
     assert digest == manifest["sha256"], "ONNX hash mismatch"
-    gen = Generator(manifest["eps"], manifest["grid"], channels=manifest.get("channels", 3)).eval()
+    gen = Generator(manifest["eps"], manifest["grid"], ch=width_channels(manifest.get("width", 1.0)),
+                    channels=manifest.get("channels", 3)).eval()
     gen.load_state_dict(torch.load(args.run / "generator.pt", map_location="cpu", weights_only=True))
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = 4

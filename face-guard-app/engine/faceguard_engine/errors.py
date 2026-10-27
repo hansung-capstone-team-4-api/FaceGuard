@@ -11,6 +11,7 @@ MESSAGES = {
     "GENERATOR_MISSING": (503, "보호 모델을 다시 받아 주세요"),
     "QUALITY_FAIL": (422, "이 사진은 화질을 지키면서 보호하기 어려워요"),
     "JOB_NOT_FOUND": (404, "작업을 찾을 수 없어요"),
+    "CANCELLED": (409, "처리를 취소했어요"),
     "INTERNAL": (500, "처리 중 문제가 생겼어요"),
 }
 

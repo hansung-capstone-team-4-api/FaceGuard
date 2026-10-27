@@ -53,6 +53,8 @@ function App(): React.JSX.Element {
   // 갤러리
   const [items, setItems] = useState<GalleryItem[]>([])
   const [openItem, setOpenItem] = useState<GalleryItem | null>(null)
+  const [dragging, setDragging] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
   const jobIdRef = useRef('')
   const pendingRef = useRef<ProtectRequest | null>(null)
 
@@ -105,7 +107,32 @@ function App(): React.JSX.Element {
   async function openPhoto(): Promise<void> {
     setNotice('')
     const picked = await window.api.pickPhoto()
-    if (!picked) return
+    if (picked) await openPicked(picked)
+  }
+
+  // ② 끌어다 놓기: 처리 중이 아닐 때 창 어디에 놓아도 사진 열기와 같다 (위키 specs/photo-open)
+  const canDrop = screen !== 'processing'
+
+  async function dropPhoto(e: React.DragEvent): Promise<void> {
+    e.preventDefault()
+    setDragging(false)
+    if (!canDrop) return
+    setNotice('')
+    const file = e.dataTransfer.files[0]
+    const path = file ? window.api.pathForFile(file) : ''
+    if (!path) {
+      setNotice('사진 파일을 끌어다 놓아 주세요')
+      return
+    }
+    const r = await window.api.openPhotoPath(path)
+    if (!r.ok) {
+      setNotice(r.error.message)
+      return
+    }
+    await openPicked(r.data)
+  }
+
+  async function openPicked(picked: PickedPhoto): Promise<void> {
     const r = await window.api.inspect(picked.path)
     if (!r.ok) {
       setNotice(r.error.message)
@@ -127,7 +154,9 @@ function App(): React.JSX.Element {
       posting: { longSide, jpegQuality: 85 }
     }
     pendingRef.current = request
+    jobIdRef.current = ''
     setProgress(null)
+    setCancelling(false)
     setScreen('processing')
     const r = await window.api.startProtect(request)
     if (!r.ok) {
@@ -136,6 +165,17 @@ function App(): React.JSX.Element {
       return
     }
     jobIdRef.current = r.data
+  }
+
+  // ④ 처리 취소: 엔진이 멈추면 onDone으로 CANCELLED가 와서 사진 확인 화면으로 돌아간다
+  async function cancel(): Promise<void> {
+    if (!jobIdRef.current) return
+    setCancelling(true)
+    const r = await window.api.cancelProtect(jobIdRef.current)
+    if (!r.ok) {
+      setNotice(r.error.message)
+      setCancelling(false)
+    }
   }
 
   // ⑥ 저장 → 갤러리 등록
@@ -215,7 +255,17 @@ function App(): React.JSX.Element {
           </button>
         </div>
       </header>
-      <main className="body">
+      <main
+        className={dragging && canDrop ? 'body dropping' : 'body'}
+        onDragOver={(e) => {
+          e.preventDefault()
+          if (canDrop && !dragging) setDragging(true)
+        }}
+        onDragLeave={(e) => {
+          if (e.currentTarget === e.target) setDragging(false)
+        }}
+        onDrop={dropPhoto}
+      >
         {screen === 'start' && (
           <StartScreen onOpen={openPhoto} onGallery={showGallery} busy={!health} />
         )}
@@ -232,7 +282,9 @@ function App(): React.JSX.Element {
             onBack={openPhoto}
           />
         )}
-        {screen === 'processing' && <ProcessingScreen progress={progress} />}
+        {screen === 'processing' && (
+          <ProcessingScreen progress={progress} cancelling={cancelling} onCancel={cancel} />
+        )}
         {screen === 'result' && job && urls && photo && (
           <ResultScreen
             title={photo.name}

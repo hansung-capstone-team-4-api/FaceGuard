@@ -9,9 +9,13 @@ const STAGES: { id: Stage; label: string }[] = [
 
 // 사용 시나리오 ④ — 처리 중 (위키 specs/protect)
 export default function ProcessingScreen({
-  progress
+  progress,
+  cancelling,
+  onCancel
 }: {
   progress: ProtectProgress | null
+  cancelling: boolean
+  onCancel: () => void
 }): React.JSX.Element {
   const current = STAGES.findIndex((s) => s.id === progress?.stage)
   return (
@@ -26,7 +30,14 @@ export default function ProcessingScreen({
           ))}
         </ol>
         <progress max={1} value={progress?.ratio ?? 0} />
-        <p className="muted small">{progress?.message ?? '엔진에 작업을 보내는 중'}</p>
+        <p className="muted small">
+          {cancelling ? '취소하는 중' : (progress?.message ?? '엔진에 작업을 보내는 중')}
+        </p>
+        <div className="actions">
+          <button onClick={onCancel} disabled={cancelling}>
+            취소
+          </button>
+        </div>
       </div>
     </section>
   )

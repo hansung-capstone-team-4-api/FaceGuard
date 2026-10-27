@@ -105,12 +105,14 @@
 }
 ```
 
-- `state`: `queued` · `running` · `done` · `failed`
+- `state`: `queued` · `running` · `done` · `failed` · `cancelled`
 - `progress.stage`: `detect` · `noise` · `post` · `check`
 - `metrics.grade`: `same`(거의 같음) · `slight`(약간 다름) · `visible`(눈에 띔) — 기준은 정책 § 차이 지표 표시
 - `originalPostedPath`는 원본에 같은 게시 조건을 적용한 파일이다. 차이 지표와 화면 비교는 이것과 `postedPath`를 비교한다.
 
 `DELETE /jobs/{jobId}`: 작업 파일을 지운다. 앱은 저장·갤러리 등록이 끝나면 부른다.
+
+`POST /jobs/{jobId}/cancel`: 대기·처리 중인 작업을 멈춘다. 노이즈 계산 한 단계 안에 멈추고 `state`가 `cancelled`, `error.code`가 `CANCELLED`가 된다. 이미 끝난 작업은 그대로 돌려준다. 앱은 취소된 작업의 파일을 바로 지운다.
 
 ### `POST /dev/deepfake-check` (개발자 모드)
 
@@ -159,6 +161,7 @@
 | `GENERATOR_MISSING` | 503 | 생성기 파일이 없거나 SHA-256이 맞지 않는다 | 보호 모델을 다시 받아 주세요 |
 | `QUALITY_FAIL` | 422 | 가장 약한 강도에서도 화질 기준을 넘는다 | 이 사진은 화질을 지키면서 보호하기 어려워요 |
 | `JOB_NOT_FOUND` | 404 | 없는 작업 번호 | — |
+| `CANCELLED` | 409 | 사용자가 처리를 취소했다 | 처리를 취소했어요 |
 | `ENGINE_OFFLINE` | — | 앱이 엔진에 연결하지 못했다 (앱 쪽에서만 만드는 코드) | 엔진에 연결하지 못했어요 |
 | `INTERNAL` | 500 | 그 밖의 오류 | 처리 중 문제가 생겼어요 |
 

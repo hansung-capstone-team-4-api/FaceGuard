@@ -8,6 +8,10 @@ condition (optional downscale + JPEG85), then:
   - INSwapper swap of the protected-posted face onto a different val face, SFace similarity of the swap
     result to the ORIGINAL person and to the decoy rendering (target + decoy latent)
 SFace never participates in training. Numbers are descriptive similarities, not protection rates.
+
+Per-image rows are kept. "clean-valid" tasks are those whose clean swap is still judged the original person by SFace
+(cosine >= 0.363, OpenCV's SFace threshold); the non-match rate among them is reported with a Wilson 95% interval.
+It is a judgment by one independent recognizer on one swap model, not a general protection rate.
 """
 import json
 
@@ -19,6 +23,18 @@ import torch.nn.functional as F
 from skimage.transform import SimilarityTransform
 
 from fg_common import DATA, MODELS, arc_embed, jpeg_np, load_arcface, load_inswapper
+
+SFACE_THR = 0.363
+
+
+def wilson(k, n, z=1.96):
+    if n == 0:
+        return None
+    p = k / n
+    c = (p + z * z / (2 * n)) / (1 + z * z / n)
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return [round(float(c - h), 3), round(float(c + h), 3)]
+
 
 ARC_DST = np.asarray([[38.2946, 51.6963], [73.5318, 51.5014], [56.0252, 71.7366], [41.5493, 92.3655], [70.7299, 92.2041]], np.float32)
 SWAP_DST = ARC_DST.copy(); SWAP_DST[:, 0] += 8
@@ -114,7 +130,7 @@ class Evaluator:
                 tgt = self.img[j]; ft = self.detect(tgt)
                 if fc is None or ft is None:
                     continue
-                r = {"detected": fp is not None}
+                r = {"i": i, "target": j, "detected": fp is not None}
                 x0, y0, x1, y1 = self.face_box(clean_p, fc)
                 a = torch.from_numpy(clean_p[y0:y1, x0:x1]).permute(2, 0, 1)[None].float().to(self.dev) / 127.5 - 1
                 b = torch.from_numpy(prot_p[y0:y1, x0:x1]).permute(2, 0, 1)[None].float().to(self.dev) / 127.5 - 1
@@ -147,7 +163,14 @@ class Evaluator:
                 # share of faces whose swap result is closer to the decoy than to the original person
                 agg["swap_decoy_closer_rate"] = round(float(np.mean([r["swap_prot_to_decoy"] > r["swap_prot_to_person"] for r in sw])), 3)
                 agg["swap_person_below_0.363"] = round(float(np.mean([r["swap_prot_to_person"] < 0.363 for r in sw])), 3)
+                valid = [r for r in sw if r["swap_clean_to_person"] >= SFACE_THR]
+                k = sum(r["swap_prot_to_person"] < SFACE_THR for r in valid)
+                agg["n_clean_valid"] = len(valid)
+                agg["nonmatch_rate_clean_valid"] = round(k / len(valid), 3) if valid else None
+                agg["nonmatch_rate_clean_valid_ci95"] = wilson(k, len(valid))
+                agg["decoy_closer_rate_clean_valid"] = round(float(np.mean([r["swap_prot_to_decoy"] > r["swap_prot_to_person"] for r in valid])), 3) if valid else None
+            agg["rows"] = [{k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()} for r in rows]
             res[cname] = agg
         out = {"method": name, "n_val": self.n, "results": res}
-        print(json.dumps(out, ensure_ascii=False))
+        print(json.dumps({"method": name, "results": {c: {k: v for k, v in r.items() if k != "rows"} for c, r in res.items()}}, ensure_ascii=False))
         return out, examples

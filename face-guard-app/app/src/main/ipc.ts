@@ -2,7 +2,7 @@ import type { BrowserWindow, Dialog, IpcMain } from 'electron'
 import { copyFile, readFile, stat } from 'fs/promises'
 import { basename, extname } from 'path'
 import { IPC } from '../shared/ipc'
-import type { PickedPhoto, ProtectRequest, ProtectResult } from '../shared/types'
+import type { PickedPhoto, ProtectRequest, ProtectResult, Result } from '../shared/types'
 import type { EngineClient } from './engine'
 import type { Gallery } from './gallery'
 
@@ -35,6 +35,23 @@ export function registerIpc(ipcMain: IpcMain, { engine, gallery, dialog, getWind
     return { path, name: basename(path), size }
   })
 
+  // 끌어다 놓은 파일: 파일 선택 창과 같은 조건(JPG·PNG)인지 먼저 본다. 용량·얼굴은 엔진 /inspect가 본다.
+  ipcMain.handle(IPC.photoOpenPath, async (_e, path: string): Promise<Result<PickedPhoto>> => {
+    if (!MIME[extname(path).toLowerCase()]) {
+      return {
+        ok: false,
+        error: { code: 'UNSUPPORTED_FORMAT', message: 'JPG·PNG 사진만 열 수 있어요' }
+      }
+    }
+    try {
+      const info = await stat(path)
+      if (!info.isFile()) throw new Error('not a file')
+      return { ok: true, data: { path, name: basename(path), size: info.size } }
+    } catch {
+      return { ok: false, error: { code: 'FILE_NOT_FOUND', message: '파일을 찾을 수 없어요' } }
+    }
+  })
+
   ipcMain.handle(IPC.photoInspect, (_e, path: string) => engine.inspect(path))
 
   ipcMain.handle(IPC.protectStart, async (_e, req: ProtectRequest) => {
@@ -50,6 +67,8 @@ export function registerIpc(ipcMain: IpcMain, { engine, gallery, dialog, getWind
     if (started.ok) jobId = started.data
     return started
   })
+
+  ipcMain.handle(IPC.protectCancel, (_e, jobId: string) => engine.cancelJob(jobId))
 
   // renderer가 로컬 파일을 직접 읽지 않도록 main이 읽어 data URL로 넘긴다.
   ipcMain.handle(IPC.imageLoad, async (_e, path: string): Promise<string> => {

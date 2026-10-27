@@ -14,6 +14,7 @@ from .noise.optimize import apply
 
 TEMP_ROOT = Path(tempfile.gettempdir()) / "faceguard"
 _jobs = {}
+_cancelled = set()
 _lock = threading.Lock()
 _pool = ThreadPoolExecutor(max_workers=1)
 _seq = 0
@@ -57,6 +58,10 @@ def submit(path, strength, long_side, quality):
 
 
 def _progress(job_id, stage, ratio, message):
+    # every stage and every noise step passes here, so a cancel request stops the job within one step
+    with _lock:
+        if job_id in _cancelled:
+            raise EngineError("CANCELLED")
     _update(job_id, state="running", progress={"stage": stage, "ratio": round(ratio, 3), "message": message})
 
 
@@ -99,7 +104,7 @@ def _run(job_id, path, strength, long_side, quality, work):
                 return
         raise EngineError("QUALITY_FAIL")
     except EngineError as e:
-        _update(job_id, state="failed", error=e.body()["error"])
+        _update(job_id, state="cancelled" if e.code == "CANCELLED" else "failed", error=e.body()["error"])
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()
         _update(job_id, state="failed", error={"code": "INTERNAL", "message": f"처리 중 문제가 생겼어요 ({type(e).__name__})"})
@@ -113,9 +118,21 @@ def get(job_id):
         return {k: v for k, v in job.items() if not k.startswith("_")}
 
 
+def cancel(job_id):
+    """Ask a queued or running job to stop. Finished jobs are returned unchanged."""
+    with _lock:
+        job = _jobs.get(job_id)
+        if job is None:
+            raise EngineError("JOB_NOT_FOUND")
+        if job["state"] in ("queued", "running"):
+            _cancelled.add(job_id)
+    return get(job_id)
+
+
 def delete(job_id):
     with _lock:
         job = _jobs.pop(job_id, None)
+        _cancelled.discard(job_id)
     if job is None:
         raise EngineError("JOB_NOT_FOUND")
     shutil.rmtree(job["_dir"], ignore_errors=True)

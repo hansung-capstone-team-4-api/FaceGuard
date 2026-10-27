@@ -76,7 +76,7 @@ async function call<T>(
 
 interface JobState {
   jobId: string
-  state: 'queued' | 'running' | 'done' | 'failed'
+  state: 'queued' | 'running' | 'done' | 'failed' | 'cancelled'
   progress: ProtectProgress
   result: ProtectResult | null
   error: { code: string; message: string } | null
@@ -86,6 +86,7 @@ export const engine = {
   health: () => call<EngineHealth>('GET', '/health'),
   inspect: (path: string) => call<InspectResult>('POST', '/inspect', { path }),
   deleteJob: (jobId: string) => call<unknown>('DELETE', `/jobs/${jobId}`),
+  cancelJob: (jobId: string) => call<unknown>('POST', `/jobs/${jobId}/cancel`),
   deepfakeCheck: (req: DeepfakeRequest) => call<DeepfakeResult>('POST', '/dev/deepfake-check', req),
 
   /** 작업을 넣고 끝날 때까지 상태를 물어 진행·결과를 알린다. 반환값은 jobId */
@@ -104,6 +105,13 @@ export const engine = {
       if (state === 'done' && result) return onDone({ ok: true, data: result })
       if (state === 'failed') {
         return onDone({ ok: false, error: error ?? { code: 'INTERNAL', message: '처리 실패' } })
+      }
+      if (state === 'cancelled') {
+        await call<unknown>('DELETE', `/jobs/${jobId}`) // 취소한 작업의 파일은 남기지 않는다
+        return onDone({
+          ok: false,
+          error: error ?? { code: 'CANCELLED', message: '처리를 취소했어요' }
+        })
       }
       onProgress(progress)
       setTimeout(poll, POLL_MS)

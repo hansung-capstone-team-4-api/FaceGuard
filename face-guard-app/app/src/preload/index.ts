@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
 import { IPC, type Api } from '../shared/ipc'
 import type { ProtectProgress, ProtectResult, Result } from '../shared/types'
 
@@ -6,8 +6,11 @@ import type { ProtectProgress, ProtectResult, Result } from '../shared/types'
 const api: Api = {
   engineStatus: () => ipcRenderer.invoke(IPC.engineStatus),
   pickPhoto: () => ipcRenderer.invoke(IPC.photoPick),
+  pathForFile: (file) => webUtils.getPathForFile(file),
+  openPhotoPath: (path) => ipcRenderer.invoke(IPC.photoOpenPath, path),
   inspect: (path) => ipcRenderer.invoke(IPC.photoInspect, path),
   startProtect: (req) => ipcRenderer.invoke(IPC.protectStart, req),
+  cancelProtect: (jobId) => ipcRenderer.invoke(IPC.protectCancel, jobId),
   onProgress: (cb) => {
     const listener = (_e: IpcRendererEvent, jobId: string, p: ProtectProgress): void => cb(jobId, p)
     ipcRenderer.on(IPC.protectProgress, listener)

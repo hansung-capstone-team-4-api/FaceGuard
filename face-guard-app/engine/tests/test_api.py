@@ -69,3 +69,43 @@ def test_dev_tools_off():
 @pytest.mark.parametrize("strength", ["low", "normal", "high"])
 def test_protect_rejects_missing_file(strength, tmp_path):
     assert err(client.post("/jobs/protect", json={"path": str(tmp_path / "x.jpg"), "strength": strength})) == (400, "FILE_NOT_FOUND")
+
+
+def test_cancel_unknown_job():
+    assert err(client.post("/jobs/j_missing/cancel")) == (404, "JOB_NOT_FOUND")
+
+
+def test_cancel_stops_running_job(tmp_path, monkeypatch):
+    """A slow fake backend reports progress every 10 ms; cancel must stop it long before it finishes."""
+    import time
+
+    from faceguard_engine import jobs, noise
+
+    rgb = np.full((600, 600, 3), 128, np.uint8)
+    p = tmp_path / "gray.png"
+    Image.fromarray(rgb).save(p)
+    face = np.array([200, 200, 200, 200] + [0] * 11, np.float32)
+    monkeypatch.setattr(jobs, "inspect", lambda path: ({}, rgb, [face]))
+
+    class Slow:
+        @staticmethod
+        def make_noise(original, face, strength, long_side, progress=lambda r: None, **_):
+            for i in range(500):
+                progress(i / 500)
+                time.sleep(0.01)
+            return np.zeros(original.shape, np.float32), {}
+
+    monkeypatch.setattr(noise, "get", lambda: Slow)
+    job_id = client.post("/jobs/protect", json={"path": str(p)}).json()["jobId"]
+    for _ in range(100):
+        if client.get(f"/jobs/{job_id}").json()["state"] == "running":
+            break
+        time.sleep(0.02)
+    assert client.post(f"/jobs/{job_id}/cancel").status_code == 200
+    for _ in range(100):
+        body = client.get(f"/jobs/{job_id}").json()
+        if body["state"] != "running":
+            break
+        time.sleep(0.02)
+    assert body["state"] == "cancelled" and body["error"]["code"] == "CANCELLED"
+    assert client.delete(f"/jobs/{job_id}").status_code == 200
