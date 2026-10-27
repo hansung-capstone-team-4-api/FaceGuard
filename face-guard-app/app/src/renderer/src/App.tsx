@@ -40,7 +40,7 @@ function App(): React.JSX.Element {
   const [photo, setPhoto] = useState<PickedPhoto | null>(null)
   const [photoUrl, setPhotoUrl] = useState('')
   const [inspect, setInspect] = useState<InspectResult | null>(null)
-  const [strength, setStrength] = useState<Strength>('normal')
+  const [strength, setStrength] = useState<Strength>('low')
   const [longSide, setLongSide] = useState<LongSide>(1440)
   const [progress, setProgress] = useState<ProtectProgress | null>(null)
   const [job, setJob] = useState<{

@@ -14,6 +14,8 @@ os.environ.setdefault("TORCH_HOME", str(MODELS_DIR / "torch_cache"))
 # spherical k-means centroid of ~600 FFHQ identities (copied from face-guard-data/prepared/decoy_k1.npy).
 # Override with env FACEGUARD_DECOY or `--decoy`.
 DECOY_PATH = Path(os.environ.get("FACEGUARD_DECOY", ENGINE_DIR / "assets/decoy_k1.npy"))
+# candidate virtual people (FFHQ cluster centres, no real person; baby-looking clusters k2/k5 left out). Empty -> DECOY_PATH only
+DECOY_POOL_DIR = Path(os.environ.get("FACEGUARD_DECOY_POOL_DIR", ENGINE_DIR / "assets/decoys"))
 GENERATOR_PATH = Path(os.environ.get("FACEGUARD_GENERATOR", ENGINE_DIR / "assets/generator.onnx"))
 GENERATOR_SHA256 = os.environ.get("FACEGUARD_GENERATOR_SHA256")  # else read <generator>.sha256
 

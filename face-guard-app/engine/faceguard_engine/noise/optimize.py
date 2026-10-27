@@ -20,16 +20,21 @@ from .. import config, faces, imaging, models
 # eps: amplitude cap in 0-255 luma units on the aligned crop. target: LPIPS budget measured on the
 # posting-scale face region (hinge), set below the policy limit (config.LPIPS_LIMIT) to leave margin for JPEG.
 STRENGTH = {
-    "low": {"eps": 18.0, "target": 0.008},
-    "normal": {"eps": 22.0, "target": 0.012},
-    "high": {"eps": 26.0, "target": 0.020},
+    "low": {"eps": 26.0, "target": 0.010},  # app default (10/27 final candidate, under team review)
+    "normal": {"eps": 28.0, "target": 0.014},  # normal/high not re-measured with RES 40 yet
+    "high": {"eps": 30.0, "target": 0.020},
 }
-TEX_FLOOR = 0.1  # share of the amplitude kept on the smoothest skin (team photo, normal: LPIPS 0.028 -> 0.018 at similar effect)
+TEX_FLOOR = 0.05  # share of the amplitude kept on the smoothest skin (0.1 -> 0.05 on 10/27: same protection, less shading on skin)
 LAM = 60.0  # hinge weight on LPIPS above the target
 LAM_BASE = 0.5  # small pull toward lower LPIPS everywhere
-RES = 28  # low-resolution field size
-W_AWAY = 0.5
+RES = 40  # low-resolution field size (28 -> 40 on 10/27: 40-face protection 77% -> 95% at the same LPIPS; 48/56 exceed the limit)
+W_AWAY = 1.0  # 10/27: 0.5 -> 1.0 raised the 40-face protection rate at the same LPIPS (49% -> 69%, low strength)
 VIEWS = 4
+LR = 0.08
+CHROMA = 0.0  # >0 adds colour change capped at CHROMA x eps (YCbCr), on top of the luma field; 0 = luma only
+STEPS_GPU, STEPS_CPU = 300, 40
+DECOY_POOL = None  # override for experiments (list of embeddings); by default models.decoy_pool() is used — the candidate
+# farthest from this face becomes the target (with W_AWAY 1.0: 69% -> 77% at the same LPIPS, low strength)
 
 
 def _mask(size=112):
@@ -65,7 +70,7 @@ def make_noise(original, face, strength, long_side, progress=lambda r: None, ste
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     cfg = STRENGTH[strength]
-    steps = steps or (200 if dev == "cuda" else 40)
+    steps = steps or (STEPS_GPU if dev == "cuda" else STEPS_CPU)
     t0 = time.monotonic()
 
     s = posting_scale(original.shape, long_side)
@@ -85,6 +90,13 @@ def make_noise(original, face, strength, long_side, progress=lambda r: None, ste
     feat = lambda v: F.normalize(arc(v / 127.5 - 1), dim=-1)
     with torch.no_grad():
         orig = feat(x)
+        names, embs = (["override"] * len(DECOY_POOL), DECOY_POOL) if DECOY_POOL is not None else (
+            [n for n, _ in models.decoy_pool()], [e for _, e in models.decoy_pool()])
+        decoy_name = "decoy"
+        if len(embs):
+            pool = F.normalize(torch.tensor(np.stack(embs), dtype=torch.float32, device=dev).reshape(len(embs), -1), dim=-1)
+            pick = int(torch.argmin((pool @ orig.T).squeeze(1)))
+            decoy, decoy_name = pool[pick][None], names[pick]
 
     # Posting-scale face region (as in the quality check) and a grid mapping it into aligned space, so the
     # LPIPS budget is measured where the user looks, not on the 112x112 crop.
@@ -117,11 +129,18 @@ def make_noise(original, face, strength, long_side, progress=lambda r: None, ste
             v = F.interpolate(F.interpolate(v, scale_factor=r, mode="bilinear", antialias=True), size=(112, 112), mode="bilinear")
         return jpeg_view(v.clamp(0, 255), rng.integers(75, 96))
 
-    param = torch.zeros(1, 1, RES, RES, device=dev, requires_grad=True)
-    opt = torch.optim.Adam([param], lr=0.08)
+    param = torch.zeros(1, 3 if CHROMA > 0 else 1, RES, RES, device=dev, requires_grad=True)
+
+    def field(p):
+        t = torch.tanh(F.interpolate(p, size=(112, 112), mode="bicubic", align_corners=False))
+        if CHROMA <= 0:
+            return cfg["eps"] * t * mask
+        y, cb, cr = cfg["eps"] * t[:, :1], CHROMA * cfg["eps"] * t[:, 1:2], CHROMA * cfg["eps"] * t[:, 2:3]
+        return torch.cat([y + 1.402 * cr, y - 0.344 * cb - 0.714 * cr, y + 1.772 * cb], 1) * mask
+    opt = torch.optim.Adam([param], lr=LR)
     best, best_score = None, -1e9
     for i in range(steps):
-        d = cfg["eps"] * torch.tanh(F.interpolate(param, size=(112, 112), mode="bicubic", align_corners=False)) * mask
+        d = field(param)
         v = (x + d).clamp(0, 255)
         f = feat(torch.cat([view(v) for _ in range(VIEWS)]))
         to_decoy, to_orig = (f * decoy).sum(-1).mean(), (f * orig).sum(-1).mean()
@@ -136,13 +155,13 @@ def make_noise(original, face, strength, long_side, progress=lambda r: None, ste
             best_score, best = score, (d.detach(), float(to_decoy), float(to_orig), float(dist))
         progress((i + 1) / steps)
 
-    d_al = best[0][0, 0].cpu().numpy()
+    d_al = best[0][0, 0].cpu().numpy() if best[0].shape[1] == 1 else best[0][0].permute(1, 2, 0).cpu().numpy()
     # aligned -> posted -> native
     a = cv2.invertAffineTransform(m_al) / s
     h, w = original.shape[:2]
     delta = cv2.warpAffine(d_al, a, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
     info = {"backend": "optimize", "steps": steps, "seconds": round(time.monotonic() - t0, 2), "device": dev,
-            "eps": cfg["eps"], "lpipsTarget": cfg["target"], "alignedCosToDecoy": round(best[1], 4), "alignedCosToOriginal": round(best[2], 4),
+            "eps": cfg["eps"], "lpipsTarget": cfg["target"], "decoy": decoy_name, "alignedCosToDecoy": round(best[1], 4), "alignedCosToOriginal": round(best[2], 4),
             "postedLpipsEstimate": round(best[3], 4)}
     return delta.astype(np.float32), info
 

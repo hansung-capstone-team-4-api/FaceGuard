@@ -85,3 +85,16 @@ def decoy_embedding():
         return e / np.linalg.norm(e)
 
     return _get("decoy", build)
+
+
+def decoy_pool():
+    """Candidate decoy embeddings as [(name, unit vector)], or [] when the pool folder is empty or missing."""
+    def build():
+        files = sorted(config.DECOY_POOL_DIR.glob("*.npy")) if config.DECOY_POOL_DIR.is_dir() else []
+        out = []
+        for f in files:
+            e = np.load(f).astype(np.float32).reshape(-1)
+            out.append((f.stem, e / np.linalg.norm(e)))
+        return out
+
+    return _get("decoy_pool", build)

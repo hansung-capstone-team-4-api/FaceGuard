@@ -133,6 +133,10 @@ VARIANTS = {
     "tex10_low": {"tex_floor": 0.1, "eps": 22.0, "target": 0.012, "steps": 240},
     "tex10_mid": {"tex_floor": 0.1, "eps": 24.0, "target": 0.017, "steps": 240},
     "tex05_mid": {"tex_floor": 0.05, "eps": 28.0, "target": 0.017, "steps": 240},
+    "low_now": {"tex_floor": 0.1, "eps": 18.0, "target": 0.008, "steps": 200},
+    "low_a": {"tex_floor": 0.1, "eps": 20.0, "target": 0.010, "steps": 200},
+    "low_b": {"tex_floor": 0.1, "eps": 22.0, "target": 0.010, "steps": 300},
+    "low_c": {"tex_floor": 0.1, "eps": 20.0, "target": 0.011, "steps": 300},
 }
 if len(sys.argv) > 2:
     VARIANTS = {k: v for k, v in VARIANTS.items() if k in sys.argv[2:]}

@@ -76,7 +76,7 @@ class Posting(BaseModel):
 
 class ProtectBody(BaseModel):
     path: str
-    strength: Literal["low", "normal", "high"] = "normal"
+    strength: Literal["low", "normal", "high"] = "low"
     posting: Posting = Posting()
 
 
