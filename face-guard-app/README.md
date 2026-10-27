@@ -15,6 +15,10 @@
   같은 사진의 사진별 계산(0.20)보다 약해서 기본은 `optimize`를 유지한다. 생성기로 켜기:
   `FACEGUARD_NOISE_BACKEND=onnx FACEGUARD_GENERATOR=/workspace/face-guard-data/results/gen_v3e_rgb_e16_q336/generator.onnx engine/run_engine.sh`
 - **GPU 없는 PC:** 사진별 계산(서버 CPU 8스레드, 40단계) 150초, LPIPS 0.027, 0.77 → 0.25 — `out/20261026_170643/`.
+- **노이즈를 덜 보이게 (10/27):** 보호 게시본의 이마·눈 밑에 주름 같은 음영이 보여서, 사진별 계산에 질감 마스크를 넣었다
+  (매끈한 피부에는 노이즈 10%, 눈썹·눈·머리 위주). 강도 값도 바꿨다(약 18/0.008, 보통 22/0.012, 강 26/0.020, GPU 200회).
+  팀 사진 보통: LPIPS 0.028 → 0.017("거의 같음"), 합성 유사도 0.77 → 0.31 (강 0.15). 비교 스크립트 `engine/scripts/compare_noise_settings.py`,
+  화면 점검 `out/ui_smoke5/`.
 
 ## 인계 확인 및 후속 작업 (2026-10-26)
 

@@ -3,7 +3,9 @@
 Same objective the generator will be trained with (wiki architecture/ai.md § 보호 목표):
   maximize cos(ArcFace(view(x+d)), decoy) - w_away * cos(ArcFace(view(x+d)), original) - lambda * LPIPS(x+d, x)
 on the 112x112 ArcFace-aligned crop of the posting-scaled photo. d is a low-resolution luma field
-(R x R, bicubic-upsampled, tanh-bounded by a strength epsilon, feathered face mask). Views simulate
+(R x R, bicubic-upsampled, tanh-bounded by a strength epsilon, feathered face mask times a texture mask that keeps
+most of the change on detailed areas — brows, eyes, hair — and little on smooth skin, where shading changes read as
+wrinkles). Views simulate
 posting: small shift/scale, resolution loss, and JPEG 75-95 at posting scale with a straight-through
 gradient (cf. BPDA in deepfake-protection scripts/protect_inswapper_e2e.py and protect_targeted_encoder.py
 encoder_mix). The field is then warped back to native pixels with the inverse alignment.
@@ -18,10 +20,11 @@ from .. import config, faces, imaging, models
 # eps: amplitude cap in 0-255 luma units on the aligned crop. target: LPIPS budget measured on the
 # posting-scale face region (hinge), set below the policy limit (config.LPIPS_LIMIT) to leave margin for JPEG.
 STRENGTH = {
-    "low": {"eps": 12.0, "target": 0.012},
-    "normal": {"eps": 16.0, "target": 0.021},
-    "high": {"eps": 22.0, "target": 0.036},
+    "low": {"eps": 18.0, "target": 0.008},
+    "normal": {"eps": 22.0, "target": 0.012},
+    "high": {"eps": 26.0, "target": 0.020},
 }
+TEX_FLOOR = 0.1  # share of the amplitude kept on the smoothest skin (team photo, normal: LPIPS 0.028 -> 0.018 at similar effect)
 LAM = 60.0  # hinge weight on LPIPS above the target
 LAM_BASE = 0.5  # small pull toward lower LPIPS everywhere
 RES = 28  # low-resolution field size
@@ -34,6 +37,17 @@ def _mask(size=112):
     r = ((xx - 56) / 46) ** 2 + ((yy - 62) / 58) ** 2
     m = np.clip((1.15 - r) / 0.3, 0, 1)
     return cv2.GaussianBlur(m, (0, 0), 3)
+
+
+def _texture_mask(posted, landmarks):
+    """Local luminance detail on the aligned face (computed at 448 px, mapped to 112), scaled to [TEX_FLOOR, 1]."""
+    hi, _ = faces.align(posted, landmarks, 448)
+    g = cv2.cvtColor(hi, cv2.COLOR_RGB2GRAY).astype(np.float32)
+    mu = cv2.blur(g, (9, 9))
+    sd = np.sqrt(np.maximum(cv2.blur(g * g, (9, 9)) - mu * mu, 0))
+    t = cv2.resize(sd, (112, 112), interpolation=cv2.INTER_AREA)
+    t = np.clip(t / max(float(np.percentile(t[_mask() > 0.5], 80)), 1e-3), 0, 1)
+    return cv2.GaussianBlur(TEX_FLOOR + (1 - TEX_FLOOR) * t, (0, 0), 1.0)
 
 
 def posting_scale(shape, long_side):
@@ -51,7 +65,7 @@ def make_noise(original, face, strength, long_side, progress=lambda r: None, ste
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     cfg = STRENGTH[strength]
-    steps = steps or (120 if dev == "cuda" else 40)
+    steps = steps or (200 if dev == "cuda" else 40)
     t0 = time.monotonic()
 
     s = posting_scale(original.shape, long_side)
@@ -67,7 +81,7 @@ def make_noise(original, face, strength, long_side, progress=lambda r: None, ste
     arc, lp = models.arcface_torch(), models.lpips_net()
     decoy = torch.tensor(models.decoy_embedding(), device=dev)[None]
     x = torch.tensor(x_al, dtype=torch.float32, device=dev).permute(2, 0, 1)[None]
-    mask = torch.tensor(_mask(), device=dev)[None, None]
+    mask = torch.tensor(_mask() * _texture_mask(posted_clean, lm), device=dev)[None, None]
     feat = lambda v: F.normalize(arc(v / 127.5 - 1), dim=-1)
     with torch.no_grad():
         orig = feat(x)
