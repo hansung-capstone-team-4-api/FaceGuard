@@ -22,6 +22,10 @@
 - **보호율 올리기 (10/27, 팀 평가 중):** 같은 화질("거의 같음")에서 공개 얼굴 40명 보호율 49% → 95%. 노이즈 격자 28 → 40,
   매끈한 피부 5%, 멀어지는 쪽 비중 1.0, 가상 인물 후보 6명 중 자동 선택(`engine/assets/decoys/`). 앱 기본 강도는 "약".
   평가 자료: 저장소 `docs/team_documents/20261027/`. 시험 스크립트 `engine/scripts/check_protection_rate.py`·`run_rate_variant.py`.
+- **일반화 확인 · 눈 주변 후보 (10/28, 팀 평가 중):** 최종안 보호율 — 공개 얼굴 200명 92.5%, 재압축 뒤 92.5%, InstantID 87%, CPU 40회 82%.
+  눈·눈썹 주변 노이즈를 줄이는 옵션 `EYE_CAP`(기본 1.0 = 끔)과 눈 주변 화질 지표(`check_protection_rate.py`의 `lpips_eye`)를 추가했다.
+  후보 ①(눈 0.5 + 약 목표 0.008)은 눈 주변 0.028 → 0.019 · 보호율 82%. 평가 자료: 저장소 `docs/team_documents/20261028/`.
+  다른 딥페이크 모델 확인 `engine/scripts/check_instantid.py`.
 
 ## 인계 확인 및 후속 작업 (2026-10-26)
 

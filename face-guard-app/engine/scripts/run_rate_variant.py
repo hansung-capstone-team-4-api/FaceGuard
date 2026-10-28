@@ -11,6 +11,7 @@
   --low-eps E       amplitude cap of the low strength (default: the engine preset)
   --res R           noise field resolution (default: the engine's RES)
   --chroma C        add colour change capped at C x eps (default: the engine's CHROMA, 0 = luma only)
+  --eye-cap E       limit the amplitude around the eyes and brows to this share (default: the engine's EYE_CAP, 1 = off)
 Everything else goes to check_protection_rate.py (--output, --strength, --samples).
 """
 import argparse
@@ -34,6 +35,7 @@ ap.add_argument("--low-target", type=float)
 ap.add_argument("--low-eps", type=float)
 ap.add_argument("--res", type=int)
 ap.add_argument("--chroma", type=float)
+ap.add_argument("--eye-cap", type=float)
 a, rest = ap.parse_known_args()
 if a.steps:
     optimize.STEPS_GPU = a.steps
@@ -55,6 +57,8 @@ if a.res:
     optimize.RES = a.res
 if a.chroma is not None:
     optimize.CHROMA = a.chroma
+if a.eye_cap is not None:
+    optimize.EYE_CAP = a.eye_cap
 if a.restarts > 1:
     single = optimize.make_noise
 
@@ -70,6 +74,6 @@ if a.restarts > 1:
 
     optimize.make_noise = best_of
 print("variant", {"steps": optimize.STEPS_GPU, "w_away": optimize.W_AWAY, "pool": not a.no_pool, "views": optimize.VIEWS,
-                  "restarts": a.restarts, "tex_floor": optimize.TEX_FLOOR, "lr": optimize.LR, "res": optimize.RES, "chroma": optimize.CHROMA, "low": optimize.STRENGTH["low"]}, flush=True)
+                  "restarts": a.restarts, "tex_floor": optimize.TEX_FLOOR, "lr": optimize.LR, "res": optimize.RES, "chroma": optimize.CHROMA, "eye_cap": optimize.EYE_CAP, "low": optimize.STRENGTH["low"]}, flush=True)
 sys.argv = [sys.argv[0]] + rest
 check_protection_rate.main()

@@ -7,10 +7,13 @@ original person by SFace (cosine >= 0.363); "protected" means the protected swap
 One recognizer and one swap model: a judged rate, not a general protection guarantee.
 
 Usage: PYTHONPATH=engine:engine/.deps python engine/scripts/check_protection_rate.py \
-         --output out/<new dir> --strength normal --samples 40
+         --output out/<new dir> --strength normal --samples 40 [--start 0] [--recompress 0.75,70] [--keep-posted]
+--recompress S,Q re-posts both posted files (downscale by S, JPEG Q) before the swap, like a platform recompressing an upload.
+--keep-posted keeps the original/protected posted JPEGs (FFHQ faces) for later checks with other swap models.
 """
 import argparse
 import json
+import shutil
 import time
 from pathlib import Path
 
@@ -18,9 +21,25 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from faceguard_engine import deepfake, jobs, noise
+from faceguard_engine import deepfake, faces, imaging, jobs, metrics, noise
 
 THR = 0.363
+
+
+def eye_lpips(orig_path, prot_path):
+    """LPIPS on the eye-and-brow band of the posted face (where shading reads as wrinkles), resized to 256 px wide."""
+    a = np.asarray(Image.open(orig_path).convert("RGB")); b = np.asarray(Image.open(prot_path).convert("RGB"))
+    found = faces.detect(a)
+    if not len(found):
+        return None
+    f = found[0]
+    (x1, y1), (x2, y2) = f[4:6], f[6:8]
+    d = float(np.hypot(x2 - x1, y2 - y1))
+    x0, x3 = int(max(0, min(x1, x2) - 0.6 * d)), int(min(a.shape[1], max(x1, x2) + 0.6 * d))
+    y0, y3 = int(max(0, min(y1, y2) - 0.6 * d)), int(min(a.shape[0], max(y1, y2) + 0.4 * d))
+    h = max(1, round(256 * (y3 - y0) / max(1, x3 - x0)))
+    r = lambda z: np.asarray(Image.fromarray(z[y0:y3, x0:x3]).resize((256, h), Image.Resampling.LANCZOS))
+    return round(metrics.lpips_face(r(a), r(b)), 4)
 
 
 def wilson(k, n, z=1.96):
@@ -37,14 +56,29 @@ def main():
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--strength", choices=["low", "normal", "high"], required=True)
     ap.add_argument("--samples", type=int, default=40)
+    ap.add_argument("--start", type=int, default=0)
+    ap.add_argument("--recompress", default=None, help="scale,quality applied to both posted files before the swap")
+    ap.add_argument("--keep-posted", action="store_true")
     args = ap.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     jobs.TEMP_ROOT = args.output / "jobs"
     imgs = np.load("/workspace/face-guard-data/prepared/val_img256.npy", mmap_mode="r")
-    for i in range(args.samples + 1):
+    idx = range(args.start, args.start + args.samples)
+    for i in list(idx) + [idx[-1] + 1]:
         Image.fromarray(cv2.resize(imgs[i], (512, 512), interpolation=cv2.INTER_CUBIC)).save(args.output / f"input_{i}.png")
+
+    def repost(path, tag):
+        if not args.recompress:
+            return path
+        sc, q = args.recompress.split(",")
+        im = Image.open(path).convert("RGB")
+        im = im.resize((round(im.width * float(sc)), round(im.height * float(sc))), Image.Resampling.LANCZOS)
+        out = args.output / f"{tag}.jpg"
+        im.save(out, quality=int(q))
+        return str(out)
+
     rows = []
-    for i in range(args.samples):
+    for i in idx:
         source = str(args.output / f"input_{i}.png")
         start = time.monotonic()
         jid = jobs.submit(source, args.strength, 512, 85)
@@ -54,8 +88,13 @@ def main():
         row = {"sample": i, "state": job["state"], "seconds": round(time.monotonic() - start, 1), "error": job["error"]}
         if job["state"] == "done":
             r = job["result"]
-            row.update({"lpips": r["metrics"]["lpips"], "grade": r["metrics"]["grade"], "strengthUsed": r["strengthUsed"], "retries": r["retries"]})
-            check = deepfake.check(r["originalPostedPath"], r["postedPath"], str(args.output / f"input_{i + 1}.png"), jobs.TEMP_ROOT)
+            row.update({"lpips": r["metrics"]["lpips"], "grade": r["metrics"]["grade"], "strengthUsed": r["strengthUsed"], "retries": r["retries"],
+                        "lpips_eye": eye_lpips(r["originalPostedPath"], r["postedPath"])})
+            if args.keep_posted:
+                shutil.copyfile(r["originalPostedPath"], args.output / f"posted_orig_{i}.jpg")
+                shutil.copyfile(r["postedPath"], args.output / f"posted_prot_{i}.jpg")
+            check = deepfake.check(repost(r["originalPostedPath"], f"repost_orig_{i}"), repost(r["postedPath"], f"repost_prot_{i}"),
+                                   str(args.output / f"input_{i + 1}.png"), jobs.TEMP_ROOT)
             row["swapOriginal"] = check["original"]["similarityToPerson"]
             row["swapProtected"] = check["protected"]["similarityToPerson"]
         jobs.delete(jid)
@@ -64,11 +103,14 @@ def main():
     done = [r for r in rows if r["state"] == "done" and r.get("swapOriginal") is not None and r.get("swapProtected") is not None]
     valid = [r for r in done if r["swapOriginal"] >= THR]
     k = sum(r["swapProtected"] < THR for r in valid)
-    summary = {"strength": args.strength, "backend": noise.selected(), "samples": args.samples, "done": len(done),
+    summary = {"strength": args.strength, "backend": noise.selected(), "samples": args.samples, "start": args.start,
+               "recompress": args.recompress, "device": __import__("faceguard_engine.models", fromlist=["device"]).device(), "done": len(done),
                "failed": sum(r["state"] != "done" for r in rows), "clean_valid": len(valid),
                "protected_rate": round(k / len(valid), 3) if valid else None, "protected_rate_ci95": wilson(k, len(valid)),
                "lpips_mean": round(float(np.mean([r["lpips"] for r in done])), 4) if done else None,
                "lpips_max": round(float(np.max([r["lpips"] for r in done])), 4) if done else None,
+               "lpips_eye_mean": round(float(np.mean([r["lpips_eye"] for r in done if r.get("lpips_eye") is not None])), 4) if done else None,
+               "lpips_eye_max": round(float(np.max([r["lpips_eye"] for r in done if r.get("lpips_eye") is not None])), 4) if done else None,
                "grades": {g: sum(r["grade"] == g for r in done) for g in ("same", "slight", "visible")},
                "lowered": sum(r["strengthUsed"] != args.strength for r in done),
                "swap_protected_mean": round(float(np.mean([r["swapProtected"] for r in valid])), 4) if valid else None,

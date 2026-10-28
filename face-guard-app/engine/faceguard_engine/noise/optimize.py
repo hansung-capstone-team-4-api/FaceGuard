@@ -32,6 +32,7 @@ W_AWAY = 1.0  # 10/27: 0.5 -> 1.0 raised the 40-face protection rate at the same
 VIEWS = 4
 LR = 0.08
 CHROMA = 0.0  # >0 adds colour change capped at CHROMA x eps (YCbCr), on top of the luma field; 0 = luma only
+EYE_CAP = 1.0  # <1 limits the amplitude around the eyes and brows to this share (shading there reads as wrinkles); 1 = off
 STEPS_GPU, STEPS_CPU = 300, 40
 DECOY_POOL = None  # override for experiments (list of embeddings); by default models.decoy_pool() is used — the candidate
 # farthest from this face becomes the target (with W_AWAY 1.0: 69% -> 77% at the same LPIPS, low strength)
@@ -53,6 +54,14 @@ def _texture_mask(posted, landmarks):
     t = cv2.resize(sd, (112, 112), interpolation=cv2.INTER_AREA)
     t = np.clip(t / max(float(np.percentile(t[_mask() > 0.5], 80)), 1e-3), 0, 1)
     return cv2.GaussianBlur(TEX_FLOOR + (1 - TEX_FLOOR) * t, (0, 0), 1.0)
+
+
+def _eye_mask(size=112):
+    """1 around the eyes and brows on the aligned face (ArcFace template), feathered; 0 elsewhere."""
+    m = np.zeros((size, size), np.float32)
+    for cx in (38.3, 73.5):
+        cv2.ellipse(m, (int(cx), 46), (17, 13), 0, 0, 360, 1.0, -1)
+    return cv2.GaussianBlur(m, (0, 0), 3)
 
 
 def posting_scale(shape, long_side):
@@ -86,7 +95,10 @@ def make_noise(original, face, strength, long_side, progress=lambda r: None, ste
     arc, lp = models.arcface_torch(), models.lpips_net()
     decoy = torch.tensor(models.decoy_embedding(), device=dev)[None]
     x = torch.tensor(x_al, dtype=torch.float32, device=dev).permute(2, 0, 1)[None]
-    mask = torch.tensor(_mask() * _texture_mask(posted_clean, lm), device=dev)[None, None]
+    m_np = _mask() * _texture_mask(posted_clean, lm)
+    if EYE_CAP < 1.0:
+        m_np = m_np * (1 - (1 - EYE_CAP) * _eye_mask())
+    mask = torch.tensor(m_np, device=dev)[None, None]
     feat = lambda v: F.normalize(arc(v / 127.5 - 1), dim=-1)
     with torch.no_grad():
         orig = feat(x)
