@@ -5,6 +5,8 @@ import type { ProtectProgress, ProtectResult, Result } from '../shared/types'
 // renderer가 main에 닿는 유일한 통로. 메서드를 추가할 때는 `shared/ipc.ts`의 `Api`부터 고친다.
 const api: Api = {
   engineStatus: () => ipcRenderer.invoke(IPC.engineStatus),
+  modelsStatus: () => ipcRenderer.invoke(IPC.modelsStatus),
+  downloadModels: () => ipcRenderer.invoke(IPC.modelsDownload),
   pickPhoto: () => ipcRenderer.invoke(IPC.photoPick),
   pathForFile: (file) => webUtils.getPathForFile(file),
   openPhotoPath: (path) => ipcRenderer.invoke(IPC.photoOpenPath, path),

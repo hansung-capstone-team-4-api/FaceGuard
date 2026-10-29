@@ -6,6 +6,7 @@ import type {
   DeepfakeResult,
   EngineHealth,
   InspectResult,
+  ModelStatus,
   ProtectProgress,
   ProtectRequest,
   ProtectResult,
@@ -94,6 +95,8 @@ interface JobState {
 
 export const engine = {
   health: () => call<EngineHealth>('GET', '/health'),
+  models: () => call<ModelStatus>('GET', '/models'),
+  downloadModels: () => call<ModelStatus>('POST', '/models/download'),
   inspect: (path: string) => call<InspectResult>('POST', '/inspect', { path }),
   deleteJob: (jobId: string) => call<unknown>('DELETE', `/jobs/${jobId}`),
   cancelJob: (jobId: string) => call<unknown>('POST', `/jobs/${jobId}/cancel`),

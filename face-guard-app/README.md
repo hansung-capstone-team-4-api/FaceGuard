@@ -122,9 +122,12 @@ FACEGUARD_ENGINE_URL=http://127.0.0.1:8765 UI_SMOKE_PHOTO=<사진> UI_SMOKE_TARG
 
 ## 실행 (Windows 노트북)
 
-모델 파일은 저장소에 없다. 팀 서버나 vi004의 `models/`에서 아래 5개를 같은 폴더 구조로 받는다:
-`evaluation/face_detection_yunet_2023mar.onnx`, `evaluation/face_recognition_sface_2021dec.onnx`,
-`encoders/buffalo_l_w600k_r50.onnx`, `encoders/inswapper_128.onnx`, `torch_cache/hub/checkpoints/alexnet-owt-7be5be79.pth`.
+**모델은 첫 실행 때 앱이 받는다.** 모델 폴더(`FACEGUARD_MODELS_DIR`)가 비어 있으면 시작 화면에 "모델 받기"(약 530MB)가 뜨고,
+YuNet(OpenCV Zoo)·ArcFace(InsightFace `buffalo_l.zip`)·AlexNet(PyTorch)을 공식 배포처에서 받아 SHA-256을 확인한다
+(`engine/faceguard_engine/model_files.py`, `GET /models`·`POST /models/download`). 우리가 모델을 올리거나 재배포하지 않는다.
+10/29 노트북: 533MB 15초, 받은 모델로 팀 사진 보호 16초 · LPIPS 0.016.
+딥페이크 확인(개발자 모드)에 쓰는 `evaluation/face_recognition_sface_2021dec.onnx`·`encoders/inswapper_128.onnx`는 받지 않으니
+개발 PC에는 팀 서버나 vi004의 `models/`에서 같은 폴더 구조로 복사한다.
 `engine/requirements.txt`의 torch 2.4는 RTX 50 계열을 못 쓰므로 노트북에서는 CUDA 12.8 torch를 깐다.
 
 ```bat
@@ -159,7 +162,7 @@ npx -y pnpm@10 build
 - **노이즈 방식 (10/29 AI 총괄 결정, 팀 확인 전):** 최종 방식은 사용자 PC에서 사진별 계산(`optimize`, 엔진 기본값)이다.
   생성기(`onnx`)는 같은 화질에서 22~35%에 머물러(사진별 계산 94%) 접었다. 코드와 결과는 기록으로 두고
   `FACEGUARD_NOISE_BACKEND=onnx`(또는 `auto`: 검증된 생성기가 있으면 ONNX)로만 켠다.
-  사용자 PC에는 모델 3개(YuNet·ArcFace·AlexNet, 약 530MB)를 첫 실행 때 공식 배포처에서 받게 한다(작업 중).
+  사용자 PC에는 모델 3개(YuNet·ArcFace·AlexNet, 약 530MB)를 첫 실행 때 공식 배포처에서 받는다(아래 Windows 실행).
 - **가상 인물:** `engine/assets/decoy_k1.npy` — FFHQ 얼굴 약 600명의 신원 특징 평균(군집 중심). 실존 인물이 아니다. 확정은 위키 미결 D8.
 - **엔진 실행:** 공용 실험 venv에 기대고 있다. 배포판은 PyInstaller 실행 파일로 바꾼다 (6주차).
 

@@ -5,6 +5,7 @@ import type {
   GalleryItem,
   InspectResult,
   LongSide,
+  ModelStatus,
   PickedPhoto,
   ProtectProgress,
   ProtectRequest,
@@ -34,6 +35,8 @@ function stem(name: string): string {
 function App(): React.JSX.Element {
   const [screen, setScreen] = useState<Screen>('start')
   const [health, setHealth] = useState<EngineHealth | null>(null)
+  const [models, setModels] = useState<ModelStatus | null>(null)
+  const [modelsTick, setModelsTick] = useState(0)
   const [notice, setNotice] = useState('')
   const [themeIndex, setThemeIndex] = useState(0)
   // 지금 처리 중인 사진
@@ -75,6 +78,33 @@ function App(): React.JSX.Element {
     check()
     return () => clearTimeout(timer)
   }, [])
+
+  // ① 첫 실행: 사용자 PC에 AI 모델이 없으면 받는다 (위키 specs/app-start). 받는 동안 1초마다 진행을 묻는다.
+  useEffect(() => {
+    if (!health || health.models.ready) return
+    let timer: ReturnType<typeof setTimeout>
+    const poll = async (): Promise<void> => {
+      const r = await window.api.modelsStatus()
+      if (!r.ok) return setNotice(r.error.message)
+      setModels(r.data)
+      if (r.data.ready) {
+        const h = await window.api.engineStatus()
+        if (h.ok) setHealth(h.data)
+        return
+      }
+      if (r.data.download.state === 'running') timer = setTimeout(poll, 1000)
+    }
+    poll()
+    return () => clearTimeout(timer)
+  }, [health, modelsTick])
+
+  async function downloadModels(): Promise<void> {
+    setNotice('')
+    const r = await window.api.downloadModels()
+    if (!r.ok) return setNotice(r.error.message)
+    setModels(r.data)
+    setModelsTick((t) => t + 1)
+  }
 
   // ④ 진행·완료 알림 구독
   useEffect(() => {
@@ -239,16 +269,19 @@ function App(): React.JSX.Element {
   }
 
   // 사용자에게는 처리 장치와 걸리는 시간만 보인다 (시간은 10/29 노트북·서버 실측). 노이즈 방식은 개발자 모드에서만.
-  const engineLabel = health
-    ? `준비됨 · ${health.device === 'cuda' ? 'GPU 사용 (사진 1장 20초 안팎)' : 'CPU 사용 (사진 1장 30초~2분)'}` +
-      (health.devTools ? ` · 노이즈 ${health.noise.backend}` : '')
-    : '엔진 켜는 중'
+  const ready = !!health?.models.ready
+  const engineLabel = !health
+    ? '엔진 켜는 중'
+    : !ready
+      ? 'AI 모델을 받아야 해요'
+      : `준비됨 · ${health.device === 'cuda' ? 'GPU 사용 (사진 1장 20초 안팎)' : 'CPU 사용 (사진 1장 30초~2분)'}` +
+        (health.devTools ? ` · 노이즈 ${health.noise.backend}` : '')
 
   return (
     <div className="app">
       <header className="appbar">
         <h1>페이스가드</h1>
-        <span className={health ? 'status ok' : 'status'}>{engineLabel}</span>
+        <span className={ready ? 'status ok' : 'status'}>{engineLabel}</span>
         {health?.devTools && <span className="status dev">개발자 모드</span>}
         <div className="appbar-end">
           <button onClick={showGallery}>갤러리</button>
@@ -269,7 +302,13 @@ function App(): React.JSX.Element {
         onDrop={dropPhoto}
       >
         {screen === 'start' && (
-          <StartScreen onOpen={openPhoto} onGallery={showGallery} busy={!health} />
+          <StartScreen
+            onOpen={openPhoto}
+            onGallery={showGallery}
+            busy={!ready}
+            models={ready ? null : models}
+            onDownload={downloadModels}
+          />
         )}
         {screen === 'photo' && photo && inspect && (
           <PhotoScreen

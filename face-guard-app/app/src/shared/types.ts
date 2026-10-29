@@ -31,6 +31,23 @@ export interface EngineHealth {
     sha256: string | null
   }
   devTools: boolean
+  /** 첫 실행 때 받을 AI 모델이 다 있는지 (GET /models에서 자세히) */
+  models: { ready: boolean }
+}
+
+/** 엔진 GET /models — 사용자 PC에 받을 모델과 내려받기 진행 */
+export interface ModelStatus {
+  ready: boolean
+  /** 아직 없는 파일을 받는 데 필요한 바이트 수 */
+  downloadBytes: number
+  files: { label: string; bytes: number; present: boolean }[]
+  download: {
+    state: 'idle' | 'running' | 'done' | 'failed'
+    doneBytes: number
+    totalBytes: number
+    file: string | null
+    error: string | null
+  }
 }
 
 export interface PickedPhoto {

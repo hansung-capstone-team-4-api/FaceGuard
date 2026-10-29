@@ -22,6 +22,8 @@ const MIME: Record<string, string> = {
 // renderer → main 핸들러. 채널은 shared/ipc.ts의 상수로만 쓴다 (위키 architecture/frontend.md § IPC 채널).
 export function registerIpc(ipcMain: IpcMain, { engine, gallery, dialog, getWindow }: Deps): void {
   ipcMain.handle(IPC.engineStatus, () => engine.health())
+  ipcMain.handle(IPC.modelsStatus, () => engine.models())
+  ipcMain.handle(IPC.modelsDownload, () => engine.downloadModels())
 
   ipcMain.handle(IPC.photoPick, async (): Promise<PickedPhoto | null> => {
     const res = await dialog.showOpenDialog({

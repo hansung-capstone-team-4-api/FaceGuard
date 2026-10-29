@@ -4,6 +4,7 @@ import type {
   EngineHealth,
   GalleryItem,
   InspectResult,
+  ModelStatus,
   PickedPhoto,
   ProtectProgress,
   ProtectRequest,
@@ -15,6 +16,8 @@ import type {
 export const IPC = {
   // renderer → main (invoke)
   engineStatus: 'engine:status',
+  modelsStatus: 'models:status',
+  modelsDownload: 'models:download',
   photoPick: 'photo:pick',
   photoOpenPath: 'photo:open-path',
   photoInspect: 'photo:inspect',
@@ -35,6 +38,10 @@ export const IPC = {
 export interface Api {
   /** 엔진 GET /health. 엔진이 아직 안 떴으면 ok:false */
   engineStatus(): Promise<Result<EngineHealth>>
+  /** 엔진 GET /models — 받을 모델 크기와 내려받기 진행 */
+  modelsStatus(): Promise<Result<ModelStatus>>
+  /** 없는 모델을 공식 배포처에서 받기 시작한다. 진행은 modelsStatus로 묻는다 */
+  downloadModels(): Promise<Result<ModelStatus>>
   /** 파일 선택 창 (JPG·PNG). 취소하면 null */
   pickPhoto(): Promise<PickedPhoto | null>
   /** 창에 끌어다 놓은 파일의 실제 경로 (Electron webUtils). 디스크 파일이 아니면 빈 문자열 */
