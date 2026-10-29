@@ -25,10 +25,11 @@ def _get(name, build):
 def arcface_torch():
     """buffalo_l w600k_r50 converted with onnx2torch; input RGB in [-1, 1], output L2-normalised 512-d."""
     def build():
-        import torch
+        import onnx
         from onnx2torch import convert
 
-        return convert(str(config.ARCFACE_PATH)).float().eval().requires_grad_(False).to(device())
+        # a loaded model, not a path: with a path onnx2torch reopens a temp file next to the model, which fails on Windows
+        return convert(onnx.load(str(config.ARCFACE_PATH))).float().eval().requires_grad_(False).to(device())
 
     return _get("arcface_torch", build)
 

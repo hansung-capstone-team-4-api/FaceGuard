@@ -26,6 +26,23 @@
   눈·눈썹 주변 노이즈를 줄이는 옵션 `EYE_CAP`(기본 1.0 = 끔)과 눈 주변 화질 지표(`check_protection_rate.py`의 `lpips_eye`)를 추가했다.
   후보 ①(눈 0.5 + 약 목표 0.008)은 눈 주변 0.028 → 0.019 · 보호율 82%. 평가 자료: 저장소 `docs/team_documents/20261028/`.
   다른 딥페이크 모델 확인 `engine/scripts/check_instantid.py`.
+- **서버 이전 (10/29):** 팀 GPU 서버가 잠겨 vi004로 옮겼다. FFHQ 10조각을 다시 받아 SHA-256을 대조했고
+  (`../face-guard-data/ffhq256/SHA256SUMS`), 정렬된 얼굴 수가 기록과 같다(학습 4,667 + 추가 8×4,667, 평가 1,000).
+  가상 인물은 다시 만들었다. ArcFace 특징은 기록과 소수점 넷째 자리까지 같지만 k-means 다섯 출발점 중 점수 1등이 바뀌어,
+  기록과 같은 해가 나오는 출발점 2를 썼다(군집 크기 차이 4% 이내, k2·k5가 아기 얼굴인 것도 같다).
+  **이번부터 `engine/assets/`의 가상 인물 `.npy`(512차원 벡터, 사진·가중치 아님)도 저장소에 둔다.**
+  스크립트의 `/workspace/...` 경로는 vi004에서 `/workspace/deepfake_jpeg`·`face-guard-data`·`face-guard-app` 링크로 맞췄다.
+  팀 사진 약: LPIPS 0.0165, 합성 유사도 0.77 → 0.07(GPU) · 0.22(CPU 8스레드 113초).
+  재검증(약, `../face-guard-data/checks/20261029_vi004_migration.json`): 공개 얼굴 200명 94.0%(90~96.5%, 기록 92.5%, 짝 비교 p 0.51),
+  재압축 뒤 90%(36/40, 기록 37/40), InstantID 80%(24/30, 기록 26/30, p 0.63).
+  생성기 v3e도 같은 설정으로 다시 학습했다: LPIPS 0.037, 원래 인물로 인식 안 됨 22.5%(기록 23.5%). 가중치는 vi004
+  `face-guard-data/results/gen_v3e_rgb_e16_q336_vi004/`(Git 제외). torch 2.13은 ONNX 내보내기에 `onnxscript`가 필요하고(`requirements.txt`),
+  가중치를 `.onnx.data`로 따로 써서 `train_generator.py`가 한 파일로 다시 저장한다.
+- **Windows 노트북 (10/29):** 노트북(RTX 5090 Laptop, Core Ultra 9 275HX)에서 앱과 엔진을 같이 돌렸다.
+  엔진 테스트 22개, 앱 타입 검사·린트·빌드 통과. 팀 사진 약: GPU 14.2초 · CPU 32.5초, LPIPS 0.016, 0.77 → 0.05(GPU) · 0.24(CPU).
+  Windows에서 고친 것: ArcFace 변환 때 onnx2torch가 임시 파일을 다시 열다 막히던 문제(모델을 메모리로 읽어 넘긴다),
+  앱을 닫아도 python 엔진이 남던 문제(`taskkill /T`로 엔진까지 끈다), 점검 스크립트의 글꼴 경로·UTF-8 저장,
+  `.bat`·`.cmd` 줄바꿈(LF였던 `run_engine.bat`이 한글 주석 때문에 `'?'은(는) 명령이 아닙니다`를 냈다 — `.gitattributes`로 CRLF 고정).
 
 ## 인계 확인 및 후속 작업 (2026-10-26)
 
@@ -102,6 +119,28 @@ FACEGUARD_ENGINE_URL=http://127.0.0.1:8765 UI_SMOKE_PHOTO=<사진> UI_SMOKE_TARG
 ```
 
 `FACEGUARD_ENGINE_URL`이 없으면 앱이 엔진(`engine/run_engine.sh`, Windows는 `run_engine.bat`)을 직접 켜고 끈다.
+
+## 실행 (Windows 노트북)
+
+모델 파일은 저장소에 없다. 팀 서버나 vi004의 `models/`에서 아래 5개를 같은 폴더 구조로 받는다:
+`evaluation/face_detection_yunet_2023mar.onnx`, `evaluation/face_recognition_sface_2021dec.onnx`,
+`encoders/buffalo_l_w600k_r50.onnx`, `encoders/inswapper_128.onnx`, `torch_cache/hub/checkpoints/alexnet-owt-7be5be79.pth`.
+`engine/requirements.txt`의 torch 2.4는 RTX 50 계열을 못 쓰므로 노트북에서는 CUDA 12.8 torch를 깐다.
+
+```bat
+:: 1) 엔진 Python (uv)
+uv venv engine-venv --python 3.12
+uv pip install --python engine-venv\Scripts\python.exe torch torchvision --index-url https://download.pytorch.org/whl/cu128
+uv pip install --python engine-venv\Scripts\python.exe fastapi==0.162.0 uvicorn==0.54.0 numpy==1.26.4 opencv-python pillow==12.3.0 scikit-image==0.26.0 onnx onnxruntime onnx2torch lpips
+
+:: 2) 앱 — 앱이 엔진을 켜고, 창을 닫으면 엔진도 끈다
+set FACEGUARD_MODELS_DIR=<models 폴더>
+set FACEGUARD_PYTHON=<engine-venv>\Scripts\python.exe
+set FACEGUARD_DEV_TOOLS=1
+cd face-guard-app\app
+npx -y pnpm@10 install
+npx -y pnpm@10 dev
+```
 
 ## 확인한 것 (2026-10-26, 팀 서버 RTX 3090)
 
