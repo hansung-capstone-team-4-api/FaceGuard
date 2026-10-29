@@ -27,6 +27,9 @@ def _warm():
 
 @asynccontextmanager
 async def lifespan(_app):
+    # on Windows the app force-kills the engine (taskkill /F), so the cleanup below never runs there:
+    # clear the previous run's photo copies on start instead
+    jobs.clear_temp()
     threading.Thread(target=_warm, daemon=True).start()
     yield
     jobs.cleanup()

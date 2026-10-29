@@ -109,3 +109,14 @@ def test_cancel_stops_running_job(tmp_path, monkeypatch):
         time.sleep(0.02)
     assert body["state"] == "cancelled" and body["error"]["code"] == "CANCELLED"
     assert client.delete(f"/jobs/{job_id}").status_code == 200
+
+
+def test_start_clears_previous_run_temp(tmp_path, monkeypatch):
+    # a force-killed engine (Windows) leaves photo copies behind; the next start removes them
+    from faceguard_engine import jobs
+
+    monkeypatch.setattr(jobs, "TEMP_ROOT", tmp_path / "faceguard")
+    (jobs.TEMP_ROOT / "j_old").mkdir(parents=True)
+    (jobs.TEMP_ROOT / "j_old/posted.jpg").write_bytes(b"x")
+    with TestClient(app):
+        assert not jobs.TEMP_ROOT.exists()

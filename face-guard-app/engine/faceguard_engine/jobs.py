@@ -138,6 +138,11 @@ def delete(job_id):
     shutil.rmtree(job["_dir"], ignore_errors=True)
 
 
+def clear_temp():
+    # ponytail: assumes one engine per user (the app's fixed port); a second engine started alongside would wipe the first's jobs
+    shutil.rmtree(TEMP_ROOT, ignore_errors=True)
+
+
 def cleanup():
     with _lock:
         dirs = [j["_dir"] for j in _jobs.values()]

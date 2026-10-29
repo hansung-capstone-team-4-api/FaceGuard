@@ -21,7 +21,9 @@ _sface = None
 def _detector():
     global _det
     if _det is None:
-        _det = cv2.FaceDetectorYN.create(str(config.YUNET_PATH), "", (320, 320), config.FACE_SCORE, 0.3, 5000)
+        # from memory, not a path: OpenCV cannot open non-ASCII paths on Windows (a Korean user folder name)
+        model = np.frombuffer(config.YUNET_PATH.read_bytes(), np.uint8)
+        _det = cv2.FaceDetectorYN.create("onnx", model, np.empty(0, np.uint8), (320, 320), config.FACE_SCORE, 0.3, 5000)
     return _det
 
 
