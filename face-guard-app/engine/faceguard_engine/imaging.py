@@ -52,6 +52,10 @@ def load_srgb(path):
     image, _ = check_file(path)
     profile = image.info.get("icc_profile")
     image = ImageOps.exif_transpose(image)
+    if image.mode.startswith("I"):  # 16-bit grey PNG: convert("RGB") would clip it to white
+        image = Image.fromarray((np.asarray(image) >> 8).astype(np.uint8))
+    if image.has_transparency_data:  # transparent PNG: white behind it, not the black often stored under alpha 0
+        image = Image.alpha_composite(Image.new("RGBA", image.size, "white"), image.convert("RGBA"))
     rgb = image.convert("RGB")
     if profile:
         try:

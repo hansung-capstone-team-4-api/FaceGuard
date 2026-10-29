@@ -66,6 +66,18 @@ def test_heic_is_read_upright():
     assert rgb.shape == (800, 600, 3) and rgb[0, 0].max() < 30  # turned once: the top-left is the dark corner, not green
 
 
+def test_png_alpha_and_16bit_read_as_seen(tmp_path):
+    from faceguard_engine import imaging
+
+    rgba = np.zeros((600, 800, 4), np.uint8)  # right half fully transparent, black underneath
+    rgba[:, :400] = (200, 150, 120, 255)
+    Image.fromarray(rgba, "RGBA").save(tmp_path / "alpha.png")
+    rgb = imaging.load_srgb(tmp_path / "alpha.png")
+    assert tuple(rgb[0, 0]) == (200, 150, 120) and tuple(rgb[0, 700]) == (255, 255, 255)
+    Image.fromarray(np.full((600, 800), 32768, np.uint16)).save(tmp_path / "grey16.png")
+    assert tuple(imaging.load_srgb(tmp_path / "grey16.png")[0, 0]) == (128, 128, 128)
+
+
 def test_heic_inspect_gives_preview(monkeypatch):
     from faceguard_engine import faces
 
