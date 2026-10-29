@@ -133,14 +133,15 @@ uv venv engine-venv --python 3.12
 uv pip install --python engine-venv\Scripts\python.exe torch torchvision --index-url https://download.pytorch.org/whl/cu128
 uv pip install --python engine-venv\Scripts\python.exe fastapi==0.162.0 uvicorn==0.54.0 numpy==1.26.4 opencv-python pillow==12.3.0 scikit-image==0.26.0 onnx onnxruntime onnx2torch lpips
 
-:: 2) 앱 — 앱이 엔진을 켜고, 창을 닫으면 엔진도 끈다
-set FACEGUARD_MODELS_DIR=<models 폴더>
-set FACEGUARD_PYTHON=<engine-venv>\Scripts\python.exe
-set FACEGUARD_DEV_TOOLS=1
+:: 2) 앱 빌드 (한 번)
 cd face-guard-app\app
 npx -y pnpm@10 install
-npx -y pnpm@10 dev
+npx -y pnpm@10 build
 ```
+
+- **사용자 실행:** `face-guard-app\FaceGuard.vbs` 더블클릭. 터미널 창 없이 앱만 뜨고, 앱이 엔진을 숨긴 채 켜고 창을 닫으면 같이 끈다.
+  모델은 `..\models`, 엔진 Python은 `..\engine-venv`를 쓴다(다르면 `FACEGUARD_MODELS_DIR`·`FACEGUARD_PYTHON`).
+- **개발할 때:** 위 두 변수와 `FACEGUARD_DEV_TOOLS=1`(딥페이크 확인 화면)을 넣고 `npx -y pnpm@10 dev`. 이때는 개발 서버 터미널이 같이 뜬다.
 
 ## 확인한 것 (2026-10-26, 팀 서버 RTX 3090)
 

@@ -36,7 +36,12 @@ export function startEngine(): void {
   const cmd = process.env['FACEGUARD_ENGINE_CMD'] ?? defaultCommand()
   const args = ['--port', String(PORT)]
   if (process.env['FACEGUARD_DEV_TOOLS'] === '1') args.push('--dev-tools')
-  child = spawn(cmd, args, { stdio: 'inherit', shell: process.platform === 'win32' })
+  // windowsHide: 콘솔 없이 켠 앱(설치판·바로가기)에서 엔진용 cmd 창이 뜨지 않게 한다
+  child = spawn(cmd, args, {
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+    windowsHide: true
+  })
   child.on('error', (error) => console.error('엔진을 켜지 못했습니다:', error.message))
   child.on('exit', (code) => {
     console.log(`엔진 종료 (code ${code})`)
@@ -47,7 +52,7 @@ export function startEngine(): void {
 export function stopEngine(): void {
   if (child?.pid && process.platform === 'win32') {
     // Windows에서 child는 run_engine.bat을 돌리는 cmd.exe라서, kill()로는 그 아래 python 엔진이 남는다
-    spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'])
+    spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true })
   } else {
     child?.kill()
   }
