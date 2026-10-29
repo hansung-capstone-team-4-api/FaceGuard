@@ -148,7 +148,7 @@ npx -y pnpm@10 build
 
 ## Windows 설치 파일 (10/29)
 
-팀 시험판: [Releases `app-v0.1.1`](https://github.com/hansung-capstone-team-4-api/deepfake-protection/releases/tag/app-v0.1.1) (비공개 저장소라 팀원만 받는다).
+팀 시험판: [Releases `app-v0.1.2`](https://github.com/hansung-capstone-team-4-api/deepfake-protection/releases/tag/app-v0.1.2) (비공개 저장소라 팀원만 받는다).
 설치 파일 하나로 깔고, 모델은 첫 실행 때 받는다. 엔진은 PyInstaller 폴더(PyTorch **CPU판**)로 묶어 앱 `resources/engine`에 넣는다.
 GPU판은 만들지 않는다(10/29 결정) — 노트북 CPU 31초로 충분하고, CUDA PyTorch를 넣으면 설치 파일이 2GB를 넘는다. 빌드는 Windows에서 한다.
 
@@ -169,6 +169,8 @@ npx -y pnpm@10 dist:win
 - 모델은 `%LOCALAPPDATA%\FaceGuard\models`, 갤러리는 `%APPDATA%\FaceGuard\gallery`에 둔다.
 - 코드 서명이 없어 인터넷에서 받은 설치 파일은 SmartScreen 경고가 뜬다("추가 정보 → 실행").
 - 삭제하면 설치 폴더·바로가기와 함께 받은 모델·설치 파일 사본(`%LOCALAPPDATA%\faceguard-updater`)·엔진 임시 폴더도 지운다(`app/resources/installer.nsh`, 업데이트 설치 때는 안 지움). 갤러리(`%APPDATA%\FaceGuard`)는 사용자 사진이라 남긴다.
+- 엔진 출력은 `%APPDATA%\FaceGuard\logs\engine.log`(직전 실행은 `engine-previous.log`)에 남는다. 오류 보고 때 이 파일과 화면 오른쪽 위의 버전을 받는다.
+- 앱 아이콘(`app/resources/icon.png`)은 임시 그림이다 — 방패 안의 사람.
 - 엔진은 켤 때 지난 실행의 임시 사진(`%TEMP%\faceguard`)을 지운다 — Windows에서는 앱이 엔진을 강제로 끄므로 끌 때 정리가 안 돈다.
 
 10/29 노트북 확인 (모델 폴더가 빈 상태에서 시작):

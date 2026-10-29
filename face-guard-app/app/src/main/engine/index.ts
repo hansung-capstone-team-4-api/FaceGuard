@@ -1,4 +1,5 @@
 import { spawn, spawnSync, type ChildProcess } from 'child_process'
+import { closeSync, existsSync, mkdirSync, openSync, renameSync } from 'fs'
 import { join } from 'path'
 import { app } from 'electron'
 import type {
@@ -32,6 +33,15 @@ function defaultCommand(): string {
   return join(app.getAppPath(), '..', 'engine', script)
 }
 
+/** 설치판 엔진 출력은 %APPDATA%\FaceGuard\logs\engine.log에 남긴다 (오류 보고용, 직전 실행은 engine-previous.log) */
+function engineLog(): number {
+  const dir = app.getPath('logs')
+  mkdirSync(dir, { recursive: true })
+  const file = join(dir, 'engine.log')
+  if (existsSync(file)) renameSync(file, join(dir, 'engine-previous.log'))
+  return openSync(file, 'w')
+}
+
 export function startEngine(): void {
   if (EXTERNAL_URL || child) return
   const cmd = process.env['FACEGUARD_ENGINE_CMD'] ?? defaultCommand()
@@ -39,11 +49,13 @@ export function startEngine(): void {
   if (process.env['FACEGUARD_DEV_TOOLS'] === '1') args.push('--dev-tools')
   // windowsHide: 콘솔 없이 켠 앱(설치판·바로가기)에서 엔진용 cmd 창이 뜨지 않게 한다.
   // .bat만 cmd로 돌린다 — 설치판 exe를 shell로 돌리면 경로의 띄어쓰기에서 잘린다
+  const log = app.isPackaged ? engineLog() : null
   child = spawn(cmd, args, {
-    stdio: 'inherit',
+    stdio: log === null ? 'inherit' : ['ignore', log, log],
     shell: process.platform === 'win32' && cmd.endsWith('.bat'),
     windowsHide: true
   })
+  if (log !== null) closeSync(log) // 엔진이 자기 핸들을 갖고 있다
   child.on('error', (error) => console.error('엔진을 켜지 못했습니다:', error.message))
   child.on('exit', (code) => {
     console.log(`엔진 종료 (code ${code})`)

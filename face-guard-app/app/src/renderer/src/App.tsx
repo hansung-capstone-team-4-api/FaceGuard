@@ -285,6 +285,7 @@ function App(): React.JSX.Element {
         <span className={ready ? 'status ok' : 'status'}>{engineLabel}</span>
         {health?.devTools && <span className="status dev">개발자 모드</span>}
         <div className="appbar-end">
+          <span className="muted small">v{__APP_VERSION__}</span>
           <button onClick={showGallery}>갤러리</button>
           <button onClick={() => setThemeIndex((themeIndex + 1) % THEMES.length)}>
             {THEMES[themeIndex].label}

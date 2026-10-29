@@ -80,6 +80,12 @@ export default function PhotoScreen(props: Props): React.JSX.Element {
             />
             원본 크기 유지
           </label>
+          {props.longSide === null && (
+            <p className="muted small">
+              보호 효과는 긴 변 1,440px 사진으로 확인했어요. 원본 크기로 올리면 효과가 다를 수
+              있어요.
+            </p>
+          )}
         </fieldset>
         <div className="actions">
           <button className="primary" onClick={props.onProtect}>

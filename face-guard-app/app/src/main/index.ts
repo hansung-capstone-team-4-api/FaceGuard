@@ -1,4 +1,4 @@
-import { app, shell, BrowserWindow, dialog, ipcMain } from 'electron'
+import { app, shell, BrowserWindow, dialog, ipcMain, screen } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
@@ -9,9 +9,11 @@ import { registerIpc } from './ipc'
 let mainWindow: BrowserWindow | null = null
 
 function createWindow(): void {
+  // 150% 배율 노트북은 작업 영역이 1280×680 안팎이라 1200×760이 화면 밖으로 넘친다
+  const area = screen.getPrimaryDisplay().workAreaSize
   mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 760,
+    width: Math.min(1200, area.width),
+    height: Math.min(760, area.height),
     show: false,
     title: '페이스가드',
     autoHideMenuBar: true,
