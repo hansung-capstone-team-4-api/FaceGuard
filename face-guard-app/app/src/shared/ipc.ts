@@ -43,11 +43,11 @@ export interface Api {
   modelsStatus(): Promise<Result<ModelStatus>>
   /** 없는 모델을 공식 배포처에서 받기 시작한다. 진행은 modelsStatus로 묻는다 */
   downloadModels(): Promise<Result<ModelStatus>>
-  /** 파일 선택 창 (JPG·PNG). 취소하면 null */
+  /** 파일 선택 창 (JPG·PNG·HEIC). 취소하면 null */
   pickPhoto(): Promise<PickedPhoto | null>
   /** 창에 끌어다 놓은 파일의 실제 경로 (Electron webUtils). 디스크 파일이 아니면 빈 문자열 */
   pathForFile(file: File): string
-  /** 끌어다 놓은 파일이 JPG·PNG 파일인지 확인한다 */
+  /** 끌어다 놓은 파일이 JPG·PNG·HEIC 파일인지 확인한다 */
   openPhotoPath(path: string): Promise<Result<PickedPhoto>>
   inspect(path: string): Promise<Result<InspectResult>>
   /** 보호 처리를 시작한다. 진행은 onProgress, 끝은 onDone으로 온다. 반환값은 jobId */

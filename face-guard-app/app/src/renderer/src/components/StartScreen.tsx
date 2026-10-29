@@ -59,7 +59,7 @@ export default function StartScreen({
           <button onClick={onGallery}>갤러리</button>
         </div>
         <p className="muted small">
-          사진을 이 창으로 끌어다 놓아도 돼요 · JPG·PNG · 30MB 이하 · 얼굴 1개 기준
+          사진을 이 창으로 끌어다 놓아도 돼요 · JPG·PNG·HEIC · 30MB 이하 · 얼굴 1개 기준
         </p>
       </div>
     </section>

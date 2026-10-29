@@ -2,7 +2,7 @@
 
 MESSAGES = {
     "FILE_NOT_FOUND": (400, "파일을 찾을 수 없어요"),
-    "UNSUPPORTED_FORMAT": (400, "JPG·PNG 사진만 열 수 있어요"),
+    "UNSUPPORTED_FORMAT": (400, "JPG·PNG·HEIC 사진만 열 수 있어요"),
     "FILE_TOO_LARGE": (400, "30MB 이하 사진만 열 수 있어요"),
     "IMAGE_TOO_LARGE": (400, "사진 크기가 너무 커요"),
     "IMAGE_TOO_SMALL": (400, "사진 크기가 너무 작아요"),

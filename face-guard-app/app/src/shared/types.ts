@@ -67,6 +67,8 @@ export interface InspectResult {
   faces: Face[]
   selected: number | null
   issues: EngineErrorInfo[]
+  /** HEIC처럼 창에 바로 못 띄우는 사진의 화면용 JPEG 사본 */
+  previewPath?: string
 }
 
 export interface ProtectRequest {

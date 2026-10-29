@@ -1,5 +1,6 @@
 """Minimal API tests: /health and /inspect error codes. Test images are synthesized (no face photos)."""
 import os
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -52,6 +53,29 @@ def test_no_face(tmp_path):
     g = np.tile(np.linspace(0, 255, 800, dtype=np.uint8), (600, 1))
     Image.fromarray(np.stack([g, g[:, ::-1], g], -1)).save(p, quality=90)
     assert err(client.post("/inspect", json={"path": str(p)})) == (400, "NO_FACE")
+
+
+HEIC = Path(__file__).parent / "rotated.heic"  # synthetic 800x600 (green top half), saved with EXIF orientation 6 like a phone
+
+
+def test_heic_is_read_upright():
+    from faceguard_engine import imaging
+
+    assert imaging.check_file(HEIC)[1]["format"] == "HEIF"
+    rgb = imaging.load_srgb(HEIC)
+    assert rgb.shape == (800, 600, 3) and rgb[0, 0].max() < 30  # turned once: the top-left is the dark corner, not green
+
+
+def test_heic_inspect_gives_preview(monkeypatch):
+    from faceguard_engine import faces
+
+    face = np.array([100, 200, 200, 200] + [0] * 11, np.float32)
+    monkeypatch.setattr(faces, "detect", lambda rgb: [face])
+    body = client.post("/inspect", json={"path": str(HEIC)}).json()
+    assert body["image"]["width"] == 600
+    with Image.open(body["previewPath"]) as im:
+        assert im.format == "JPEG" and im.size == (600, 800)
+    Path(body["previewPath"]).unlink()
 
 
 def test_bad_request():

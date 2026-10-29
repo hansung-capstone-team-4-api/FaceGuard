@@ -4,6 +4,7 @@ import tempfile
 import threading
 import time
 import traceback
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -32,6 +33,15 @@ def inspect(path):
     if len(found) > 1:
         issues.append({"code": "MULTIPLE_FACES", "message": "여러 얼굴 중 가장 큰 얼굴만 보호해요"})
     return {"image": info, "faces": [faces.face_dict(f) for f in found], "selected": 0, "issues": issues}, rgb, found
+
+
+def preview(rgb):
+    """JPEG copy for the app window, which cannot show HEIC. Returns its path."""
+    # ponytail: previews pile up until the next engine start clears TEMP_ROOT (a few hundred KB each)
+    path = TEMP_ROOT / "previews" / f"{uuid.uuid4().hex}.jpg"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(imaging.post_jpeg_bytes(rgb, 2048, 90))
+    return str(path)
 
 
 def _new_id():

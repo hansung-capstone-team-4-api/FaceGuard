@@ -66,6 +66,9 @@ async function run(win: BrowserWindow): Promise<void> {
   await click('사진 열기')
   await waitText('보호 강도')
   await sleep(800)
+  // 사진이 실제로 보이는지 (HEIC는 엔진이 만든 JPEG 사본으로 보인다)
+  if (!(await js(`document.querySelector('.photo img').naturalWidth > 0`)))
+    throw new Error('photo did not render')
   await shot('02_photo')
   // ④ 처리 중 취소 → 사진 확인 화면으로 돌아온다
   await click('보호하기')

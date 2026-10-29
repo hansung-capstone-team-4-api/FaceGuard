@@ -148,7 +148,7 @@ npx -y pnpm@10 build
 
 ## Windows 설치 파일 (10/29)
 
-팀 시험판: [Releases `app-v0.1.3`](https://github.com/hansung-capstone-team-4-api/deepfake-protection/releases/tag/app-v0.1.3) (비공개 저장소라 팀원만 받는다).
+팀 시험판: [Releases `app-v0.1.4`](https://github.com/hansung-capstone-team-4-api/deepfake-protection/releases/tag/app-v0.1.4) (비공개 저장소라 팀원만 받는다).
 설치 파일 하나로 깔고, 모델은 첫 실행 때 받는다. 엔진은 PyInstaller 폴더(PyTorch **CPU판**)로 묶어 앱 `resources/engine`에 넣는다.
 GPU판은 만들지 않는다(10/29 결정) — 노트북 CPU 31초로 충분하고, CUDA PyTorch를 넣으면 설치 파일이 2GB를 넘는다. 빌드는 Windows에서 한다.
 
@@ -159,10 +159,18 @@ uv venv build-venv --python 3.12
 uv pip install --python build-venv\Scripts\python.exe --index-strategy unsafe-best-match -r packaging\requirements-cpu.txt
 build-venv\Scripts\python.exe packaging\build_engine.py
 
-:: 2) 설치 파일 -> app\dist\FaceGuard-Setup-0.1.0.exe
+:: 2) 설치 파일 -> app\dist\FaceGuard-Setup-<버전>.exe
 cd ..\app
 npx -y pnpm@10 install
 npx -y pnpm@10 dist:win
+```
+
+**자동 빌드:** `app-v<버전>` 태그를 올리면 GitHub Actions(`.github/workflows/app-windows.yml`)가 Windows에서 위 두 단계를 돌려
+설치 파일을 **초안** 릴리스에 올린다(약 20~30분). 태그는 `app/package.json`의 `version`과 같아야 한다.
+초안은 팀원에게 안 보이니, 설치 시험을 마친 뒤 릴리스 화면에서 공개한다. 고칠 것을 모아 한 판으로 낸다.
+
+```bash
+git tag app-v0.1.4 && git push origin app-v0.1.4
 ```
 
 - 사용자별 설치(관리자 권한 없음): `%LOCALAPPDATA%\Programs\FaceGuard`, 바탕화면·시작 메뉴에 "페이스가드".
@@ -170,6 +178,7 @@ npx -y pnpm@10 dist:win
 - 코드 서명이 없어 인터넷에서 받은 설치 파일은 SmartScreen 경고가 뜬다("추가 정보 → 실행").
 - 삭제하면 설치 폴더·바로가기와 함께 받은 모델·설치 파일 사본(`%LOCALAPPDATA%\faceguard-updater`)·엔진 임시 폴더도 지운다(`app/resources/installer.nsh`, 업데이트 설치 때는 안 지움). 갤러리(`%APPDATA%\FaceGuard`)는 사용자 사진이라 남긴다.
 - 엔진 출력은 `%APPDATA%\FaceGuard\logs\engine.log`(직전 실행은 `engine-previous.log`)에 남는다. 오류 보고 때 이 파일과 화면 오른쪽 위의 버전을 받는다.
+- HEIC(아이폰 사진)도 연다. 엔진이 `pi-heif`(읽기 전용, libheif·libde265)로 읽고, 앱 창에는 엔진이 만든 JPEG 사본(`/inspect`의 `previewPath`)을 보인다. 결과는 JPG로 저장한다.
 - 앱 아이콘(`app/resources/icon.png`)은 임시 그림이다 — 방패 안의 사람.
 - 엔진이 쓰는 도중 꺼지면 앱이 1초 뒤 다시 켠다(3번까지). 그동안 상단에 "엔진 다시 켜는 중"을 보인다.
 - 저장하지 않고 결과를 떠나면(새 사진·다시 처리·갤러리) 엔진 작업 파일을 바로 지운다. 저장한 결과는 갤러리 사본을 쓴다.

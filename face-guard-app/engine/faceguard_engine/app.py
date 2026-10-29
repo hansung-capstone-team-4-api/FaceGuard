@@ -88,7 +88,10 @@ class PathBody(BaseModel):
 @app.post("/inspect")
 def inspect(body: PathBody):
     _need_models()
-    return jobs.inspect(body.path)[0]
+    result, rgb, _ = jobs.inspect(body.path)
+    if result["image"]["format"] == "HEIF":
+        result["previewPath"] = jobs.preview(rgb)
+    return result
 
 
 class Posting(BaseModel):

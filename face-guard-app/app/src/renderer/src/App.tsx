@@ -191,7 +191,7 @@ function App(): React.JSX.Element {
     discardUnsaved()
     setPhoto(picked)
     setInspect(r.data)
-    setPhotoUrl(await window.api.loadImage(picked.path))
+    setPhotoUrl(await window.api.loadImage(r.data.previewPath ?? picked.path))
     setScreen('photo')
   }
 

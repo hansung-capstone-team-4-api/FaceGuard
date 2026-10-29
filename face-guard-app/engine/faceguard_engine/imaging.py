@@ -9,10 +9,12 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageCms, ImageOps
+from pi_heif import register_heif_opener
 
 from . import config
 from .errors import EngineError
 
+register_heif_opener()  # decode-only HEIC (libheif + libde265, LGPL); it applies the rotation and resets EXIF orientation to 1
 SRGB = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB"))
 SRGB_BYTES = SRGB.tobytes()
 Image.MAX_IMAGE_PIXELS = config.MAX_LONG_SIDE * config.MAX_LONG_SIDE + 1

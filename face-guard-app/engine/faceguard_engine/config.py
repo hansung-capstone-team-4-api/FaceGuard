@@ -26,7 +26,7 @@ DEV_TOOLS = os.environ.get("FACEGUARD_DEV_TOOLS") == "1"
 NOISE_BACKEND = os.environ.get("FACEGUARD_NOISE_BACKEND", "optimize")  # optimize (the method) | onnx (generator, experiments only) | none | auto
 
 # --- policy (core/policy.md) ---
-FORMATS = {"JPEG", "PNG"}
+FORMATS = {"JPEG", "PNG", "HEIF"}  # HEIF = iPhone .heic
 MAX_BYTES = 30 * 1024 * 1024
 MAX_LONG_SIDE = 10_000
 MIN_SHORT_SIDE = 400

@@ -13,6 +13,8 @@ interface Deps {
   getWindow: () => BrowserWindow | null
 }
 
+// HEIC(아이폰)는 창에 바로 못 띄워서 엔진 /inspect가 주는 JPEG 사본(previewPath)으로 보인다
+const PHOTO_EXT = ['.jpg', '.jpeg', '.png', '.heic', '.heif']
 const MIME: Record<string, string> = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -29,7 +31,7 @@ export function registerIpc(ipcMain: IpcMain, { engine, gallery, dialog, getWind
     const res = await dialog.showOpenDialog({
       title: '보호할 사진 열기',
       properties: ['openFile'],
-      filters: [{ name: '사진 (JPG·PNG)', extensions: ['jpg', 'jpeg', 'png'] }]
+      filters: [{ name: '사진 (JPG·PNG·HEIC)', extensions: PHOTO_EXT.map((e) => e.slice(1)) }]
     })
     if (res.canceled || res.filePaths.length === 0) return null
     const path = res.filePaths[0]
@@ -37,12 +39,12 @@ export function registerIpc(ipcMain: IpcMain, { engine, gallery, dialog, getWind
     return { path, name: basename(path), size }
   })
 
-  // 끌어다 놓은 파일: 파일 선택 창과 같은 조건(JPG·PNG)인지 먼저 본다. 용량·얼굴은 엔진 /inspect가 본다.
+  // 끌어다 놓은 파일: 파일 선택 창과 같은 조건(JPG·PNG·HEIC)인지 먼저 본다. 용량·얼굴은 엔진 /inspect가 본다.
   ipcMain.handle(IPC.photoOpenPath, async (_e, path: string): Promise<Result<PickedPhoto>> => {
-    if (!MIME[extname(path).toLowerCase()]) {
+    if (!PHOTO_EXT.includes(extname(path).toLowerCase())) {
       return {
         ok: false,
-        error: { code: 'UNSUPPORTED_FORMAT', message: 'JPG·PNG 사진만 열 수 있어요' }
+        error: { code: 'UNSUPPORTED_FORMAT', message: 'JPG·PNG·HEIC 사진만 열 수 있어요' }
       }
     }
     try {
