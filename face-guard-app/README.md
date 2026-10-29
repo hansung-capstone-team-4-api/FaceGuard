@@ -149,7 +149,7 @@ npx -y pnpm@10 build
 ## Windows 설치 파일 (10/29)
 
 설치 파일 하나로 깔고, 모델은 첫 실행 때 받는다. 엔진은 PyInstaller 폴더(PyTorch **CPU판**)로 묶어 앱 `resources/engine`에 넣는다.
-GPU판(CUDA PyTorch)은 설치 파일이 2GB를 넘어 다음 단계다. 빌드는 Windows에서 한다.
+GPU판은 만들지 않는다(10/29 결정) — 노트북 CPU 31초로 충분하고, CUDA PyTorch를 넣으면 설치 파일이 2GB를 넘는다. 빌드는 Windows에서 한다.
 
 ```bat
 :: 1) 엔진 실행 파일 -> engine\dist\faceguard-engine\faceguard-engine.exe (약 680MB)
@@ -202,7 +202,7 @@ npx -y pnpm@10 dist:win
 
 - 강도 "보통"·"강"은 보호율 100%지만(10/29, 같은 40명) 거의 모두 "약간 다름"이고 눈 주변 LPIPS가 0.036·0.047로 "약"(0.028)보다 크다 —
   눈썹·눈 밑 음영이 짙어 보일 수 있어 기본은 "약"(92%, 모두 "거의 같음")으로 둔다. 기록 `out/20261029_vi004_rate_normal`·`_high`.
-- 설치판은 CPU만 쓴다(사진 1장 30초~2분). GPU가 있는 PC도 지금은 CPU로 돈다 — GPU판은 다음 단계.
+- 설치판은 CPU만 쓴다(10/29 결정). 고성능 노트북 CPU 31초, 일반 노트북은 아직 안 쟀다(30초~2분 예상).
 - 앱을 지워도 모델 폴더(`%LOCALAPPDATA%\FaceGuard\models`, 533MB)는 남는다.
 
 ## 생성기 후보 재현 (기본 시연과 분리)
