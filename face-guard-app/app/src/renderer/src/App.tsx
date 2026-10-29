@@ -65,14 +65,15 @@ function App(): React.JSX.Element {
     document.documentElement.dataset.theme = THEMES[themeIndex].id
   }, [themeIndex])
 
-  // ① 앱 시작: 엔진이 뜰 때까지 상태를 묻는다 (위키 specs/app-start, 최대 30초)
+  // ① 앱 시작: 엔진이 뜰 때까지 상태를 묻는다 (위키 specs/app-start, 최대 2분 —
+  // 설치 뒤 첫 실행은 백신이 엔진 파일을 검사해서 느린 PC에서 30초를 넘길 수 있다)
   useEffect(() => {
     let tries = 0
     let timer: ReturnType<typeof setTimeout>
     const check = async (): Promise<void> => {
       const r = await window.api.engineStatus()
       if (r.ok) return setHealth(r.data)
-      if (++tries < 30) timer = setTimeout(check, 1000)
+      if (++tries < 120) timer = setTimeout(check, 1000)
       else setNotice('엔진을 켜지 못했어요. 앱을 다시 켜 주세요.')
     }
     check()

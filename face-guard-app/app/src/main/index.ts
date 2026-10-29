@@ -46,10 +46,20 @@ function createWindow(): void {
   }
 }
 
+// 두 번 켜면 엔진이 하나 더 떠서 첫 창의 결과 파일(엔진 임시 폴더)을 지운다 — 이미 켜진 창을 앞으로 가져온다
+const firstInstance = app.requestSingleInstanceLock()
+if (!firstInstance) app.quit()
+app.on('second-instance', () => {
+  if (!mainWindow) return
+  if (mainWindow.isMinimized()) mainWindow.restore()
+  mainWindow.focus()
+})
+
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(() => {
+  if (!firstInstance) return
   // Set app user model id for windows
   electronApp.setAppUserModelId('kr.hansung.capstone.api.faceguard')
 

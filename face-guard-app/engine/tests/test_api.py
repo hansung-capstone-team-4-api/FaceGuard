@@ -120,3 +120,19 @@ def test_start_clears_previous_run_temp(tmp_path, monkeypatch):
     (jobs.TEMP_ROOT / "j_old/posted.jpg").write_bytes(b"x")
     with TestClient(app):
         assert not jobs.TEMP_ROOT.exists()
+
+
+def test_second_engine_exits_before_touching_temp(tmp_path):
+    # a second engine on a busy port must stop before its startup clears the first engine's temp folder
+    import socket
+    import subprocess
+    import sys
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        s.listen()
+        port = s.getsockname()[1]
+        r = subprocess.run([sys.executable, "-m", "faceguard_engine", "--port", str(port)], capture_output=True,
+                           text=True, timeout=60, env={**os.environ, "TMP": str(tmp_path), "TEMP": str(tmp_path),
+                                                       "TMPDIR": str(tmp_path)})
+    assert r.returncode == 1 and "in use" in r.stderr
