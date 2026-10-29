@@ -71,6 +71,7 @@ export function registerIpc(ipcMain: IpcMain, { engine, gallery, dialog, getWind
   })
 
   ipcMain.handle(IPC.protectCancel, (_e, jobId: string) => engine.cancelJob(jobId))
+  ipcMain.handle(IPC.resultDiscard, (_e, jobId: string) => engine.deleteJob(jobId))
 
   // renderer가 로컬 파일을 직접 읽지 않도록 main이 읽어 data URL로 넘긴다.
   ipcMain.handle(IPC.imageLoad, async (_e, path: string): Promise<string> => {

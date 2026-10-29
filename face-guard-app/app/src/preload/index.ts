@@ -13,6 +13,7 @@ const api: Api = {
   inspect: (path) => ipcRenderer.invoke(IPC.photoInspect, path),
   startProtect: (req) => ipcRenderer.invoke(IPC.protectStart, req),
   cancelProtect: (jobId) => ipcRenderer.invoke(IPC.protectCancel, jobId),
+  discardResult: (jobId) => ipcRenderer.invoke(IPC.resultDiscard, jobId),
   onProgress: (cb) => {
     const listener = (_e: IpcRendererEvent, jobId: string, p: ProtectProgress): void => cb(jobId, p)
     ipcRenderer.on(IPC.protectProgress, listener)

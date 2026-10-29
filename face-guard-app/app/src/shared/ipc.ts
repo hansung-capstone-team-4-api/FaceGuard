@@ -23,6 +23,7 @@ export const IPC = {
   photoInspect: 'photo:inspect',
   protectStart: 'protect:start',
   protectCancel: 'protect:cancel',
+  resultDiscard: 'result:discard',
   imageLoad: 'image:load',
   resultSave: 'result:save',
   galleryList: 'gallery:list',
@@ -53,6 +54,8 @@ export interface Api {
   startProtect(req: ProtectRequest): Promise<Result<string>>
   /** 처리 중인 작업을 멈춘다. 멈추면 onDone으로 CANCELLED 오류가 온다 */
   cancelProtect(jobId: string): Promise<Result<unknown>>
+  /** 저장하지 않은 결과의 엔진 작업 파일(보호 사진 사본)을 지운다 */
+  discardResult(jobId: string): Promise<Result<unknown>>
   onProgress(cb: (jobId: string, p: ProtectProgress) => void): () => void
   onDone(cb: (jobId: string, r: Result<ProtectResult>) => void): () => void
   /** 로컬 이미지 파일을 화면에 띄울 data URL로 */

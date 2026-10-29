@@ -148,7 +148,7 @@ npx -y pnpm@10 build
 
 ## Windows 설치 파일 (10/29)
 
-팀 시험판: [Releases `app-v0.1.2`](https://github.com/hansung-capstone-team-4-api/deepfake-protection/releases/tag/app-v0.1.2) (비공개 저장소라 팀원만 받는다).
+팀 시험판: [Releases `app-v0.1.3`](https://github.com/hansung-capstone-team-4-api/deepfake-protection/releases/tag/app-v0.1.3) (비공개 저장소라 팀원만 받는다).
 설치 파일 하나로 깔고, 모델은 첫 실행 때 받는다. 엔진은 PyInstaller 폴더(PyTorch **CPU판**)로 묶어 앱 `resources/engine`에 넣는다.
 GPU판은 만들지 않는다(10/29 결정) — 노트북 CPU 31초로 충분하고, CUDA PyTorch를 넣으면 설치 파일이 2GB를 넘는다. 빌드는 Windows에서 한다.
 
@@ -171,6 +171,8 @@ npx -y pnpm@10 dist:win
 - 삭제하면 설치 폴더·바로가기와 함께 받은 모델·설치 파일 사본(`%LOCALAPPDATA%\faceguard-updater`)·엔진 임시 폴더도 지운다(`app/resources/installer.nsh`, 업데이트 설치 때는 안 지움). 갤러리(`%APPDATA%\FaceGuard`)는 사용자 사진이라 남긴다.
 - 엔진 출력은 `%APPDATA%\FaceGuard\logs\engine.log`(직전 실행은 `engine-previous.log`)에 남는다. 오류 보고 때 이 파일과 화면 오른쪽 위의 버전을 받는다.
 - 앱 아이콘(`app/resources/icon.png`)은 임시 그림이다 — 방패 안의 사람.
+- 엔진이 쓰는 도중 꺼지면 앱이 1초 뒤 다시 켠다(3번까지). 그동안 상단에 "엔진 다시 켜는 중"을 보인다.
+- 저장하지 않고 결과를 떠나면(새 사진·다시 처리·갤러리) 엔진 작업 파일을 바로 지운다. 저장한 결과는 갤러리 사본을 쓴다.
 - 엔진은 켤 때 지난 실행의 임시 사진(`%TEMP%\faceguard`)을 지운다 — Windows에서는 앱이 엔진을 강제로 끄므로 끌 때 정리가 안 돈다.
 
 10/29 노트북 확인 (모델 폴더가 빈 상태에서 시작):
@@ -178,7 +180,8 @@ npx -y pnpm@10 dist:win
 | 단계 | 결과 |
 |---|---|
 | 설치 파일 | 290MB, 조용한 설치(`/S`) 24초, 설치 후 1,001MB |
-| 두 번 실행 | 창 1개·엔진 1개, 먼저 켠 창의 임시 파일 그대로 (0.1.1) |
+| 두 번 실행 | 창 1개·엔진 1개, 먼저 켠 창의 임시 파일 그대로 |
+| 엔진 강제 종료 | 3초 만에 다시 켜지고 이어서 보호 정상 |
 | 앱 실행 | 엔진 준비 7초, 앱 창만 뜨고 터미널 창 없음 |
 | 첫 실행 모델 받기 | 533MB 16초 |
 | 보호 (팀 사진, 약, CPU) | 31초, LPIPS 0.016 "거의 같음" |

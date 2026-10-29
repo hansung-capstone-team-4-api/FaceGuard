@@ -1,13 +1,14 @@
 // UI smoke test (dev only): runs the built app under Electron, replaces the native file dialogs with fixed
 // paths, clicks through 시작 → 사진 확인 → 보호 처리 → 결과 → 딥페이크 확인 → 저장 → 갤러리, and saves a PNG per screen.
-// Also checks a drop of a non-photo file, the dropped-path format check, and cancel during processing.
+// Also checks a drop of a non-photo file, the dropped-path format check, cancel during processing, saving twice,
+// and that leaving an unsaved result removes its job files. The engine must run on this PC (it checks its temp folder).
 // Usage (engine already running): FACEGUARD_ENGINE_URL=http://127.0.0.1:8765 \
 //   UI_SMOKE_PHOTO=... UI_SMOKE_TARGET=... UI_SMOKE_OUT=... pnpm smoke:ui
 import { app, dialog, type BrowserWindow } from 'electron'
 import fs from 'fs'
 import os from 'os'
 import path from 'path'
-import { fileURLToPath } from 'url'
+import { fileURLToPath, pathToFileURL } from 'url'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 
@@ -86,10 +87,30 @@ async function run(win: BrowserWindow): Promise<void> {
   await shot('05_deepfake')
   await click('저장')
   await waitText('저장함')
+  // 한 번 더 저장: 엔진 작업 파일은 첫 저장 때 지웠으니 갤러리 사본에서 복사돼야 하고, 갤러리 항목은 늘지 않는다
+  const saved = path.join(OUT, 'saved.jpg')
+  fs.rmSync(saved)
+  await click('저장')
+  for (let t = 0; !fs.existsSync(saved); t += 250) {
+    if (t > 10000) throw new Error('second save did not write the file')
+    await sleep(250)
+  }
   await click('갤러리')
   await waitText('이 PC에만 저장돼요')
   await sleep(1200)
   await shot('06_gallery')
+  if (((await js('window.api.galleryList()')) as unknown[]).length !== 1)
+    throw new Error('gallery should hold exactly one item')
+  // 저장하지 않고 떠난 결과는 엔진 작업 파일(보호 사진 사본)이 바로 지워진다
+  await click('돌아가기')
+  await click('사진 열기')
+  await waitText('보호하기')
+  await click('보호하기')
+  await waitText('원본과의 차이', 180000)
+  await click('갤러리')
+  await sleep(1500)
+  const left = fs.readdirSync(path.join(os.tmpdir(), 'faceguard')).filter((d) => d.startsWith('j_'))
+  if (left.length) throw new Error('job files left in temp: ' + left.join(', '))
   console.log('UI smoke OK ->', OUT)
 }
 
@@ -105,4 +126,5 @@ app.on('browser-window-created', (_e, win) => {
 })
 
 // compiled to out/scripts/ui_smoke.mjs, so the built main process is ../main/index.js
-await import(path.join(HERE, '..', 'main', 'index.js'))
+// file:// URL — a bare C:\ path is not a valid ESM specifier on Windows
+await import(pathToFileURL(path.join(HERE, '..', 'main', 'index.js')).href)

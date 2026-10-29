@@ -35,6 +35,7 @@ function stem(name: string): string {
 function App(): React.JSX.Element {
   const [screen, setScreen] = useState<Screen>('start')
   const [health, setHealth] = useState<EngineHealth | null>(null)
+  const [restarting, setRestarting] = useState(false)
   const [models, setModels] = useState<ModelStatus | null>(null)
   const [modelsTick, setModelsTick] = useState(0)
   const [notice, setNotice] = useState('')
@@ -66,15 +67,27 @@ function App(): React.JSX.Element {
   }, [themeIndex])
 
   // ① 앱 시작: 엔진이 뜰 때까지 상태를 묻는다 (위키 specs/app-start, 최대 2분 —
-  // 설치 뒤 첫 실행은 백신이 엔진 파일을 검사해서 느린 PC에서 30초를 넘길 수 있다)
+  // 설치 뒤 첫 실행은 백신이 엔진 파일을 검사해서 느린 PC에서 30초를 넘길 수 있다).
+  // 뜬 뒤에도 3초마다 묻는다 — 엔진이 꺼지면 main이 다시 켜고, 그동안 "엔진 다시 켜는 중"을 보인다
   useEffect(() => {
-    let tries = 0
+    let up = false
+    let fails = 0
     let timer: ReturnType<typeof setTimeout>
     const check = async (): Promise<void> => {
       const r = await window.api.engineStatus()
-      if (r.ok) return setHealth(r.data)
-      if (++tries < 120) timer = setTimeout(check, 1000)
-      else setNotice('엔진을 켜지 못했어요. 앱을 다시 켜 주세요.')
+      if (r.ok) {
+        up = true
+        fails = 0
+        setHealth(r.data)
+        setRestarting(false)
+      } else if (up) {
+        setHealth(null)
+        setRestarting(true)
+        if (++fails === 20) setNotice('엔진이 멈췄어요. 앱을 다시 켜 주세요.')
+      } else if (++fails >= 120) {
+        return setNotice('엔진을 켜지 못했어요. 앱을 다시 켜 주세요.')
+      }
+      timer = setTimeout(check, up ? 3000 : 1000)
     }
     check()
     return () => clearTimeout(timer)
@@ -163,12 +176,19 @@ function App(): React.JSX.Element {
     await openPicked(r.data)
   }
 
+  // 저장하지 않고 결과를 떠나면 엔진 작업 파일(보호 사진 사본)을 바로 지운다. 저장했으면 갤러리로 옮기며 이미 지웠다
+  function discardUnsaved(): void {
+    if (job && !saved) window.api.discardResult(job.id)
+    setJob(null)
+  }
+
   async function openPicked(picked: PickedPhoto): Promise<void> {
     const r = await window.api.inspect(picked.path)
     if (!r.ok) {
       setNotice(r.error.message)
       return
     }
+    discardUnsaved()
     setPhoto(picked)
     setInspect(r.data)
     setPhotoUrl(await window.api.loadImage(picked.path))
@@ -179,6 +199,7 @@ function App(): React.JSX.Element {
   async function protect(s: Strength = strength): Promise<void> {
     if (!photo) return
     setNotice('')
+    discardUnsaved()
     const request: ProtectRequest = {
       path: photo.path,
       strength: s,
@@ -218,15 +239,26 @@ function App(): React.JSX.Element {
     )
     if (!path) return
     setSaved(path)
-    await window.api.galleryAdd({
+    if (saved) return // 이미 갤러리에 있다 — 다른 곳에 한 번 더 저장한 것
+    const item = await window.api.galleryAdd({
       jobId: job.id,
       originalPath: photo.path,
       request: job.request,
       result: job.result
     })
+    // 엔진 작업 파일은 지웠으니 다시 저장·딥페이크 확인은 갤러리 사본을 쓴다
+    setJob({
+      ...job,
+      result: {
+        ...job.result,
+        postedPath: item.postedPath,
+        originalPostedPath: item.originalPostedPath
+      }
+    })
   }
 
   async function showGallery(): Promise<void> {
+    discardUnsaved()
     setItems(await window.api.galleryList())
     setScreen('gallery')
   }
@@ -272,7 +304,9 @@ function App(): React.JSX.Element {
   // 사용자에게는 처리 장치와 걸리는 시간만 보인다 (시간은 10/29 노트북·서버 실측). 노이즈 방식은 개발자 모드에서만.
   const ready = !!health?.models.ready
   const engineLabel = !health
-    ? '엔진 켜는 중'
+    ? restarting
+      ? '엔진 다시 켜는 중'
+      : '엔진 켜는 중'
     : !ready
       ? 'AI 모델을 받아야 해요'
       : `준비됨 · ${health.device === 'cuda' ? 'GPU 사용 (사진 1장 20초 안팎)' : 'CPU 사용 (사진 1장 30초~2분)'}` +
