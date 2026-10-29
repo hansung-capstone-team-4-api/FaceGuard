@@ -14,6 +14,7 @@ from pathlib import Path
 
 import lpips
 import numpy as np
+import onnx
 import torch
 import torch.nn as nn
 from PIL import Image
@@ -151,6 +152,9 @@ def main():
     onnx_path = out / "generator.onnx"
     torch.onnx.export(gen.cpu(), torch.zeros(1, 3, 112, 112), str(onnx_path), input_names=["face112"], output_names=["delta112"],
                       dynamic_axes={"face112": {0: "b"}, "delta112": {0: "b"}}, opset_version=17)
+    # torch 2.9+ (needs onnxscript) writes the weights to generator.onnx.data; the engine ships one file, so fold them back in
+    onnx.save(onnx.load(str(onnx_path)), str(onnx_path))
+    Path(str(onnx_path) + ".data").unlink(missing_ok=True)
     gen.to(dev)
     sha = hashlib.sha256(onnx_path.read_bytes()).hexdigest()
     manifest = {"name": "faceguard-generator", "version": a.run, "sha256": sha, "input": "face112: RGB float [0,1], ArcFace 5-point aligned 112x112",

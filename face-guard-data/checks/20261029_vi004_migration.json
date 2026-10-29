@@ -1,0 +1,173 @@
+{
+ "date": "2026-10-29",
+ "why": "team GPU server locked; decoy embeddings and generator weights were only on that server",
+ "machines": {
+  "vi004": "RTX PRO 6000 Blackwell (physical GPU 1), torch 2.13.0+cu130, opencv 5.0.0, numpy 2.5.2",
+  "laptop": "YONGYONG, RTX 5090 Laptop + Core Ultra 9 275HX (24 cores), Windows, torch 2.11.0+cu128, opencv 4.11.0, numpy 1.26.4"
+ },
+ "ffhq": {
+  "source": "huggingface merkol/ffhq-256 shards 0-9",
+  "sha256": "10/10 match (ffhq256/SHA256SUMS)",
+  "faces": {
+   "train (shard 0)": 4667,
+   "val (shard 1 first 1000)": 1000,
+   "prepared_more (shards 2-9)": "8 x 4667"
+  },
+  "same_as_record": true
+ },
+ "arcface_embeddings": {
+  "train_cos_to_mean": {
+   "record": 0.05846,
+   "vi004": 0.05848
+  },
+  "note": "equal to about 4 decimals (GPU/library differences)"
+ },
+ "decoys": {
+  "method": "face-guard-train/make_decoy_clusters.py loop, k-means start 2 of 5 (seed 0)",
+  "why_start_2": "start 4 now scores 0.15835 vs start 2 0.15810; start 2 reproduces the recorded partition and keeps k numbering (k2, k5 baby-looking)",
+  "clusters": [
+   {
+    "k": 0,
+    "size": 595,
+    "size_record": 603,
+    "val_max_cos": 0.297,
+    "val_max_cos_record": 0.309
+   },
+   {
+    "k": 1,
+    "size": 619,
+    "size_record": 612,
+    "val_max_cos": 0.251,
+    "val_max_cos_record": 0.241
+   },
+   {
+    "k": 2,
+    "size": 519,
+    "size_record": 535,
+    "val_max_cos": 0.386,
+    "val_max_cos_record": 0.383
+   },
+   {
+    "k": 3,
+    "size": 670,
+    "size_record": 659,
+    "val_max_cos": 0.317,
+    "val_max_cos_record": 0.29
+   },
+   {
+    "k": 4,
+    "size": 518,
+    "size_record": 533,
+    "val_max_cos": 0.379,
+    "val_max_cos_record": 0.338
+   },
+   {
+    "k": 5,
+    "size": 516,
+    "size_record": 493,
+    "val_max_cos": 0.465,
+    "val_max_cos_record": 0.482
+   },
+   {
+    "k": 6,
+    "size": 573,
+    "size_record": 569,
+    "val_max_cos": 0.253,
+    "val_max_cos_record": 0.246
+   },
+   {
+    "k": 7,
+    "size": 657,
+    "size_record": 663,
+    "val_max_cos": 0.271,
+    "val_max_cos_record": 0.293
+   }
+  ],
+  "in_repo": "face-guard-app/engine/assets/decoy_k1.npy, assets/decoys/decoy_k{0,1,3,4,6,7}.npy"
+ },
+ "protection_rate_low": {
+  "ffhq200": {
+   "new": "187/199",
+   "new_rate": 0.94,
+   "new_ci95": [
+    0.898,
+    0.965
+   ],
+   "record": "184/199",
+   "record_rate": 0.925,
+   "paired_tasks": 199,
+   "record_only": 3,
+   "new_only": 6,
+   "mcnemar_exact_p": 0.508
+  },
+  "recompress_0.75_q70_40": {
+   "new": "36/40",
+   "new_rate": 0.9,
+   "new_ci95": [
+    0.769,
+    0.96
+   ],
+   "record": "37/40",
+   "record_rate": 0.925,
+   "paired_tasks": 40,
+   "record_only": 1,
+   "new_only": 0,
+   "mcnemar_exact_p": 1.0
+  },
+  "instantid_30": {
+   "new": "24/30",
+   "record": "26/30",
+   "paired_tasks": 30,
+   "record_only": 3,
+   "new_only": 1,
+   "mcnemar_exact_p": 0.625
+  }
+ },
+ "team_photo_low": {
+  "vi004_gpu_shared": {
+   "device": "cuda",
+   "seconds": 65.8,
+   "lpips": 0.0165,
+   "swap_original": 0.7674,
+   "swap_protected": 0.0656
+  },
+  "vi004_cpu_8threads": {
+   "device": "cpu",
+   "seconds": 113.0,
+   "lpips": 0.0165,
+   "swap_original": 0.7674,
+   "swap_protected": 0.2211
+  },
+  "laptop_gpu": {
+   "device": "cuda",
+   "seconds": 14.2,
+   "lpips": 0.0163,
+   "swap_original": 0.7704,
+   "swap_protected": 0.0471
+  },
+  "laptop_cpu": {
+   "device": "cpu",
+   "seconds": 32.5,
+   "lpips": 0.016,
+   "swap_original": 0.7704,
+   "swap_protected": 0.243
+  }
+ },
+ "generator_v3e_retrain": {
+  "run": "gen_v3e_rgb_e16_q336_vi004 (same config as gen_v3e_rgb_e16_q336, new decoy_k1)",
+  "lpips": [
+   0.0373,
+   0.0373
+  ],
+  "nonmatch_rate": [
+   0.235,
+   0.225
+  ],
+  "nonmatch_ci95_vi004": [
+   0.173,
+   0.288
+  ],
+  "order": "[record, vi004]",
+  "weights": "face-guard-data/results/gen_v3e_rgb_e16_q336_vi004/generator.onnx on vi004 (not in git)"
+ }
+}
