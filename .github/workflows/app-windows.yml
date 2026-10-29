@@ -1,0 +1,57 @@
+# 페이스가드 Windows 설치 파일 자동 빌드 (face-guard-app/README.md § Windows 설치 파일).
+# app-v<버전> 태그를 올리면 엔진(PyInstaller, CPU PyTorch)과 앱(electron-builder)을 묶어 초안 릴리스에 올린다.
+# 초안은 팀원에게 안 보인다 — 설치 시험을 마친 뒤 릴리스 화면에서 공개한다.
+name: Windows 설치 파일
+
+on:
+  push:
+    tags: ['app-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: face-guard-app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: face-guard-app/engine/packaging/requirements-cpu.txt
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: face-guard-app/app/pnpm-lock.yaml
+
+      - name: 태그와 앱 버전이 같은지 확인
+        run: test "app-v$(node -p "require('./app/package.json').version")" = "$GITHUB_REF_NAME"
+
+      - name: 엔진 묶기
+        run: |
+          python -m pip install -r engine/packaging/requirements-cpu.txt
+          python engine/packaging/build_engine.py
+
+      - name: 앱 묶기
+        working-directory: face-guard-app/app
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm dist:win
+
+      - name: 초안 릴리스에 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" app/dist/FaceGuard-Setup-*.exe --draft --prerelease
+          --title "페이스가드 ${GITHUB_REF_NAME#app-v} — 팀 시험판"
+          --notes "자동 빌드 (커밋 ${GITHUB_SHA::7}). 설치 시험 후 공개합니다."
