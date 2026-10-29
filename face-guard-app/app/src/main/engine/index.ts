@@ -1,4 +1,4 @@
-import { spawn, type ChildProcess } from 'child_process'
+import { spawn, spawnSync, type ChildProcess } from 'child_process'
 import { join } from 'path'
 import { app } from 'electron'
 import type {
@@ -45,7 +45,12 @@ export function startEngine(): void {
 }
 
 export function stopEngine(): void {
-  child?.kill()
+  if (child?.pid && process.platform === 'win32') {
+    // Windows에서 child는 run_engine.bat을 돌리는 cmd.exe라서, kill()로는 그 아래 python 엔진이 남는다
+    spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'])
+  } else {
+    child?.kill()
+  }
   child = null
 }
 

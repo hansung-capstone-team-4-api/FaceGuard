@@ -32,7 +32,10 @@ def tile(path, label, h=520):
     im = ImageOps.contain(Image.open(path).convert("RGB"), (10_000, h))
     canvas = Image.new("RGB", (im.width, h + 34), "white")
     canvas.paste(im, (0, 34))
-    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 18)
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 18)
+    except OSError:  # no DejaVu (Windows)
+        font = ImageFont.load_default(18)
     ImageDraw.Draw(canvas).text((6, 6), label, fill="black", font=font)
     return canvas
 
@@ -81,7 +84,7 @@ def main():
                 x += t.width + 10
             sheet.save(out / "comparison.jpg", quality=90)
         call(base, "DELETE", f"/jobs/{sub['jobId']}")
-    (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2))
+    (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     print("wrote", out)
 

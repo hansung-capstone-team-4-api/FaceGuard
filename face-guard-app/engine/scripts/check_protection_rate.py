@@ -115,7 +115,7 @@ def main():
                "lowered": sum(r["strengthUsed"] != args.strength for r in done),
                "swap_protected_mean": round(float(np.mean([r["swapProtected"] for r in valid])), 4) if valid else None,
                "scope": "FFHQ held-out 256->512, JPEG85, INSwapper-128, SFace 0.363; judged rate, not a guarantee"}
-    (args.output / "results.json").write_text(json.dumps({"summary": summary, "rows": rows}, ensure_ascii=False, indent=1))
+    (args.output / "results.json").write_text(json.dumps({"summary": summary, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
     print("SUMMARY", json.dumps(summary, ensure_ascii=False), flush=True)
 
 
