@@ -1,8 +1,9 @@
 {
   "name": "capstone-app-template",
+  "productName": "FaceGuard",
   "version": "0.1.0",
   "private": true,
-  "description": "한성대 캡스톤(26-fall T4) 학생용 Electron 앱 템플릿",
+  "description": "페이스가드 — 공개 사진의 얼굴에 보호 노이즈를 넣는 Windows 앱 (한성대 캡스톤 A.P.I)",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
@@ -13,7 +14,8 @@
     "typecheck": "pnpm typecheck:node && pnpm typecheck:web",
     "lint": "eslint --cache .",
     "format": "prettier --write .",
-    "smoke:ui": "electron-vite build && tsc scripts/ui_smoke.mts --outDir out/scripts --module nodenext --moduleResolution nodenext --target es2022 --skipLibCheck && electron --no-sandbox out/scripts/ui_smoke.mjs"
+    "smoke:ui": "electron-vite build && tsc scripts/ui_smoke.mts --outDir out/scripts --module nodenext --moduleResolution nodenext --target es2022 --skipLibCheck && electron --no-sandbox out/scripts/ui_smoke.mjs",
+    "dist:win": "electron-vite build && electron-builder --win --publish never"
   },
   "dependencies": {
     "@electron-toolkit/utils": "^4.0.0"
@@ -27,6 +29,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
     "electron": "^39.2.6",
+    "electron-builder": "^26.18.0",
     "electron-vite": "^5.0.0",
     "eslint": "^9.39.1",
     "eslint-plugin-react": "^7.37.5",

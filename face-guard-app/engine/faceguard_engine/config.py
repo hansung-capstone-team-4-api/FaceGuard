@@ -3,7 +3,10 @@ import os
 from pathlib import Path
 
 ENGINE_DIR = Path(__file__).resolve().parents[1]
-MODELS_DIR = Path(os.environ.get("FACEGUARD_MODELS_DIR", "/workspace/deepfake_jpeg/models"))
+# installed app on Windows: %LOCALAPPDATA%\FaceGuard\models (first-run download lands here, not in Roaming)
+_DEFAULT_MODELS = (Path(os.environ["LOCALAPPDATA"]) / "FaceGuard/models" if "LOCALAPPDATA" in os.environ
+                   else Path("/workspace/deepfake_jpeg/models"))
+MODELS_DIR = Path(os.environ.get("FACEGUARD_MODELS_DIR", _DEFAULT_MODELS))
 YUNET_PATH = MODELS_DIR / "evaluation/face_detection_yunet_2023mar.onnx"
 SFACE_PATH = MODELS_DIR / "evaluation/face_recognition_sface_2021dec.onnx"
 ARCFACE_PATH = MODELS_DIR / "encoders/buffalo_l_w600k_r50.onnx"

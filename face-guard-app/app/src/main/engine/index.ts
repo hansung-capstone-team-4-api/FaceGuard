@@ -23,7 +23,7 @@ const POLL_MS = 500
 let child: ChildProcess | null = null
 
 function defaultCommand(): string {
-  // 배포판의 엔진 실행 파일은 6주차 패키징(PyInstaller) 때 만든다.
+  // 설치판: engine/packaging/build_engine.py로 만든 폴더를 electron-builder가 resources/engine에 넣는다
   if (app.isPackaged) {
     const exe = process.platform === 'win32' ? 'faceguard-engine.exe' : 'faceguard-engine'
     return join(process.resourcesPath, 'engine', exe)
@@ -37,10 +37,11 @@ export function startEngine(): void {
   const cmd = process.env['FACEGUARD_ENGINE_CMD'] ?? defaultCommand()
   const args = ['--port', String(PORT)]
   if (process.env['FACEGUARD_DEV_TOOLS'] === '1') args.push('--dev-tools')
-  // windowsHide: 콘솔 없이 켠 앱(설치판·바로가기)에서 엔진용 cmd 창이 뜨지 않게 한다
+  // windowsHide: 콘솔 없이 켠 앱(설치판·바로가기)에서 엔진용 cmd 창이 뜨지 않게 한다.
+  // .bat만 cmd로 돌린다 — 설치판 exe를 shell로 돌리면 경로의 띄어쓰기에서 잘린다
   child = spawn(cmd, args, {
     stdio: 'inherit',
-    shell: process.platform === 'win32',
+    shell: process.platform === 'win32' && cmd.endsWith('.bat'),
     windowsHide: true
   })
   child.on('error', (error) => console.error('엔진을 켜지 못했습니다:', error.message))
@@ -52,7 +53,7 @@ export function startEngine(): void {
 
 export function stopEngine(): void {
   if (child?.pid && process.platform === 'win32') {
-    // Windows에서 child는 run_engine.bat을 돌리는 cmd.exe라서, kill()로는 그 아래 python 엔진이 남는다
+    // 개발 실행에서 child는 run_engine.bat을 돌리는 cmd.exe라서, kill()로는 그 아래 python 엔진이 남는다
     spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true })
   } else {
     child?.kill()

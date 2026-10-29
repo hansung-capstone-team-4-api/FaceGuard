@@ -146,6 +146,39 @@ npx -y pnpm@10 build
   모델은 `..\models`, 엔진 Python은 `..\engine-venv`를 쓴다(다르면 `FACEGUARD_MODELS_DIR`·`FACEGUARD_PYTHON`).
 - **개발할 때:** 위 두 변수와 `FACEGUARD_DEV_TOOLS=1`(딥페이크 확인 화면)을 넣고 `npx -y pnpm@10 dev`. 이때는 개발 서버 터미널이 같이 뜬다.
 
+## Windows 설치 파일 (10/29)
+
+설치 파일 하나로 깔고, 모델은 첫 실행 때 받는다. 엔진은 PyInstaller 폴더(PyTorch **CPU판**)로 묶어 앱 `resources/engine`에 넣는다.
+GPU판(CUDA PyTorch)은 설치 파일이 2GB를 넘어 다음 단계다. 빌드는 Windows에서 한다.
+
+```bat
+:: 1) 엔진 실행 파일 -> engine\dist\faceguard-engine\faceguard-engine.exe (약 680MB)
+cd face-guard-app\engine
+uv venv build-venv --python 3.12
+uv pip install --python build-venv\Scripts\python.exe --index-strategy unsafe-best-match -r packaging\requirements-cpu.txt
+build-venv\Scripts\python.exe packaging\build_engine.py
+
+:: 2) 설치 파일 -> app\dist\FaceGuard-Setup-0.1.0.exe
+cd ..\app
+npx -y pnpm@10 install
+npx -y pnpm@10 dist:win
+```
+
+- 사용자별 설치(관리자 권한 없음): `%LOCALAPPDATA%\Programs\FaceGuard`, 바탕화면·시작 메뉴에 "페이스가드".
+- 모델은 `%LOCALAPPDATA%\FaceGuard\models`, 갤러리는 `%APPDATA%\FaceGuard\gallery`에 둔다.
+- 코드 서명이 없어 인터넷에서 받은 설치 파일은 SmartScreen 경고가 뜬다("추가 정보 → 실행").
+
+10/29 노트북 확인 (모델 폴더가 빈 상태에서 시작):
+
+| 단계 | 결과 |
+|---|---|
+| 설치 파일 | 290MB, 조용한 설치(`/S`) 24초, 설치 후 1,001MB |
+| 앱 실행 | 엔진 준비 7초, 앱 창만 뜨고 터미널 창 없음 |
+| 첫 실행 모델 받기 | 533MB 16초 |
+| 보호 (팀 사진, 약, CPU) | 31초, LPIPS 0.016 "거의 같음" |
+| 앱 닫기 | 앱·엔진 프로세스 0개 |
+| 삭제 | 설치 폴더·바로가기 지워짐. 모델 폴더(533MB)는 남는다 |
+
 ## 확인한 것 (2026-10-26, 팀 서버 RTX 3090)
 
 | 항목 | 결과 |
@@ -159,18 +192,18 @@ npx -y pnpm@10 build
 
 ## 임시인 것
 
-- **노이즈 방식 (10/29 AI 총괄 결정, 팀 확인 전):** 최종 방식은 사용자 PC에서 사진별 계산(`optimize`, 엔진 기본값)이다.
+- **노이즈 방식 (10/29 확정, 위키 D12):** 최종 방식은 사용자 PC에서 사진별 계산(`optimize`, 엔진 기본값)이다.
   생성기(`onnx`)는 같은 화질에서 22~35%에 머물러(사진별 계산 94%) 접었다. 코드와 결과는 기록으로 두고
   `FACEGUARD_NOISE_BACKEND=onnx`(또는 `auto`: 검증된 생성기가 있으면 ONNX)로만 켠다.
   사용자 PC에는 모델 3개(YuNet·ArcFace·AlexNet, 약 530MB)를 첫 실행 때 공식 배포처에서 받는다(아래 Windows 실행).
 - **가상 인물:** `engine/assets/decoy_k1.npy` — FFHQ 얼굴 약 600명의 신원 특징 평균(군집 중심). 실존 인물이 아니다. 확정은 위키 미결 D8.
-- **엔진 실행:** 공용 실험 venv에 기대고 있다. 배포판은 PyInstaller 실행 파일로 바꾼다 (6주차).
 
 ## 알려진 문제
 
 - 강도 "보통"·"강"은 보호율 100%지만(10/29, 같은 40명) 거의 모두 "약간 다름"이고 눈 주변 LPIPS가 0.036·0.047로 "약"(0.028)보다 크다 —
   눈썹·눈 밑 음영이 짙어 보일 수 있어 기본은 "약"(92%, 모두 "거의 같음")으로 둔다. 기록 `out/20261029_vi004_rate_normal`·`_high`.
-- 앱 엔진 실행 경로와 의존성이 리눅스 서버 기준이다. Windows PC에서는 Python 환경을 따로 만들어야 한다 (`engine/requirements.txt`).
+- 설치판은 CPU만 쓴다(사진 1장 30초~2분). GPU가 있는 PC도 지금은 CPU로 돈다 — GPU판은 다음 단계.
+- 앱을 지워도 모델 폴더(`%LOCALAPPDATA%\FaceGuard\models`, 533MB)는 남는다.
 
 ## 생성기 후보 재현 (기본 시연과 분리)
 

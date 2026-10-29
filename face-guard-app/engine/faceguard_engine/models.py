@@ -36,9 +36,14 @@ def arcface_torch():
 
 def lpips_net():
     def build():
+        from pathlib import Path
+
         import lpips
 
-        return lpips.LPIPS(net="alex", version="0.1", verbose=False).eval().requires_grad_(False).to(device())
+        # explicit path: lpips finds its weights relative to the working directory when frozen (PyInstaller)
+        weights = Path(lpips.__file__).parent / "weights/v0.1/alex.pth"
+        return (lpips.LPIPS(net="alex", version="0.1", model_path=str(weights), verbose=False)
+                .eval().requires_grad_(False).to(device()))
 
     return _get("lpips", build)
 
