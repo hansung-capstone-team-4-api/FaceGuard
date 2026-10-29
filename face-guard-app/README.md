@@ -148,6 +148,7 @@ npx -y pnpm@10 build
 
 ## Windows 설치 파일 (10/29)
 
+팀 시험판: [Releases `app-v0.1.0`](https://github.com/hansung-capstone-team-4-api/deepfake-protection/releases/tag/app-v0.1.0) (비공개 저장소라 팀원만 받는다).
 설치 파일 하나로 깔고, 모델은 첫 실행 때 받는다. 엔진은 PyInstaller 폴더(PyTorch **CPU판**)로 묶어 앱 `resources/engine`에 넣는다.
 GPU판은 만들지 않는다(10/29 결정) — 노트북 CPU 31초로 충분하고, CUDA PyTorch를 넣으면 설치 파일이 2GB를 넘는다. 빌드는 Windows에서 한다.
 
