@@ -1,4 +1,4 @@
-"""Noise backends: optimize (per-photo computation, prototype), onnx (trained generator), none (wiring tests)."""
+"""Noise backends: optimize (per-photo computation on the user PC, the method), onnx (trained generator, experiments only — about 23% vs 94%), none (wiring tests)."""
 from .. import config
 from . import none, onnx_backend, optimize
 

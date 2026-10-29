@@ -20,7 +20,7 @@ GENERATOR_PATH = Path(os.environ.get("FACEGUARD_GENERATOR", ENGINE_DIR / "assets
 GENERATOR_SHA256 = os.environ.get("FACEGUARD_GENERATOR_SHA256")  # else read <generator>.sha256
 
 DEV_TOOLS = os.environ.get("FACEGUARD_DEV_TOOLS") == "1"
-NOISE_BACKEND = os.environ.get("FACEGUARD_NOISE_BACKEND", "auto")  # auto | optimize | onnx | none
+NOISE_BACKEND = os.environ.get("FACEGUARD_NOISE_BACKEND", "optimize")  # optimize (the method) | onnx (generator, experiments only) | none | auto
 
 # --- policy (core/policy.md) ---
 FORMATS = {"JPEG", "PNG"}

@@ -42,7 +42,7 @@ async function run(win: BrowserWindow): Promise<void> {
       `(() => { const b = [...document.querySelectorAll('button')].find((b) => b.textContent.includes(${JSON.stringify(text)})); if (!b) throw new Error('no button ' + ${JSON.stringify(text)}); b.click() })()`
     )
 
-  await waitText('엔진 정상', 60000)
+  await waitText('준비됨', 60000)
   await sleep(300)
   await shot('01_start')
   // ② 끌어다 놓기: 디스크 파일이 아닌 것을 놓으면 안내, 경로 확인은 JPG·PNG만 통과

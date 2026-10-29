@@ -156,9 +156,10 @@ npx -y pnpm@10 build
 
 ## 임시인 것
 
-- **노이즈:** 생성기 후보(v3e)는 사진별 계산보다 효과가 약해 기본은 `optimize` 백엔드(사진별 계산)다.
-  ONNX와 대응하는 `generator-manifest.json`이 있고 해시가 맞으면 `auto`가 ONNX를 선택한다.
-  `.sha256` 또는 `FACEGUARD_GENERATOR_SHA256`을 추가하면 해당 해시도 일치해야 한다.
+- **노이즈 방식 (10/29 AI 총괄 결정, 팀 확인 전):** 최종 방식은 사용자 PC에서 사진별 계산(`optimize`, 엔진 기본값)이다.
+  생성기(`onnx`)는 같은 화질에서 22~35%에 머물러(사진별 계산 94%) 접었다. 코드와 결과는 기록으로 두고
+  `FACEGUARD_NOISE_BACKEND=onnx`(또는 `auto`: 검증된 생성기가 있으면 ONNX)로만 켠다.
+  사용자 PC에는 모델 3개(YuNet·ArcFace·AlexNet, 약 530MB)를 첫 실행 때 공식 배포처에서 받게 한다(작업 중).
 - **가상 인물:** `engine/assets/decoy_k1.npy` — FFHQ 얼굴 약 600명의 신원 특징 평균(군집 중심). 실존 인물이 아니다. 확정은 위키 미결 D8.
 - **엔진 실행:** 공용 실험 venv에 기대고 있다. 배포판은 PyInstaller 실행 파일로 바꾼다 (6주차).
 

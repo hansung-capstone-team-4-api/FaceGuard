@@ -238,8 +238,10 @@ function App(): React.JSX.Element {
     }
   }
 
+  // 사용자에게는 처리 장치와 걸리는 시간만 보인다 (시간은 10/29 노트북·서버 실측). 노이즈 방식은 개발자 모드에서만.
   const engineLabel = health
-    ? `엔진 정상 · ${health.noise.backend === 'onnx' ? `생성기 ${health.noise.generatorVersion}` : `노이즈: ${health.noise.backend}`} · ${health.device.toUpperCase()}`
+    ? `준비됨 · ${health.device === 'cuda' ? 'GPU 사용 (사진 1장 20초 안팎)' : 'CPU 사용 (사진 1장 30초~2분)'}` +
+      (health.devTools ? ` · 노이즈 ${health.noise.backend}` : '')
     : '엔진 켜는 중'
 
   return (
