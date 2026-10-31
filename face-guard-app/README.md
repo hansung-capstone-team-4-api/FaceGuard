@@ -161,7 +161,7 @@ npx -y pnpm@10 build
 
 ## Windows 설치 파일 (10/29)
 
-팀 시험판: [Releases `app-v0.1.4`](https://github.com/hansung-capstone-team-4-api/deepfake-protection/releases/tag/app-v0.1.4) (비공개 저장소라 팀원만 받는다).
+팀 시험판: [Releases `app-v0.1.5`](https://github.com/hansung-capstone-team-4-api/deepfake-protection/releases/tag/app-v0.1.5) (비공개 저장소라 팀원만 받는다).
 설치 파일 하나로 깔고, 모델은 첫 실행 때 받는다. 엔진은 PyInstaller 폴더(PyTorch **CPU판**)로 묶어 앱 `resources/engine`에 넣는다.
 GPU판은 만들지 않는다(10/29 결정) — 노트북 CPU 31초로 충분하고, CUDA PyTorch를 넣으면 설치 파일이 2GB를 넘는다. 빌드는 Windows에서 한다.
 
@@ -183,7 +183,7 @@ npx -y pnpm@10 dist:win
 초안은 팀원에게 안 보이니, 설치 시험을 마친 뒤 릴리스 화면에서 공개한다. 고칠 것을 모아 한 판으로 낸다.
 
 ```bash
-git tag app-v0.1.4 && git push origin app-v0.1.4
+git tag app-v0.1.5 && git push origin app-v0.1.5
 ```
 
 - 사용자별 설치(관리자 권한 없음): `%LOCALAPPDATA%\Programs\FaceGuard`, 바탕화면·시작 메뉴에 "페이스가드".
