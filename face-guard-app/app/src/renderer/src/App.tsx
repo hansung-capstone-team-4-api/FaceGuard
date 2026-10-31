@@ -309,7 +309,7 @@ function App(): React.JSX.Element {
       : '엔진 켜는 중'
     : !ready
       ? 'AI 모델을 받아야 해요'
-      : `준비됨 · ${health.device === 'cuda' ? 'GPU 사용 (사진 1장 20초 안팎)' : 'CPU 사용 (사진 1장 30초~2분)'}` +
+      : `준비됨 · ${health.device === 'cuda' ? 'GPU 사용 (사진 1장 20초 안팎)' : 'CPU 사용 (사진 1장 1~3분)'}` +
         (health.devTools ? ` · 노이즈 ${health.noise.backend}` : '')
 
   return (

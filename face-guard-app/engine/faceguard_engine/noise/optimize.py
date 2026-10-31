@@ -33,7 +33,7 @@ VIEWS = 4
 LR = 0.08
 CHROMA = 0.0  # >0 adds colour change capped at CHROMA x eps (YCbCr), on top of the luma field; 0 = luma only
 EYE_CAP = 1.0  # <1 limits the amplitude around the eyes and brows to this share (shading there reads as wrinkles); 1 = off
-STEPS_GPU, STEPS_CPU = 300, 40
+STEPS_GPU, STEPS_CPU = 300, 80  # CPU 40 -> 80 on 10/31: 100 held-out faces 81% -> 89% (GPU 300: 94%), laptop CPU 33 s -> 60 s
 DECOY_POOL = None  # override for experiments (list of embeddings); by default models.decoy_pool() is used — the candidate
 # farthest from this face becomes the target (with W_AWAY 1.0: 69% -> 77% at the same LPIPS, low strength)
 
