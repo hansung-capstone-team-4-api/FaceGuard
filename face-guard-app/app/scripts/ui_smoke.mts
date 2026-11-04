@@ -1,10 +1,10 @@
 // UI smoke test (dev only): runs the built app under Electron, replaces the native file dialogs with fixed
 // paths, clicks through 시작 → 사진 확인 → 보호 처리 → 결과 → 딥페이크 확인 → 저장 → 갤러리, and saves a PNG per screen.
-// Also checks a drop of a non-photo file, the dropped-path format check, cancel during processing, saving twice,
+// Also checks a drop of a non-photo file, Ctrl+V with only text on the clipboard, the dropped-path format check, cancel during processing, saving twice,
 // and that leaving an unsaved result removes its job files. The engine must run on this PC (it checks its temp folder).
 // Usage (engine already running): FACEGUARD_ENGINE_URL=http://127.0.0.1:8765 \
 //   UI_SMOKE_PHOTO=... UI_SMOKE_TARGET=... UI_SMOKE_OUT=... pnpm smoke:ui
-import { app, dialog, type BrowserWindow } from 'electron'
+import { app, clipboard, dialog, type BrowserWindow } from 'electron'
 import fs from 'fs'
 import os from 'os'
 import path from 'path'
@@ -63,6 +63,15 @@ async function run(win: BrowserWindow): Promise<void> {
     ok: boolean
   }
   if (!good.ok) throw new Error('drop path check rejected the photo')
+  // ② 붙여 넣기: 실제 Ctrl+V 키 입력, 클립보드에 글만 있으면 안내 (그림·파일 붙여 넣기는 11/4 노트북에서 확인)
+  clipboard.writeText('글자만')
+  for (const type of ['keyDown', 'char', 'keyUp'] as const)
+    win.webContents.sendInputEvent({
+      type,
+      keyCode: type === 'char' ? 'v' : 'V',
+      modifiers: ['control']
+    })
+  await waitText('복사한 사진이 없어요')
   await click('사진 열기')
   await waitText('보호 강도')
   await sleep(800)

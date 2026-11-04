@@ -10,6 +10,7 @@ interface Props {
 }
 
 const mb = (bytes: number): string => `${Math.round(bytes / 1e6)}MB`
+const PASTE_KEY = navigator.userAgent.includes('Mac') ? '⌘V' : 'Ctrl+V'
 
 // 사용 시나리오 ① — 시작 화면 (위키 specs/app-start). 첫 실행이면 AI 모델 받기부터.
 export default function StartScreen({
@@ -59,7 +60,8 @@ export default function StartScreen({
           <button onClick={onGallery}>갤러리</button>
         </div>
         <p className="muted small">
-          사진을 이 창으로 끌어다 놓아도 돼요 · JPG·PNG·HEIC · 30MB 이하 · 얼굴 1개 기준
+          사진을 이 창으로 끌어다 놓거나 {PASTE_KEY}로 붙여 넣어도 돼요 · JPG·PNG·HEIC · 30MB 이하 ·
+          얼굴 1개 기준
         </p>
       </div>
     </section>

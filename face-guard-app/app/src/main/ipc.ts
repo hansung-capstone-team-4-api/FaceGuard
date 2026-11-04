@@ -1,6 +1,7 @@
-import type { BrowserWindow, Dialog, IpcMain } from 'electron'
-import { copyFile, readFile, stat } from 'fs/promises'
-import { basename, extname } from 'path'
+import { app, clipboard, type BrowserWindow, type Dialog, type IpcMain } from 'electron'
+import { copyFile, mkdir, readFile, rm, stat, writeFile } from 'fs/promises'
+import { basename, extname, join } from 'path'
+import { fileURLToPath } from 'url'
 import { IPC } from '../shared/ipc'
 import type { PickedPhoto, ProtectRequest, ProtectResult, Result } from '../shared/types'
 import type { EngineClient } from './engine'
@@ -40,20 +41,24 @@ export function registerIpc(ipcMain: IpcMain, { engine, gallery, dialog, getWind
   })
 
   // 끌어다 놓은 파일: 파일 선택 창과 같은 조건(JPG·PNG·HEIC)인지 먼저 본다. 용량·얼굴은 엔진 /inspect가 본다.
-  ipcMain.handle(IPC.photoOpenPath, async (_e, path: string): Promise<Result<PickedPhoto>> => {
-    if (!PHOTO_EXT.includes(extname(path).toLowerCase())) {
-      return {
-        ok: false,
-        error: { code: 'UNSUPPORTED_FORMAT', message: 'JPG·PNG·HEIC 사진만 열 수 있어요' }
-      }
+  ipcMain.handle(IPC.photoOpenPath, (_e, path: string) => openPath(path))
+
+  // 붙여 넣기(Ctrl+V·⌘V): 탐색기·Finder에서 복사한 파일은 끌어다 놓기와 같고,
+  // 캡처·"이미지 복사" 같은 그림은 임시 PNG로 만들어 연다. 갤러리에 저장할 때 원본을 복사하므로 임시 파일은 앱을 켤 때 지운다
+  const pasteDir = join(app.getPath('temp'), 'faceguard-paste')
+  void rm(pasteDir, { recursive: true, force: true })
+  ipcMain.handle(IPC.photoPaste, async (): Promise<Result<PickedPhoto>> => {
+    const file = copiedFilePath()
+    if (file) return openPath(file)
+    const img = clipboard.readImage()
+    if (img.isEmpty()) {
+      return { ok: false, error: { code: 'NO_PHOTO', message: '복사한 사진이 없어요' } }
     }
-    try {
-      const info = await stat(path)
-      if (!info.isFile()) throw new Error('not a file')
-      return { ok: true, data: { path, name: basename(path), size: info.size } }
-    } catch {
-      return { ok: false, error: { code: 'FILE_NOT_FOUND', message: '파일을 찾을 수 없어요' } }
-    }
+    const png = img.toPNG()
+    await mkdir(pasteDir, { recursive: true })
+    const path = join(pasteDir, `paste-${Date.now()}.png`)
+    await writeFile(path, png)
+    return { ok: true, data: { path, name: '붙여넣은 사진.png', size: png.length } }
   })
 
   ipcMain.handle(IPC.photoInspect, (_e, path: string) => engine.inspect(path))
@@ -117,4 +122,32 @@ export function registerIpc(ipcMain: IpcMain, { engine, gallery, dialog, getWind
   ipcMain.handle(IPC.galleryRemove, (_e, id: string) => gallery.remove(id))
 
   ipcMain.handle(IPC.devDeepfakeCheck, (_e, req) => engine.deepfakeCheck(req))
+}
+
+async function openPath(path: string): Promise<Result<PickedPhoto>> {
+  if (!PHOTO_EXT.includes(extname(path).toLowerCase())) {
+    return {
+      ok: false,
+      error: { code: 'UNSUPPORTED_FORMAT', message: 'JPG·PNG·HEIC 사진만 열 수 있어요' }
+    }
+  }
+  try {
+    const info = await stat(path)
+    if (!info.isFile()) throw new Error('not a file')
+    return { ok: true, data: { path, name: basename(path), size: info.size } }
+  } catch {
+    return { ok: false, error: { code: 'FILE_NOT_FOUND', message: '파일을 찾을 수 없어요' } }
+  }
+}
+
+/** 탐색기(Windows)·Finder(맥)에서 복사한 파일의 경로. 여러 개면 첫 파일, 없으면 빈 문자열 */
+function copiedFilePath(): string {
+  if (process.platform === 'win32') {
+    return clipboard.readBuffer('FileNameW').toString('utf16le').split('\0')[0]
+  }
+  if (process.platform === 'darwin') {
+    const url = clipboard.read('public.file-url')
+    return url ? fileURLToPath(url) : ''
+  }
+  return ''
 }

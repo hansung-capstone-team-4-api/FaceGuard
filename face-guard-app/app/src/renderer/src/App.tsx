@@ -147,6 +147,25 @@ function App(): React.JSX.Element {
     }
   }, [])
 
+  // 저장하지 않고 결과를 떠나면 엔진 작업 파일(보호 사진 사본)을 바로 지운다. 저장했으면 갤러리로 옮기며 이미 지웠다
+  function discardUnsaved(): void {
+    if (job && !saved) window.api.discardResult(job.id)
+    setJob(null)
+  }
+
+  async function openPicked(picked: PickedPhoto): Promise<void> {
+    const r = await window.api.inspect(picked.path)
+    if (!r.ok) {
+      setNotice(r.error.message)
+      return
+    }
+    discardUnsaved()
+    setPhoto(picked)
+    setInspect(r.data)
+    setPhotoUrl(await window.api.loadImage(r.data.previewPath ?? picked.path))
+    setScreen('photo')
+  }
+
   // ②③ 사진 열기 → 검사
   async function openPhoto(): Promise<void> {
     setNotice('')
@@ -176,24 +195,27 @@ function App(): React.JSX.Element {
     await openPicked(r.data)
   }
 
-  // 저장하지 않고 결과를 떠나면 엔진 작업 파일(보호 사진 사본)을 바로 지운다. 저장했으면 갤러리로 옮기며 이미 지웠다
-  function discardUnsaved(): void {
-    if (job && !saved) window.api.discardResult(job.id)
-    setJob(null)
-  }
-
-  async function openPicked(picked: PickedPhoto): Promise<void> {
-    const r = await window.api.inspect(picked.path)
+  // ② 붙여 넣기(Ctrl+V·⌘V): 끌어다 놓기와 같은 조건. 글 입력 칸이 없어 창 어디서 눌러도 사진 붙여 넣기로 본다
+  async function pastePhoto(): Promise<void> {
+    if (!canDrop) return
+    setNotice('')
+    const r = await window.api.pastePhoto()
     if (!r.ok) {
       setNotice(r.error.message)
       return
     }
-    discardUnsaved()
-    setPhoto(picked)
-    setInspect(r.data)
-    setPhotoUrl(await window.api.loadImage(r.data.previewPath ?? picked.path))
-    setScreen('photo')
+    await openPicked(r.data)
   }
+
+  // 의존성 없이 매번 다시 건다 — pastePhoto가 지금 화면·결과 상태를 봐야 한다
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent): void => {
+      e.preventDefault()
+      void pastePhoto()
+    }
+    document.addEventListener('paste', onPaste)
+    return () => document.removeEventListener('paste', onPaste)
+  })
 
   // ④ 보호 처리
   async function protect(s: Strength = strength): Promise<void> {

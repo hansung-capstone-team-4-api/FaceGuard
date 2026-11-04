@@ -20,6 +20,7 @@ export const IPC = {
   modelsDownload: 'models:download',
   photoPick: 'photo:pick',
   photoOpenPath: 'photo:open-path',
+  photoPaste: 'photo:paste',
   photoInspect: 'photo:inspect',
   protectStart: 'protect:start',
   protectCancel: 'protect:cancel',
@@ -49,6 +50,8 @@ export interface Api {
   pathForFile(file: File): string
   /** 끌어다 놓은 파일이 JPG·PNG·HEIC 파일인지 확인한다 */
   openPhotoPath(path: string): Promise<Result<PickedPhoto>>
+  /** 클립보드의 사진 (Ctrl+V·⌘V): 복사한 사진 파일이면 그 파일, 캡처·"이미지 복사" 그림이면 임시 PNG */
+  pastePhoto(): Promise<Result<PickedPhoto>>
   inspect(path: string): Promise<Result<InspectResult>>
   /** 보호 처리를 시작한다. 진행은 onProgress, 끝은 onDone으로 온다. 반환값은 jobId */
   startProtect(req: ProtectRequest): Promise<Result<string>>

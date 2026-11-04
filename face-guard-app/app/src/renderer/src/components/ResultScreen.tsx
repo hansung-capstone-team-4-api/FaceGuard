@@ -23,8 +23,8 @@ interface Props {
 
 // 사용 시나리오 ⑤ — 결과 확인과 차이 지표 (위키 specs/difference-metrics, specs/deepfake-check)
 export default function ResultScreen(p: Props): React.JSX.Element {
-  // 0~100: 슬라이더 왼쪽은 원본, 오른쪽은 보호 사진
-  const [split, setSplit] = useState(50)
+  // 0~100: 슬라이더를 '보호 사진' 쪽(100)으로 밀수록 보호 사진이 왼쪽부터 넓어진다. 처음엔 보호 사진 전체
+  const [split, setSplit] = useState(100)
   const [zoom, setZoom] = useState(false)
   const [dev, setDev] = useState<Awaited<ReturnType<NonNullable<Props['devCheck']>>>>(null)
   const [devBusy, setDevBusy] = useState(false)
@@ -49,7 +49,7 @@ export default function ResultScreen(p: Props): React.JSX.Element {
             className="over"
             src={p.protectedUrl}
             alt="보호 게시본"
-            style={{ clipPath: `inset(0 0 0 ${split}%)` }}
+            style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
           />
           <span className="divider" style={{ left: `${split}%` }} />
         </div>

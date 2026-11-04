@@ -191,6 +191,8 @@ git tag app-v0.1.5 && git push origin app-v0.1.5
 - 코드 서명이 없어 인터넷에서 받은 설치 파일은 SmartScreen 경고가 뜬다("추가 정보 → 실행").
 - 삭제하면 설치 폴더·바로가기와 함께 받은 모델·설치 파일 사본(`%LOCALAPPDATA%\faceguard-updater`)·엔진 임시 폴더도 지운다(`app/resources/installer.nsh`, 업데이트 설치 때는 안 지움). 갤러리(`%APPDATA%\FaceGuard`)는 사용자 사진이라 남긴다.
 - 엔진 출력은 `%APPDATA%\FaceGuard\logs\engine.log`(직전 실행은 `engine-previous.log`)에 남는다. 오류 보고 때 이 파일과 화면 오른쪽 위의 버전을 받는다.
+- 사진은 열기·끌어다 놓기·붙여 넣기(Ctrl+V, 맥 ⌘V)로 넣는다(11/4). 탐색기에서 복사한 파일은 그 파일을 열고, 캡처·"이미지 복사" 같은 그림은 `%TEMP%\faceguard-paste`에 PNG로 만들어 연다(앱을 켤 때 지운다).
+- 결과 화면 비교 슬라이더는 "보호 사진" 쪽으로 밀수록 보호 사진이 넓어진다. 처음엔 보호 사진 전체를 보인다(11/4, 전에는 반대로 움직였다).
 - HEIC(아이폰 사진)도 연다. 엔진이 `pi-heif`(읽기 전용, libheif·libde265)로 읽고, 앱 창에는 엔진이 만든 JPEG 사본(`/inspect`의 `previewPath`)을 보인다. 결과는 JPG로 저장한다.
 - 앱 아이콘(`app/resources/icon.png`)은 임시 그림이다 — 방패 안의 사람.
 - 엔진이 쓰는 도중 꺼지면 앱이 1초 뒤 다시 켠다(3번까지). 그동안 상단에 "엔진 다시 켜는 중"을 보인다.

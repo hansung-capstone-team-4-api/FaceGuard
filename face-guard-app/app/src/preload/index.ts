@@ -10,6 +10,7 @@ const api: Api = {
   pickPhoto: () => ipcRenderer.invoke(IPC.photoPick),
   pathForFile: (file) => webUtils.getPathForFile(file),
   openPhotoPath: (path) => ipcRenderer.invoke(IPC.photoOpenPath, path),
+  pastePhoto: () => ipcRenderer.invoke(IPC.photoPaste),
   inspect: (path) => ipcRenderer.invoke(IPC.photoInspect, path),
   startProtect: (req) => ipcRenderer.invoke(IPC.protectStart, req),
   cancelProtect: (jobId) => ipcRenderer.invoke(IPC.protectCancel, jobId),

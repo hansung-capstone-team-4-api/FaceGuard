@@ -5,5 +5,6 @@
     RMDir /r "$LOCALAPPDATA\FaceGuard"
     RMDir /r "$LOCALAPPDATA\faceguard-updater"
     RMDir /r "$TEMP\faceguard"
+    RMDir /r "$TEMP\faceguard-paste"
   ${endIf}
 !macroend
