@@ -218,7 +218,7 @@ git tag app-v0.1.6 && git push origin app-v0.1.6
 ## 맥 설치 파일 (11/4)
 
 팀 시험판용 `FaceGuard-<버전>-mac-arm64.dmg`. **M1 이후(애플 실리콘) 맥만** 된다 — PyTorch가 인텔 맥 판을 내지 않는다.
-**macOS 12(Monterey) 이상**(11/4 0.1.7부터; 0.1.6은 14 이상이라 13 이하 맥에서 엔진이 켜지지 않았다). 앱 틀(Electron 39)이 12가 하한이고,
+**macOS 12.3(Monterey) 이상**(11/4 0.1.7부터; 0.1.6은 14 이상이라 13 이하 맥에서 엔진이 켜지지 않았다). 앱 틀(Electron 39)이 12, scipy·torchvision 맥 12용 판이 12.3·12.1이 하한이고,
 맥만 onnxruntime 1.19.2·opencv 4.10·onnx 1.22로 낮추고 macOS 12용 휠만 받아 묶는다. `engine/packaging/check_macos.py`가 앱 안 모든 실행 파일의 최소 버전과 모델 실행을 확인한다.
 빌드는 GitHub Actions 맥에서만 한다(같은 워크플로, 태그 하나에 Windows와 함께). 엔진은 맥에서도 CPU로 돈다(80회).
 

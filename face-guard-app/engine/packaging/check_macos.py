@@ -2,11 +2,12 @@
 
     python engine/packaging/check_macos.py app/dist/mac-arm64/FaceGuard.app
 
-1) Every Mach-O file in the app must run on macOS 12 (LC_BUILD_VERSION minos / LC_VERSION_MIN_MACOSX <= 12.0).
-   Electron 39 itself needs 12, so that is the floor; libraries built only for newer macOS pinned lower in
-   requirements-cpu.txt, and the build installs macOS-12 wheels (see the workflow).
-2) With the same packages as the bundled engine, download the models and run YuNet (OpenCV), ArcFace through
-   onnx2torch (onnx) and ONNX Runtime, and INSwapper (ONNX Runtime) once on blank input.
+1) Every Mach-O file in the app must run on macOS 12.3 (LC_BUILD_VERSION minos / LC_VERSION_MIN_MACOSX <= 12.3).
+   Electron 39 needs 12; the macOS-12 wheels of scipy (gfortran) and torchvision (.dylibs) are built for 12.3 / 12.1.
+   Libraries built only for newer macOS are pinned lower in requirements-cpu.txt, and the build installs macOS-12
+   wheels (see the workflow).
+2) With the same packages as the bundled engine, download the first-run models and run YuNet (OpenCV) and ArcFace
+   through onnx2torch (onnx) and ONNX Runtime once on blank input.
 """
 import os
 import subprocess
@@ -15,7 +16,7 @@ import tempfile
 import time
 from pathlib import Path
 
-LIMIT = (12, 0)
+LIMIT = (12, 3)
 MACHO = {b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca"}
 
 
@@ -61,10 +62,7 @@ def check_models():
     assert len(faces.detect(np.full((480, 640, 3), 200, np.uint8))) == 0
     assert models.arcface_embedding_ort(np.full((112, 112, 3), 128, np.uint8)).shape == (512,)
     models.arcface_torch()
-    sess, _ = models.inswapper()
-    feeds = {i.name: np.zeros([d if isinstance(d, int) else 1 for d in i.shape], np.float32) for i in sess.get_inputs()}
-    assert sess.run(None, feeds)[0].shape[-1] == 128
-    print("models OK: YuNet (OpenCV), ArcFace (onnx2torch, ONNX Runtime), INSwapper (ONNX Runtime)")
+    print("models OK: YuNet (OpenCV), ArcFace (onnx2torch, ONNX Runtime)")
 
 
 if __name__ == "__main__":
