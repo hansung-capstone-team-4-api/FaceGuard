@@ -1,4 +1,4 @@
-import { app, clipboard, type BrowserWindow, type Dialog, type IpcMain } from 'electron'
+import { app, clipboard, shell, type BrowserWindow, type Dialog, type IpcMain } from 'electron'
 import { copyFile, mkdir, readFile, rm, stat, writeFile } from 'fs/promises'
 import { basename, extname, join } from 'path'
 import { fileURLToPath } from 'url'
@@ -96,6 +96,25 @@ export function registerIpc(ipcMain: IpcMain, { engine, gallery, dialog, getWind
     if (res.canceled || !res.filePath) return null
     await copyFile(postedPath, res.filePath)
     return res.filePath
+  })
+
+  ipcMain.handle(IPC.resultShowInFolder, (_e, path: string) => shell.showItemInFolder(path))
+
+  ipcMain.handle(IPC.confirmLeave, async () => {
+    const opts = {
+      type: 'question' as const,
+      buttons: ['나가기', '취소'],
+      defaultId: 1,
+      cancelId: 1,
+      title: '페이스가드',
+      message: '저장하지 않은 결과가 사라져요',
+      detail: '나갈까요? 다시 보려면 처음부터 다시 처리해야 해요.'
+    }
+    const win = getWindow()
+    const { response } = await (win
+      ? dialog.showMessageBox(win, opts)
+      : dialog.showMessageBox(opts))
+    return response === 0
   })
 
   ipcMain.handle(IPC.galleryList, () => gallery.list())

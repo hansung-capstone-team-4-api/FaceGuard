@@ -1,6 +1,6 @@
 // UI smoke test (dev only): runs the built app under Electron, replaces the native file dialogs with fixed
 // paths, clicks through 시작 → 사진 확인 → 보호 처리 → 결과 → 딥페이크 확인 → 저장 → 갤러리, and saves a PNG per screen.
-// Also checks a drop of a non-photo file, Ctrl+V with only text on the clipboard, the dropped-path format check, cancel during processing, saving twice,
+// Also checks the 처음으로 button and the leave prompt for an unsaved result, a drop of a non-photo file, Ctrl+V with only text on the clipboard, the dropped-path format check, cancel during processing, saving twice,
 // and that leaving an unsaved result removes its job files. The engine must run on this PC (it checks its temp folder).
 // Usage (engine already running): FACEGUARD_ENGINE_URL=http://127.0.0.1:8765 \
 //   UI_SMOKE_PHOTO=... UI_SMOKE_TARGET=... UI_SMOKE_OUT=... pnpm smoke:ui
@@ -20,6 +20,12 @@ dialog.showOpenDialog = (async () => ({
   canceled: false,
   filePaths: [picks.length > 1 ? (picks.shift() as string) : picks[0]]
 })) as typeof dialog.showOpenDialog
+// 저장하지 않은 결과를 두고 떠날 때 묻는 창: 늘 "나가기", 몇 번 물었는지 센다
+let leaveAsked = 0
+dialog.showMessageBox = (async () => {
+  leaveAsked++
+  return { response: 0, checkboxChecked: false }
+}) as typeof dialog.showMessageBox
 dialog.showSaveDialog = (async () => ({
   canceled: false,
   filePath: path.join(OUT, 'saved.jpg')
@@ -98,15 +104,19 @@ async function run(win: BrowserWindow): Promise<void> {
   await sleep(800)
   await shot('05_deepfake')
   await click('저장')
-  await waitText('저장함')
+  await waitText('저장했어요')
   // 한 번 더 저장: 엔진 작업 파일은 첫 저장 때 지웠으니 갤러리 사본에서 복사돼야 하고, 갤러리 항목은 늘지 않는다
   const saved = path.join(OUT, 'saved.jpg')
   fs.rmSync(saved)
-  await click('저장')
+  await click('한 번 더 저장')
   for (let t = 0; !fs.existsSync(saved); t += 250) {
     if (t > 10000) throw new Error('second save did not write the file')
     await sleep(250)
   }
+  // 저장한 뒤 처음으로: 묻지 않고 바로 간다
+  await click('처음으로')
+  await waitText('공개하기 전에')
+  if (leaveAsked) throw new Error('asked to leave a saved result')
   await click('갤러리')
   await waitText('이 PC에만 저장돼요')
   await sleep(1200)
@@ -121,6 +131,8 @@ async function run(win: BrowserWindow): Promise<void> {
   await waitText('원본과의 차이', 180000)
   await click('갤러리')
   await sleep(1500)
+  if (leaveAsked !== 1)
+    throw new Error('leaving an unsaved result should ask once, asked ' + leaveAsked)
   const left = fs.readdirSync(path.join(os.tmpdir(), 'faceguard')).filter((d) => d.startsWith('j_'))
   if (left.length) throw new Error('job files left in temp: ' + left.join(', '))
   console.log('UI smoke OK ->', OUT)

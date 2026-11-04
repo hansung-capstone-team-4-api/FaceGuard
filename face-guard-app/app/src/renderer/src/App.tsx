@@ -153,6 +153,20 @@ function App(): React.JSX.Element {
     setJob(null)
   }
 
+  // 저장하지 않은 결과를 두고 다른 화면으로 갈 때 한 번 묻는다 (처리 중에는 이동 버튼을 막는다)
+  async function okToLeave(): Promise<boolean> {
+    if (screen !== 'result' || !job || saved) return true
+    return window.api.confirmLeave()
+  }
+
+  // 처음으로: 위쪽 "페이스가드" 제목, 사진 확인·결과 화면의 "처음으로" 버튼
+  async function goHome(): Promise<void> {
+    if (screen === 'processing' || !(await okToLeave())) return
+    discardUnsaved()
+    setNotice('')
+    setScreen('start')
+  }
+
   async function openPicked(picked: PickedPhoto): Promise<void> {
     const r = await window.api.inspect(picked.path)
     if (!r.ok) {
@@ -168,6 +182,7 @@ function App(): React.JSX.Element {
 
   // ②③ 사진 열기 → 검사
   async function openPhoto(): Promise<void> {
+    if (!(await okToLeave())) return
     setNotice('')
     const picked = await window.api.pickPhoto()
     if (picked) await openPicked(picked)
@@ -179,7 +194,7 @@ function App(): React.JSX.Element {
   async function dropPhoto(e: React.DragEvent): Promise<void> {
     e.preventDefault()
     setDragging(false)
-    if (!canDrop) return
+    if (!canDrop || !(await okToLeave())) return
     setNotice('')
     const file = e.dataTransfer.files[0]
     const path = file ? window.api.pathForFile(file) : ''
@@ -197,7 +212,7 @@ function App(): React.JSX.Element {
 
   // ② 붙여 넣기(Ctrl+V·⌘V): 끌어다 놓기와 같은 조건. 글 입력 칸이 없어 창 어디서 눌러도 사진 붙여 넣기로 본다
   async function pastePhoto(): Promise<void> {
-    if (!canDrop) return
+    if (!canDrop || !(await okToLeave())) return
     setNotice('')
     const r = await window.api.pastePhoto()
     if (!r.ok) {
@@ -280,6 +295,7 @@ function App(): React.JSX.Element {
   }
 
   async function showGallery(): Promise<void> {
+    if (screen === 'processing' || !(await okToLeave())) return
     discardUnsaved()
     setItems(await window.api.galleryList())
     setScreen('gallery')
@@ -337,12 +353,18 @@ function App(): React.JSX.Element {
   return (
     <div className="app">
       <header className="appbar">
-        <h1>페이스가드</h1>
+        <h1>
+          <button className="home" onClick={goHome} disabled={screen === 'processing'}>
+            페이스가드
+          </button>
+        </h1>
         <span className={ready ? 'status ok' : 'status'}>{engineLabel}</span>
         {health?.devTools && <span className="status dev">개발자 모드</span>}
         <div className="appbar-end">
           <span className="muted small">v{__APP_VERSION__}</span>
-          <button onClick={showGallery}>갤러리</button>
+          <button onClick={showGallery} disabled={screen === 'processing'}>
+            갤러리
+          </button>
           <button onClick={() => setThemeIndex((themeIndex + 1) % THEMES.length)}>
             {THEMES[themeIndex].label}
           </button>
@@ -379,6 +401,7 @@ function App(): React.JSX.Element {
             onLongSide={setLongSide}
             onProtect={() => protect()}
             onBack={openPhoto}
+            onHome={goHome}
           />
         )}
         {screen === 'processing' && (
@@ -400,6 +423,8 @@ function App(): React.JSX.Element {
                 : undefined
             }
             onNew={openPhoto}
+            onHome={goHome}
+            onOpenFolder={() => saved && window.api.showInFolder(saved)}
             devCheck={
               health?.devTools
                 ? () => devCheck(job.result.originalPostedPath, job.result.postedPath)
@@ -430,7 +455,10 @@ function App(): React.JSX.Element {
               )
               if (p) setSaved(p)
             }}
-            onNew={showGallery}
+            onNew={openPhoto}
+            onBack={showGallery}
+            onHome={goHome}
+            onOpenFolder={() => saved && window.api.showInFolder(saved)}
           />
         )}
       </main>

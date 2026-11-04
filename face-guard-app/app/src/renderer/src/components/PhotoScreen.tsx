@@ -11,6 +11,7 @@ interface Props {
   onLongSide: (l: LongSide) => void
   onProtect: () => void
   onBack: () => void
+  onHome: () => void
 }
 
 // 사용 시나리오 ③ — 사진 확인 (위키 specs/photo-open)
@@ -92,6 +93,7 @@ export default function PhotoScreen(props: Props): React.JSX.Element {
             보호하기
           </button>
           <button onClick={props.onBack}>다른 사진</button>
+          <button onClick={props.onHome}>처음으로</button>
         </div>
       </aside>
     </section>

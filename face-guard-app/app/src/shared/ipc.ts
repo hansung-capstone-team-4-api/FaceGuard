@@ -27,6 +27,8 @@ export const IPC = {
   resultDiscard: 'result:discard',
   imageLoad: 'image:load',
   resultSave: 'result:save',
+  resultShowInFolder: 'result:show-in-folder',
+  confirmLeave: 'app:confirm-leave',
   galleryList: 'gallery:list',
   galleryAdd: 'gallery:add',
   galleryRemove: 'gallery:remove',
@@ -65,6 +67,10 @@ export interface Api {
   loadImage(path: string): Promise<string>
   /** 저장 창을 띄우고 게시본을 복사한다. 저장한 경로, 취소하면 null */
   saveResult(postedPath: string, suggestedName: string): Promise<string | null>
+  /** 저장한 파일을 탐색기·Finder에서 보인다 */
+  showInFolder(path: string): Promise<void>
+  /** 저장하지 않은 결과를 두고 떠날지 묻는다. 나가면 true */
+  confirmLeave(): Promise<boolean>
   galleryList(): Promise<GalleryItem[]>
   /** 처리 결과를 갤러리에 등록하고(파일 복사) 엔진 작업 파일을 지운다 */
   galleryAdd(input: {

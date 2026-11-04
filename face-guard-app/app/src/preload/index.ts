@@ -33,6 +33,8 @@ const api: Api = {
   loadImage: (path) => ipcRenderer.invoke(IPC.imageLoad, path),
   saveResult: (postedPath, suggestedName) =>
     ipcRenderer.invoke(IPC.resultSave, postedPath, suggestedName),
+  showInFolder: (path) => ipcRenderer.invoke(IPC.resultShowInFolder, path),
+  confirmLeave: () => ipcRenderer.invoke(IPC.confirmLeave),
   galleryList: () => ipcRenderer.invoke(IPC.galleryList),
   galleryAdd: (input) => ipcRenderer.invoke(IPC.galleryAdd, input),
   galleryRemove: (id) => ipcRenderer.invoke(IPC.galleryRemove, id),
