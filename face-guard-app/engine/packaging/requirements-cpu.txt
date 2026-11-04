@@ -4,14 +4,19 @@
 fastapi==0.162.0
 uvicorn==0.54.0
 numpy==1.26.4
-opencv-python==4.11.0.86
+opencv-python==4.11.0.86; sys_platform != "darwin"
 pillow==12.3.0
 pi-heif==1.4.0
 scikit-image==0.26.0
-onnx==1.23.2
-onnxruntime==1.31.1
+onnx==1.23.2; sys_platform != "darwin"
+onnxruntime==1.31.1; sys_platform != "darwin"
 onnx2torch==1.5.15
-# macOS (Apple Silicon only, no Intel wheels): PyPI torch has no +cpu build; the engine still runs it on the CPU.
+# macOS 12+ (Apple Silicon only, no Intel wheels; Electron 39 needs 12). The newer versions above ship macOS 13/14-only
+# wheels, so the Mac build pins the last ones with macOS 11/12 wheels and installs macOS-12 wheels only (workflow,
+# packaging/check_macos.py checks every bundled binary). PyPI torch has no +cpu build; the engine still runs it on the CPU.
+opencv-python==4.10.0.84; sys_platform == "darwin"
+onnx==1.22.0; sys_platform == "darwin"
+onnxruntime==1.19.2; sys_platform == "darwin"
 torch==2.11.0+cpu; sys_platform != "darwin"
 torch==2.11.0; sys_platform == "darwin"
 torchvision==0.26.0+cpu; sys_platform != "darwin"

@@ -73,7 +73,14 @@ jobs:
 
       - name: 엔진 묶기
         run: |
-          python -m pip install -r engine/packaging/requirements-cpu.txt
+          if [ "$RUNNER_OS" = macOS ]; then
+            # macOS 12에서도 돌게: 이 서버 OS(26)에 맞춘 14용 휠 대신 12용 휠만 받아 그것으로 설치한다
+            python -m pip download --only-binary=:all: --platform macosx_12_0_arm64 --python-version 3.12 \
+              --implementation cp -d "$RUNNER_TEMP/wheels" -r engine/packaging/requirements-cpu.txt
+            python -m pip install --no-index --find-links "$RUNNER_TEMP/wheels" -r engine/packaging/requirements-cpu.txt
+          else
+            python -m pip install -r engine/packaging/requirements-cpu.txt
+          fi
           python engine/packaging/build_engine.py
 
       - name: 앱 묶기
@@ -82,12 +89,14 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm dist:${{ matrix.dist }}
 
-      # 맥은 직접 시험할 기기가 없어서, 서명된 앱 안의 엔진이 실제로 켜지는지(torch·onnx 로드) 여기서 본다
-      - name: 맥 앱 서명·엔진 시동 확인
+      # 맥은 직접 시험할 기기가 없어서 여기서 본다: 서명, 앱 안 모든 실행 파일이 macOS 12에서 도는지,
+      # 맥에서만 낮춘 라이브러리로 모델이 돌아가는지, 서명된 앱 안의 엔진이 실제로 켜지는지
+      - name: 맥 앱 서명·최소 버전·모델·엔진 시동 확인
         if: runner.os == 'macOS'
         run: |
           APP=app/dist/mac-arm64/FaceGuard.app
           codesign --verify --deep --strict --verbose=2 "$APP"
+          python engine/packaging/check_macos.py "$APP"
           "$APP/Contents/Resources/engine/faceguard-engine" --port 8799 &
           for i in $(seq 90); do
             if curl -fs http://127.0.0.1:8799/health; then kill %1; exit 0; fi

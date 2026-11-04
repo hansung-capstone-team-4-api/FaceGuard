@@ -23,7 +23,8 @@ nsis:
   # 삭제할 때 모델·설치 파일 사본·엔진 임시 폴더도 지운다
   include: resources/installer.nsh
 mac:
-  # 맥은 M1 이후(애플 실리콘)만 — PyTorch가 인텔 맥 판을 내지 않는다
+  # 맥은 M1 이후(애플 실리콘)만 — PyTorch가 인텔 맥 판을 내지 않는다. macOS 12 이상(Electron 39 하한, 더 낮으면 macOS가 열기 전에 막는다)
+  minimumSystemVersion: '12.0'
   target:
     - target: dmg
       arch: arm64
