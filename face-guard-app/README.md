@@ -178,8 +178,8 @@ npx -y pnpm@10 install
 npx -y pnpm@10 dist:win
 ```
 
-**자동 빌드:** `app-v<버전>` 태그를 올리면 GitHub Actions(`.github/workflows/app-windows.yml`)가 Windows에서 위 두 단계를 돌려
-설치 파일을 **초안** 릴리스에 올린다(약 20~30분). 태그는 `app/package.json`의 `version`과 같아야 한다.
+**자동 빌드:** `app-v<버전>` 태그를 올리면 GitHub Actions(`.github/workflows/app-installers.yml`)가 Windows와 맥에서 위 두 단계를 돌려
+두 설치 파일을 **초안** 릴리스 하나에 올린다(약 20~30분). 태그는 `app/package.json`의 `version`과 같아야 한다.
 초안은 팀원에게 안 보이니, 설치 시험을 마친 뒤 릴리스 화면에서 공개한다. 고칠 것을 모아 한 판으로 낸다.
 
 ```bash
@@ -210,6 +210,19 @@ git tag app-v0.1.5 && git push origin app-v0.1.5
 | 앱 닫기 | 앱·엔진 프로세스 0개 |
 | 삭제 | 설치 폴더·바로가기·모델·설치 파일 사본·임시 폴더 지워짐, 갤러리 폴더만 남음 |
 | 한글 경로 (사용자 폴더·설치 폴더·사진 이름) | 모델 받기 12초, 보호 31초 · LPIPS 0.016 — 얼굴 찾기 모델(YuNet)을 경로 대신 메모리로 읽게 고친 뒤 |
+
+## 맥 설치 파일 (11/4)
+
+팀 시험판용 `FaceGuard-<버전>-mac-arm64.dmg`. **M1 이후(애플 실리콘) 맥만** 된다 — PyTorch가 인텔 맥 판을 내지 않는다.
+빌드는 GitHub Actions 맥에서만 한다(같은 워크플로, 태그 하나에 Windows와 함께). 엔진은 맥에서도 CPU로 돈다(80회).
+
+- **처음 열 때 한 번:** 유료 애플 서명 없이 무료 자체 서명(ad-hoc)만 했다. dmg를 열어 페이스가드를 응용 프로그램 폴더로 끌어 넣고 실행하면 맥이 막는다 →
+  시스템 설정 → 개인정보 보호 및 보안 → 아래쪽 "그래도 열기" → 암호 입력. 그다음부터는 그냥 열린다(새 버전마다 한 번).
+- 모델·갤러리는 `~/Library/Application Support/FaceGuard`(`models`, `gallery`), 엔진 로그는 `~/Library/Logs/FaceGuard/engine.log`.
+- 삭제는 응용 프로그램에서 휴지통으로. 받은 모델(약 530MB)은 위 폴더의 `models`를 직접 지운다.
+- 맥 관례대로 창을 닫아도 앱은 Dock에 남는다(엔진도 대기). 완전히 끄려면 ⌘Q.
+- 자동 빌드가 확인하는 것: 서명 검사(`codesign --verify`), 앱 안의 엔진이 켜져 `/health`에 답하는지. 실물 맥 설치·보호는 아직 아무도 안 해 봤다.
+- 설치 파일 설정(`electron-builder.yml`, `engine/packaging/`, 워크플로)을 바꾼 브랜치 푸시는 릴리스 없이 빌드·확인만 한다.
 
 ## 확인한 것 (2026-10-26, 팀 서버 RTX 3090)
 

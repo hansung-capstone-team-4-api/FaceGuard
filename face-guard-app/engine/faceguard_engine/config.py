@@ -1,10 +1,13 @@
 """Paths and policy numbers. Policy values mirror capstone-wiki projects/face-guard-ai/core/policy.md (draft 2026-10-29)."""
 import os
+import sys
 from pathlib import Path
 
 ENGINE_DIR = Path(__file__).resolve().parents[1]
-# installed app on Windows: %LOCALAPPDATA%\FaceGuard\models (first-run download lands here, not in Roaming)
+# installed app on Windows: %LOCALAPPDATA%\FaceGuard\models (first-run download lands here, not in Roaming);
+# on macOS: ~/Library/Application Support/FaceGuard/models (next to the app's gallery)
 _DEFAULT_MODELS = (Path(os.environ["LOCALAPPDATA"]) / "FaceGuard/models" if "LOCALAPPDATA" in os.environ
+                   else Path.home() / "Library/Application Support/FaceGuard/models" if sys.platform == "darwin"
                    else Path("/workspace/deepfake_jpeg/models"))
 MODELS_DIR = Path(os.environ.get("FACEGUARD_MODELS_DIR", _DEFAULT_MODELS))
 YUNET_PATH = MODELS_DIR / "evaluation/face_detection_yunet_2023mar.onnx"

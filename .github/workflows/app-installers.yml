@@ -1,0 +1,102 @@
+# 페이스가드 설치 파일 자동 빌드 — Windows(.exe)·맥(.dmg, M1 이후) (face-guard-app/README.md § 설치 파일).
+# app-v<버전> 태그를 올리면 엔진(PyInstaller, CPU PyTorch)과 앱(electron-builder)을 묶어 초안 릴리스 하나에 둘 다 올린다.
+# 초안은 팀원에게 안 보인다 — 설치 시험을 마친 뒤 릴리스 화면에서 공개한다.
+# 설치 파일 설정(아래 paths)을 바꾼 브랜치 푸시와 Actions 화면 직접 실행은 빌드·확인만 하고 릴리스는 안 만든다.
+name: 설치 파일
+
+on:
+  push:
+    tags: ['app-v*']
+    # 태그 푸시에는 paths가 적용되지 않는다
+    branches: ['**']
+    paths:
+      - .github/workflows/app-installers.yml
+      - face-guard-app/app/electron-builder.yml
+      - face-guard-app/engine/packaging/**
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - name: 빈 초안 릴리스 만들기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --prerelease
+          --title "페이스가드 ${GITHUB_REF_NAME#app-v} — 팀 시험판"
+          --notes "자동 빌드 (커밋 ${GITHUB_SHA::7}). 설치 시험 후 공개합니다."
+
+  build:
+    needs: draft
+    # 태그가 아니면 draft를 건너뛰므로 그래도 돈다
+    if: ${{ !failure() && !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            dist: win
+            file: app/dist/FaceGuard-Setup-*.exe
+          - os: macos-latest
+            dist: mac
+            file: app/dist/FaceGuard-*-mac-arm64.dmg
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: face-guard-app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: face-guard-app/engine/packaging/requirements-cpu.txt
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: face-guard-app/app/pnpm-lock.yaml
+
+      - name: 태그와 앱 버전이 같은지 확인
+        if: github.ref_type == 'tag'
+        run: test "app-v$(node -p "require('./app/package.json').version")" = "$GITHUB_REF_NAME"
+
+      - name: 엔진 묶기
+        run: |
+          python -m pip install -r engine/packaging/requirements-cpu.txt
+          python engine/packaging/build_engine.py
+
+      - name: 앱 묶기
+        working-directory: face-guard-app/app
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm dist:${{ matrix.dist }}
+
+      # 맥은 직접 시험할 기기가 없어서, 서명된 앱 안의 엔진이 실제로 켜지는지(torch·onnx 로드) 여기서 본다
+      - name: 맥 앱 서명·엔진 시동 확인
+        if: runner.os == 'macOS'
+        run: |
+          APP=app/dist/mac-arm64/FaceGuard.app
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          "$APP/Contents/Resources/engine/faceguard-engine" --port 8799 &
+          for i in $(seq 90); do
+            if curl -fs http://127.0.0.1:8799/health; then kill %1; exit 0; fi
+            sleep 2
+          done
+          exit 1
+
+      - name: 초안 릴리스에 올리기
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" ${{ matrix.file }}

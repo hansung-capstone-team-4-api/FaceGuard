@@ -1,4 +1,4 @@
-# Windows 설치 파일 (위키 architecture/infra.md § Windows 설치 파일).
+# Windows·맥 설치 파일 (위키 architecture/infra.md § Windows 설치 파일).
 # 먼저 엔진 폴더를 만든다: engine/packaging/build_engine.py -> ../engine/dist/faceguard-engine
 # AI 모델은 넣지 않는다 — 첫 실행 때 공식 배포처에서 받는다.
 appId: kr.ac.hansung.capstone.faceguard
@@ -22,3 +22,15 @@ nsis:
   artifactName: FaceGuard-Setup-${version}.exe
   # 삭제할 때 모델·설치 파일 사본·엔진 임시 폴더도 지운다
   include: resources/installer.nsh
+mac:
+  # 맥은 M1 이후(애플 실리콘)만 — PyTorch가 인텔 맥 판을 내지 않는다
+  target:
+    - target: dmg
+      arch: arm64
+  icon: resources/icon.png
+  # 팀 시험판: 유료 애플 서명 없이 무료 자체 서명(ad-hoc). 처음 열 때 시스템 설정에서 "그래도 열기" 한 번.
+  # ad-hoc 서명은 hardenedRuntime을 끄지 않으면 앱이 안 켜진다(electron-builder 안내)
+  identity: '-'
+  hardenedRuntime: false
+dmg:
+  artifactName: FaceGuard-${version}-mac-arm64.${ext}
