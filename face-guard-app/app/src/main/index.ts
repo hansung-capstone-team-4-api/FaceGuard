@@ -73,7 +73,7 @@ app.whenReady().then(() => {
   })
 
   // 로컬 엔진을 켠다 (FACEGUARD_ENGINE_URL이 있으면 이미 떠 있는 엔진을 쓴다)
-  startEngine()
+  void startEngine()
   const gallery = createGallery(join(app.getPath('userData'), 'gallery'))
   registerIpc(ipcMain, { engine, gallery, dialog, getWindow: () => mainWindow })
   createWindow()

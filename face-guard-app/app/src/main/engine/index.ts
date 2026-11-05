@@ -1,5 +1,6 @@
 import { spawn, spawnSync, type ChildProcess } from 'child_process'
 import { closeSync, existsSync, mkdirSync, openSync, renameSync } from 'fs'
+import { createServer, type AddressInfo } from 'net'
 import { join } from 'path'
 import { app } from 'electron'
 import type {
@@ -18,7 +19,8 @@ import type {
 // FACEGUARD_ENGINE_URL이 있으면 이미 떠 있는 엔진을 쓰고, 없으면 엔진을 자식 프로세스로 켠다.
 const PORT = Number(process.env['FACEGUARD_ENGINE_PORT'] ?? 8765)
 const EXTERNAL_URL = process.env['FACEGUARD_ENGINE_URL']
-export const ENGINE_URL = EXTERNAL_URL ?? `http://127.0.0.1:${PORT}`
+let engineUrl = EXTERNAL_URL ?? `http://127.0.0.1:${PORT}`
+let starting = false
 const POLL_MS = 500
 
 let child: ChildProcess | null = null
@@ -45,10 +47,30 @@ function engineLog(): number {
   return openSync(file, 'w')
 }
 
-export function startEngine(): void {
-  if (EXTERNAL_URL || child) return
+/** 이 포트를 쓸 수 있으면 그대로, 다른 프로그램이 잡고 있으면 OS가 주는 빈 포트 */
+export function freePort(preferred: number): Promise<number> {
+  const listen = (port: number): Promise<number> =>
+    new Promise((resolve, reject) => {
+      const server = createServer()
+      server.once('error', reject)
+      server.listen(port, '127.0.0.1', () => {
+        const got = (server.address() as AddressInfo).port
+        server.close(() => resolve(got))
+      })
+    })
+  return listen(preferred).catch(() => listen(0))
+}
+
+export async function startEngine(): Promise<void> {
+  if (EXTERNAL_URL || child || starting) return
+  // 8765를 다른 프로그램(예: VS Code의 포트 전달)이 잡고 있으면 엔진이 못 떠서 앱이 "엔진 켜는 중"에 머문다(11/5 노트북)
+  starting = true
+  const port = await freePort(PORT)
+  starting = false
+  if (port !== PORT) console.log(`포트 ${PORT}을 다른 프로그램이 쓰고 있어 ${port}로 엔진을 켭니다`)
+  engineUrl = `http://127.0.0.1:${port}`
   const cmd = process.env['FACEGUARD_ENGINE_CMD'] ?? defaultCommand()
-  const args = ['--port', String(PORT)]
+  const args = ['--port', String(port)]
   if (process.env['FACEGUARD_DEV_TOOLS'] === '1') args.push('--dev-tools')
   // windowsHide: 콘솔 없이 켠 앱(설치판·바로가기)에서 엔진용 cmd 창이 뜨지 않게 한다.
   // .bat만 cmd로 돌린다 — 설치판 exe를 shell로 돌리면 경로의 띄어쓰기에서 잘린다
@@ -89,7 +111,7 @@ async function call<T>(
   body?: unknown
 ): Promise<Result<T>> {
   try {
-    const res = await fetch(ENGINE_URL + path, {
+    const res = await fetch(engineUrl + path, {
       method,
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body)
