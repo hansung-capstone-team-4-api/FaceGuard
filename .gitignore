@@ -25,6 +25,12 @@ logs/
 *.tar
 *.gz
 !third_party/PuLID_encoders/eva_clip/bpe_simple_vocab_16e6.txt.gz
+# 가상 인물 임베딩(FFHQ 군집 중심 512차원 벡터, 얼굴 사진·모델 가중치 아님) — 서버를 옮겨도 엔진이 바로 돈다
+!face-guard-app/engine/assets/*.npy
+!face-guard-app/engine/assets/decoys/*.npy
+# FFHQ 얼굴 이미지(학습 예시·잘라낸 얼굴)는 Git에 넣지 않는다
+face-guard-data/**/*.jpg
+face-guard-data/**/*.png
 
 # Retain only the original model source/provenance records
 models/**
@@ -44,6 +50,7 @@ runs/**
 
 # The deck embeds its selected photos; local render assets and old revisions do not travel
 presentations/**/assets/
+presentations/**/shots/
 presentations/**/revisions/
 presentations/**/검수_*.jpg
 results.html

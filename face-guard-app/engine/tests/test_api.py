@@ -1,5 +1,6 @@
 """Minimal API tests: /health and /inspect error codes. Test images are synthesized (no face photos)."""
 import os
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -52,6 +53,41 @@ def test_no_face(tmp_path):
     g = np.tile(np.linspace(0, 255, 800, dtype=np.uint8), (600, 1))
     Image.fromarray(np.stack([g, g[:, ::-1], g], -1)).save(p, quality=90)
     assert err(client.post("/inspect", json={"path": str(p)})) == (400, "NO_FACE")
+
+
+HEIC = Path(__file__).parent / "rotated.heic"  # synthetic 800x600 (green top half), saved with EXIF orientation 6 like a phone
+
+
+def test_heic_is_read_upright():
+    from faceguard_engine import imaging
+
+    assert imaging.check_file(HEIC)[1]["format"] == "HEIF"
+    rgb = imaging.load_srgb(HEIC)
+    assert rgb.shape == (800, 600, 3) and rgb[0, 0].max() < 30  # turned once: the top-left is the dark corner, not green
+
+
+def test_png_alpha_and_16bit_read_as_seen(tmp_path):
+    from faceguard_engine import imaging
+
+    rgba = np.zeros((600, 800, 4), np.uint8)  # right half fully transparent, black underneath
+    rgba[:, :400] = (200, 150, 120, 255)
+    Image.fromarray(rgba, "RGBA").save(tmp_path / "alpha.png")
+    rgb = imaging.load_srgb(tmp_path / "alpha.png")
+    assert tuple(rgb[0, 0]) == (200, 150, 120) and tuple(rgb[0, 700]) == (255, 255, 255)
+    Image.fromarray(np.full((600, 800), 32768, np.uint16)).save(tmp_path / "grey16.png")
+    assert tuple(imaging.load_srgb(tmp_path / "grey16.png")[0, 0]) == (128, 128, 128)
+
+
+def test_heic_inspect_gives_preview(monkeypatch):
+    from faceguard_engine import faces
+
+    face = np.array([100, 200, 200, 200] + [0] * 11, np.float32)
+    monkeypatch.setattr(faces, "detect", lambda rgb: [face])
+    body = client.post("/inspect", json={"path": str(HEIC)}).json()
+    assert body["image"]["width"] == 600
+    with Image.open(body["previewPath"]) as im:
+        assert im.format == "JPEG" and im.size == (600, 800)
+    Path(body["previewPath"]).unlink()
 
 
 def test_bad_request():
@@ -109,3 +145,30 @@ def test_cancel_stops_running_job(tmp_path, monkeypatch):
         time.sleep(0.02)
     assert body["state"] == "cancelled" and body["error"]["code"] == "CANCELLED"
     assert client.delete(f"/jobs/{job_id}").status_code == 200
+
+
+def test_start_clears_previous_run_temp(tmp_path, monkeypatch):
+    # a force-killed engine (Windows) leaves photo copies behind; the next start removes them
+    from faceguard_engine import jobs
+
+    monkeypatch.setattr(jobs, "TEMP_ROOT", tmp_path / "faceguard")
+    (jobs.TEMP_ROOT / "j_old").mkdir(parents=True)
+    (jobs.TEMP_ROOT / "j_old/posted.jpg").write_bytes(b"x")
+    with TestClient(app):
+        assert not jobs.TEMP_ROOT.exists()
+
+
+def test_second_engine_exits_before_touching_temp(tmp_path):
+    # a second engine on a busy port must stop before its startup clears the first engine's temp folder
+    import socket
+    import subprocess
+    import sys
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        s.listen()
+        port = s.getsockname()[1]
+        r = subprocess.run([sys.executable, "-m", "faceguard_engine", "--port", str(port)], capture_output=True,
+                           text=True, timeout=60, env={**os.environ, "TMP": str(tmp_path), "TEMP": str(tmp_path),
+                                                       "TMPDIR": str(tmp_path)})
+    assert r.returncode == 1 and "in use" in r.stderr

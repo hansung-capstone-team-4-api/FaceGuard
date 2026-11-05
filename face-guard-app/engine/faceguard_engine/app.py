@@ -8,12 +8,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from . import __version__, config, deepfake, jobs, models, noise
+from . import __version__, config, deepfake, jobs, model_files, models, noise
 from .errors import EngineError
 
 
 def _warm():
-    """Load heavy models in the background so the first job starts sooner."""
+    """Load heavy models in the background so the first job starts sooner (after the first-run download)."""
+    if not model_files.ready():
+        return
     try:
         if noise.selected() == "optimize":
             models.arcface_torch()
@@ -25,6 +27,9 @@ def _warm():
 
 @asynccontextmanager
 async def lifespan(_app):
+    # on Windows the app force-kills the engine (taskkill /F), so the cleanup below never runs there:
+    # clear the previous run's photo copies on start instead
+    jobs.clear_temp()
     threading.Thread(target=_warm, daemon=True).start()
     yield
     jobs.cleanup()
@@ -57,7 +62,23 @@ def health():
     return {"status": "ok", "engineVersion": __version__, "device": models.device(),
             "noise": {"backend": backend, "generatorVersion": onnx_backend.version() if available else None,
                       "sha256": digest if available else None},
-            "devTools": config.DEV_TOOLS}
+            "devTools": config.DEV_TOOLS, "models": {"ready": model_files.ready()}}
+
+
+@app.get("/models")
+def models_status():
+    return model_files.status()
+
+
+@app.post("/models/download", status_code=202)
+def models_download():
+    model_files.start(on_done=lambda: threading.Thread(target=_warm, daemon=True).start())
+    return model_files.status()
+
+
+def _need_models():
+    if not model_files.ready():
+        raise EngineError("MODELS_MISSING")
 
 
 class PathBody(BaseModel):
@@ -66,7 +87,11 @@ class PathBody(BaseModel):
 
 @app.post("/inspect")
 def inspect(body: PathBody):
-    return jobs.inspect(body.path)[0]
+    _need_models()
+    result, rgb, _ = jobs.inspect(body.path)
+    if result["image"]["format"] == "HEIF":
+        result["previewPath"] = jobs.preview(rgb)
+    return result
 
 
 class Posting(BaseModel):
@@ -82,6 +107,7 @@ class ProtectBody(BaseModel):
 
 @app.post("/jobs/protect", status_code=202)
 def protect(body: ProtectBody):
+    _need_models()
     if noise.selected() == "onnx":
         from .noise import onnx_backend
 
