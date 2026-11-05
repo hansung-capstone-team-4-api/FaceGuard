@@ -244,8 +244,14 @@ git tag app-v0.1.7 && git push origin app-v0.1.7
 - 흐름: `GET /health` → (모델 없으면 `POST /models/download`, `GET /models`) → `POST /inspect` → `POST /jobs/protect` → `GET /jobs/{jobId}` 반복 → `DELETE /jobs/{jobId}`.
 - 오류는 모두 `{"error": {"code", "message"}}`. 요청 형식이 틀리면 FastAPI 기본 422가 아니라 400 `BAD_REQUEST`라서, 문서에서도 422를 뺐다.
 - `POST /dev/deepfake-check`는 엔진을 `--dev-tools`로 켰을 때만 생겨서 `openapi.json`에는 없다(그때 `/docs`에는 보인다).
-- **API를 고쳤으면** `python scripts/export_openapi.py`로 `openapi.json`을 다시 만들어 같이 커밋한다. `tests/test_openapi.py`가 파일과 코드가 다르거나, 실제 응답이 문서 모양과 다르면 실패한다.
-- 앱 쪽 `app/src/shared/types.ts`는 같은 모양을 손으로 옮긴 것이다. 응답을 바꾸면 같이 고친다.
+- **규약은 한 곳(엔진 코드)에서 흘러간다**: `schemas.py`·`app.py` → `engine/openapi.json` → 앱 타입 `app/src/shared/engine-api.ts`(자동 생성) → `types.ts`가 가져다 씀.
+- **API를 고쳤으면** 두 줄을 돌려 같이 커밋한다. 빠뜨리면 검사가 잡는다.
+  ```bash
+  cd face-guard-app/engine && python scripts/export_openapi.py   # 빠뜨리면 tests/test_openapi.py 실패
+  cd ../app && pnpm gen:api                                     # 빠뜨리면 pnpm typecheck 실패 (check:api)
+  ```
+- `tests/test_openapi.py`는 실제 응답이 문서 모양과 다른 것도 잡는다. 앱 쪽은 바뀐 필드를 쓰는 코드가 타입 검사에서 걸린다.
+- 개발자 모드 전용 `DeepfakeResult`만 `openapi.json`에 없어 `types.ts`에 손으로 둔다.
 
 ## 확인한 것 (2026-10-26, 팀 서버 RTX 3090)
 
