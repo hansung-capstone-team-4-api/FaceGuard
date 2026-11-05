@@ -33,6 +33,9 @@ VIEWS = 4
 LR = 0.08
 CHROMA = 0.0  # >0 adds colour change capped at CHROMA x eps (YCbCr), on top of the luma field; 0 = luma only
 EYE_CAP = 1.0  # <1 limits the amplitude around the eyes and brows to this share (shading there reads as wrinkles); 1 = off
+# Placement experiments (11/5): people identify faces mostly from the brows and eyes (Sadr et al. 2003), and look at the eyes most.
+BROW_GAIN = 1.0  # >1 puts more amplitude on the eyebrows (identity-heavy, hair texture hides the change); 1 = off
+EYE_ONLY_CAP = 1.0  # <1 limits the amplitude on the eyes themselves, not the brows; 1 = off
 STEPS_GPU, STEPS_CPU = 300, 80  # CPU 40 -> 80 on 10/31: 100 held-out faces 81% -> 89% (GPU 300: 94%), laptop CPU 33 s -> 60 s
 # CPU time per step is ~90% ArcFace on the VIEWS copies (11/5, 4 threads: 4.0 s/step, 1 view 1.3 s, LPIPS ~0.1 s)
 DECOY_POOL = None  # override for experiments (list of embeddings); by default models.decoy_pool() is used — the candidate
@@ -63,6 +66,23 @@ def _eye_mask(size=112):
     for cx in (38.3, 73.5):
         cv2.ellipse(m, (int(cx), 46), (17, 13), 0, 0, 360, 1.0, -1)
     return cv2.GaussianBlur(m, (0, 0), 3)
+
+
+def _ellipses(centres, axes, size=112, blur=2.0):
+    m = np.zeros((size, size), np.float32)
+    for c in centres:
+        cv2.ellipse(m, c, axes, 0, 0, 360, 1.0, -1)
+    return cv2.GaussianBlur(m, (0, 0), blur)
+
+
+def _brow_mask():
+    """Eyebrow bands on the aligned face: ~0.38 interocular above each ArcFace-template eye."""
+    return _ellipses([(38, 38), (74, 38)], (13, 6))
+
+
+def _eye_only_mask():
+    """The eyes themselves (lids and eyeball) on the aligned face, without the brows."""
+    return _ellipses([(38, 52), (74, 51)], (11, 7))
 
 
 def posting_scale(shape, long_side):
@@ -99,6 +119,10 @@ def make_noise(original, face, strength, long_side, progress=lambda r: None, ste
     m_np = _mask() * _texture_mask(posted_clean, lm)
     if EYE_CAP < 1.0:
         m_np = m_np * (1 - (1 - EYE_CAP) * _eye_mask())
+    if BROW_GAIN != 1.0:
+        m_np = m_np * (1 + (BROW_GAIN - 1) * _brow_mask())
+    if EYE_ONLY_CAP < 1.0:
+        m_np = m_np * (1 - (1 - EYE_ONLY_CAP) * _eye_only_mask())
     mask = torch.tensor(m_np, device=dev)[None, None]
     layout = models.channels()
     feat = lambda v: F.normalize(arc((v / 127.5 - 1).contiguous(memory_format=layout)), dim=-1)
