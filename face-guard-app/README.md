@@ -230,6 +230,23 @@ git tag app-v0.1.7 && git push origin app-v0.1.7
 - 자동 빌드가 확인하는 것: 서명 검사(`codesign --verify`), 앱 안의 엔진이 켜져 `/health`에 답하는지. 실물 맥 설치·보호는 아직 아무도 안 해 봤다.
 - 설치 파일 설정(`electron-builder.yml`, `engine/packaging/`, 워크플로)을 바꾼 브랜치 푸시는 릴리스 없이 빌드·확인만 한다.
 
+## 엔진 API 문서 (OpenAPI·Swagger, 11/5)
+
+앱이 부르는 엔진 API 8개의 규약은 **`engine/openapi.json`**(OpenAPI 3.1)에 있다. 요청·응답 모양, 나올 수 있는 오류 코드와 예시, 한글 설명이 들어 있다.
+엔진 코드에서 만든다: 설명과 오류 코드는 `faceguard_engine/app.py`, 응답 모양은 `faceguard_engine/schemas.py`.
+
+| 보는 법 | 어떻게 |
+|---|---|
+| Swagger UI | 엔진을 켜고 `http://127.0.0.1:8765/docs` — API를 펼쳐 "Try it out"으로 직접 불러 볼 수 있다. 화면 파일을 CDN에서 받아 인터넷이 필요하다 |
+| ReDoc | `http://127.0.0.1:8765/redoc` — 읽기 전용 문서 |
+| 엔진 없이 | `engine/openapi.json`을 VS Code OpenAPI 확장이나 Swagger Editor로 연다 |
+
+- 흐름: `GET /health` → (모델 없으면 `POST /models/download`, `GET /models`) → `POST /inspect` → `POST /jobs/protect` → `GET /jobs/{jobId}` 반복 → `DELETE /jobs/{jobId}`.
+- 오류는 모두 `{"error": {"code", "message"}}`. 요청 형식이 틀리면 FastAPI 기본 422가 아니라 400 `BAD_REQUEST`라서, 문서에서도 422를 뺐다.
+- `POST /dev/deepfake-check`는 엔진을 `--dev-tools`로 켰을 때만 생겨서 `openapi.json`에는 없다(그때 `/docs`에는 보인다).
+- **API를 고쳤으면** `python scripts/export_openapi.py`로 `openapi.json`을 다시 만들어 같이 커밋한다. `tests/test_openapi.py`가 파일과 코드가 다르거나, 실제 응답이 문서 모양과 다르면 실패한다.
+- 앱 쪽 `app/src/shared/types.ts`는 같은 모양을 손으로 옮긴 것이다. 응답을 바꾸면 같이 고친다.
+
 ## 확인한 것 (2026-10-26, 팀 서버 RTX 3090)
 
 | 항목 | 결과 |

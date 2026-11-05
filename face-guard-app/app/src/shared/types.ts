@@ -1,4 +1,5 @@
-// main과 renderer가 함께 쓰는 계약. 엔진 API의 정본은 위키 architecture/backend.md,
+// main과 renderer가 함께 쓰는 계약. 엔진 API의 정본은 위키 architecture/backend.md(설명)와
+// engine/openapi.json(요청·응답 모양, Swagger /docs),
 // 화면·IPC의 정본은 architecture/frontend.md다. 바꾸면 위키부터 고친다.
 
 export type Strength = 'low' | 'normal' | 'high'
