@@ -22,6 +22,13 @@ def _get(name, build):
         return _cache[name]
 
 
+def channels():
+    """Memory layout arcface_torch() expects: channels-last on CPU, default on GPU."""
+    import torch
+
+    return torch.channels_last if device() == "cpu" else torch.contiguous_format
+
+
 def arcface_torch():
     """buffalo_l w600k_r50 converted with onnx2torch; input RGB in [-1, 1], output L2-normalised 512-d."""
     def build():
@@ -29,7 +36,10 @@ def arcface_torch():
         from onnx2torch import convert
 
         # a loaded model, not a path: with a path onnx2torch reopens a temp file next to the model, which fails on Windows
-        return convert(onnx.load(str(config.ARCFACE_PATH))).float().eval().requires_grad_(False).to(device())
+        model = convert(onnx.load(str(config.ARCFACE_PATH))).float().eval().requires_grad_(False).to(device())
+        # CPU (every installer): channels-last runs the convolutions ~34% faster (11/5, 4 threads: 4.05 -> 2.67 s per step);
+        # same math in a different memory order. Callers pass inputs in the same layout (channels()).
+        return model.to(memory_format=channels())
 
     return _get("arcface_torch", build)
 

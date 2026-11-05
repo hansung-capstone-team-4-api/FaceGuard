@@ -34,6 +34,7 @@ LR = 0.08
 CHROMA = 0.0  # >0 adds colour change capped at CHROMA x eps (YCbCr), on top of the luma field; 0 = luma only
 EYE_CAP = 1.0  # <1 limits the amplitude around the eyes and brows to this share (shading there reads as wrinkles); 1 = off
 STEPS_GPU, STEPS_CPU = 300, 80  # CPU 40 -> 80 on 10/31: 100 held-out faces 81% -> 89% (GPU 300: 94%), laptop CPU 33 s -> 60 s
+# CPU time per step is ~90% ArcFace on the VIEWS copies (11/5, 4 threads: 4.0 s/step, 1 view 1.3 s, LPIPS ~0.1 s)
 DECOY_POOL = None  # override for experiments (list of embeddings); by default models.decoy_pool() is used — the candidate
 # farthest from this face becomes the target (with W_AWAY 1.0: 69% -> 77% at the same LPIPS, low strength)
 
@@ -99,7 +100,8 @@ def make_noise(original, face, strength, long_side, progress=lambda r: None, ste
     if EYE_CAP < 1.0:
         m_np = m_np * (1 - (1 - EYE_CAP) * _eye_mask())
     mask = torch.tensor(m_np, device=dev)[None, None]
-    feat = lambda v: F.normalize(arc(v / 127.5 - 1), dim=-1)
+    layout = models.channels()
+    feat = lambda v: F.normalize(arc((v / 127.5 - 1).contiguous(memory_format=layout)), dim=-1)
     with torch.no_grad():
         orig = feat(x)
         names, embs = (["override"] * len(DECOY_POOL), DECOY_POOL) if DECOY_POOL is not None else (
