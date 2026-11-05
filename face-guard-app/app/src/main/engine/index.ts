@@ -1,4 +1,5 @@
-import { spawn, type ChildProcess } from 'child_process'
+import { spawn, spawnSync, type ChildProcess } from 'child_process'
+import { closeSync, existsSync, mkdirSync, openSync, renameSync } from 'fs'
 import { join } from 'path'
 import { app } from 'electron'
 import type {
@@ -6,6 +7,7 @@ import type {
   DeepfakeResult,
   EngineHealth,
   InspectResult,
+  ModelStatus,
   ProtectProgress,
   ProtectRequest,
   ProtectResult,
@@ -20,9 +22,12 @@ export const ENGINE_URL = EXTERNAL_URL ?? `http://127.0.0.1:${PORT}`
 const POLL_MS = 500
 
 let child: ChildProcess | null = null
+let stopping = false
+let restarts = 0
+const MAX_RESTARTS = 3
 
 function defaultCommand(): string {
-  // 배포판의 엔진 실행 파일은 6주차 패키징(PyInstaller) 때 만든다.
+  // 설치판: engine/packaging/build_engine.py로 만든 폴더를 electron-builder가 resources/engine에 넣는다
   if (app.isPackaged) {
     const exe = process.platform === 'win32' ? 'faceguard-engine.exe' : 'faceguard-engine'
     return join(process.resourcesPath, 'engine', exe)
@@ -31,21 +36,50 @@ function defaultCommand(): string {
   return join(app.getAppPath(), '..', 'engine', script)
 }
 
+/** 설치판 엔진 출력은 %APPDATA%\FaceGuard\logs\engine.log에 남긴다 (오류 보고용, 직전 실행은 engine-previous.log) */
+function engineLog(): number {
+  const dir = app.getPath('logs')
+  mkdirSync(dir, { recursive: true })
+  const file = join(dir, 'engine.log')
+  if (existsSync(file)) renameSync(file, join(dir, 'engine-previous.log'))
+  return openSync(file, 'w')
+}
+
 export function startEngine(): void {
   if (EXTERNAL_URL || child) return
   const cmd = process.env['FACEGUARD_ENGINE_CMD'] ?? defaultCommand()
   const args = ['--port', String(PORT)]
   if (process.env['FACEGUARD_DEV_TOOLS'] === '1') args.push('--dev-tools')
-  child = spawn(cmd, args, { stdio: 'inherit', shell: process.platform === 'win32' })
-  child.on('error', (error) => console.error('엔진을 켜지 못했습니다:', error.message))
-  child.on('exit', (code) => {
+  // windowsHide: 콘솔 없이 켠 앱(설치판·바로가기)에서 엔진용 cmd 창이 뜨지 않게 한다.
+  // .bat만 cmd로 돌린다 — 설치판 exe를 shell로 돌리면 경로의 띄어쓰기에서 잘린다
+  const log = app.isPackaged ? engineLog() : null
+  const proc = spawn(cmd, args, {
+    stdio: log === null ? 'inherit' : ['ignore', log, log],
+    shell: process.platform === 'win32' && cmd.endsWith('.bat'),
+    windowsHide: true
+  })
+  child = proc
+  if (log !== null) closeSync(log) // 엔진이 자기 핸들을 갖고 있다
+  proc.on('error', (error) => console.error('엔진을 켜지 못했습니다:', error.message))
+  proc.on('exit', (code) => {
     console.log(`엔진 종료 (code ${code})`)
-    child = null
+    if (child === proc) child = null
+    // 쓰는 도중 꺼지면(메모리 부족 등) 다시 켠다. 켜자마자 또 꺼지는 경우(포트 사용 중 등)가 돌지 않게 3번까지만
+    if (!stopping && restarts < MAX_RESTARTS) {
+      restarts++
+      setTimeout(startEngine, 1000)
+    }
   })
 }
 
 export function stopEngine(): void {
-  child?.kill()
+  stopping = true
+  if (child?.pid && process.platform === 'win32') {
+    // 개발 실행에서 child는 run_engine.bat을 돌리는 cmd.exe라서, kill()로는 그 아래 python 엔진이 남는다
+    spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true })
+  } else {
+    child?.kill()
+  }
   child = null
 }
 
@@ -84,6 +118,8 @@ interface JobState {
 
 export const engine = {
   health: () => call<EngineHealth>('GET', '/health'),
+  models: () => call<ModelStatus>('GET', '/models'),
+  downloadModels: () => call<ModelStatus>('POST', '/models/download'),
   inspect: (path: string) => call<InspectResult>('POST', '/inspect', { path }),
   deleteJob: (jobId: string) => call<unknown>('DELETE', `/jobs/${jobId}`),
   cancelJob: (jobId: string) => call<unknown>('POST', `/jobs/${jobId}/cancel`),

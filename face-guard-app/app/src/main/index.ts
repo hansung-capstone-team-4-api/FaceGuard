@@ -1,4 +1,4 @@
-import { app, shell, BrowserWindow, dialog, ipcMain } from 'electron'
+import { app, shell, BrowserWindow, dialog, ipcMain, screen } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
@@ -9,9 +9,11 @@ import { registerIpc } from './ipc'
 let mainWindow: BrowserWindow | null = null
 
 function createWindow(): void {
+  // 150% 배율 노트북은 작업 영역이 1280×680 안팎이라 1200×760이 화면 밖으로 넘친다
+  const area = screen.getPrimaryDisplay().workAreaSize
   mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 760,
+    width: Math.min(1200, area.width),
+    height: Math.min(760, area.height),
     show: false,
     title: '페이스가드',
     autoHideMenuBar: true,
@@ -46,10 +48,20 @@ function createWindow(): void {
   }
 }
 
+// 두 번 켜면 엔진이 하나 더 떠서 첫 창의 결과 파일(엔진 임시 폴더)을 지운다 — 이미 켜진 창을 앞으로 가져온다
+const firstInstance = app.requestSingleInstanceLock()
+if (!firstInstance) app.quit()
+app.on('second-instance', () => {
+  if (!mainWindow) return
+  if (mainWindow.isMinimized()) mainWindow.restore()
+  mainWindow.focus()
+})
+
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(() => {
+  if (!firstInstance) return
   // Set app user model id for windows
   electronApp.setAppUserModelId('kr.hansung.capstone.api.faceguard')
 

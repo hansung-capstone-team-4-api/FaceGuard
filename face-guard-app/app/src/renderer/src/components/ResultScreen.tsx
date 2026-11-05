@@ -13,6 +13,11 @@ interface Props {
   onSave: () => void
   onWeaker?: () => void
   onNew: () => void
+  onHome: () => void
+  /** 저장한 뒤: 저장한 파일을 탐색기·Finder에서 보인다 */
+  onOpenFolder: () => void
+  /** 갤러리에서 연 결과일 때만 있다 */
+  onBack?: () => void
   /** 개발자 모드일 때만 있다 */
   devCheck?: () => Promise<{
     result: DeepfakeResult
@@ -23,8 +28,8 @@ interface Props {
 
 // 사용 시나리오 ⑤ — 결과 확인과 차이 지표 (위키 specs/difference-metrics, specs/deepfake-check)
 export default function ResultScreen(p: Props): React.JSX.Element {
-  // 0~100: 슬라이더 왼쪽은 원본, 오른쪽은 보호 사진
-  const [split, setSplit] = useState(50)
+  // 0~100: 슬라이더를 '보호 사진' 쪽(100)으로 밀수록 보호 사진이 왼쪽부터 넓어진다. 처음엔 보호 사진 전체
+  const [split, setSplit] = useState(100)
   const [zoom, setZoom] = useState(false)
   const [dev, setDev] = useState<Awaited<ReturnType<NonNullable<Props['devCheck']>>>>(null)
   const [devBusy, setDevBusy] = useState(false)
@@ -49,7 +54,7 @@ export default function ResultScreen(p: Props): React.JSX.Element {
             className="over"
             src={p.protectedUrl}
             alt="보호 게시본"
-            style={{ clipPath: `inset(0 0 0 ${split}%)` }}
+            style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
           />
           <span className="divider" style={{ left: `${split}%` }} />
         </div>
@@ -89,17 +94,37 @@ export default function ResultScreen(p: Props): React.JSX.Element {
         <p className="muted small">
           얼굴 영역을 게시용 조건으로 바꾼 뒤 원본 게시본과 비교한 값이에요.
         </p>
-        {p.metrics.grade === 'visible' && p.onWeaker && (
+        {p.metrics.grade === 'visible' && p.onWeaker && !p.saved && (
           <p className="notice">차이가 눈에 띄어요. 강도를 낮춰 다시 처리해 보세요.</p>
         )}
+        {/* 저장하면 끝: 완료 안내와 다음 갈 곳만 보인다 */}
+        {p.saved && (
+          <p className="notice">
+            <strong>저장했어요</strong>
+            <br />
+            <span className="muted small">{p.saved}</span>
+          </p>
+        )}
         <div className="actions">
-          <button className="primary" onClick={p.onSave}>
-            저장
-          </button>
-          {p.onWeaker && <button onClick={p.onWeaker}>약하게 다시</button>}
+          {p.saved ? (
+            <button className="primary" onClick={p.onOpenFolder}>
+              저장한 폴더 열기
+            </button>
+          ) : (
+            <button className="primary" onClick={p.onSave}>
+              저장
+            </button>
+          )}
+          {p.onWeaker && !p.saved && <button onClick={p.onWeaker}>약하게 다시</button>}
           <button onClick={p.onNew}>새 사진</button>
+          {p.onBack && <button onClick={p.onBack}>갤러리로</button>}
+          <button onClick={p.onHome}>처음으로</button>
         </div>
-        {p.saved && <p className="muted small">저장함: {p.saved}</p>}
+        {p.saved && (
+          <button className="ghost small" onClick={p.onSave}>
+            다른 곳에 한 번 더 저장
+          </button>
+        )}
         {p.devCheck && (
           <div className="dev">
             <h2>딥페이크 확인 · 개발자 모드</h2>
