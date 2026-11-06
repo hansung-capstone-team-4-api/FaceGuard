@@ -25,20 +25,24 @@ STRENGTH = {
     "high": {"eps": 30.0, "target": 0.020},
 }
 TEX_FLOOR = 0.05  # share of the amplitude kept on the smoothest skin (0.1 -> 0.05 on 10/27: same protection, less shading on skin)
-LAM = 60.0  # hinge weight on LPIPS above the target
+LAM = 600.0  # hinge weight on LPIPS above the target (60 until 0.1.8; 600 with the identity mask, 여운혁 11/5)
 LAM_BASE = 0.5  # small pull toward lower LPIPS everywhere
 RES = 40  # low-resolution field size (28 -> 40 on 10/27: 40-face protection 77% -> 95% at the same LPIPS; 48/56 exceed the limit)
 W_AWAY = 1.0  # 10/27: 0.5 -> 1.0 raised the 40-face protection rate at the same LPIPS (49% -> 69%, low strength)
-VIEWS = None  # simulated posting views per step; None = 4 on GPU, 1 on CPU (11/5: 100 faces 1 view ~ 4 views, CPU 2.6x faster)
+VIEWS = 0  # simulated posting views per step; 0 = optimise on the clean aligned crop (0.1.9, 여운혁 11/5: views did not help)
 LR = 0.08
 CHROMA = 0.0  # >0 adds colour change capped at CHROMA x eps (YCbCr), on top of the luma field; 0 = luma only
 EYE_CAP = 1.0  # <1 limits the amplitude around the eyes and brows to this share (shading there reads as wrinkles); 1 = off
-# Placement experiments (11/5): people identify faces mostly from the brows and eyes (Sadr et al. 2003), and look at the eyes most.
-BROW_GAIN = 2.0  # >1 puts more amplitude on the eyebrows (identity-heavy, hair texture hides the change); 1 = off
-EYE_ONLY_CAP = 0.5  # <1 limits the amplitude on the eyes themselves, not the brows; 1 = off
-# 11/6 (0.1.8): brows x2 + eyes x0.5 with 1 view and 120 CPU steps — 100 faces 91.9% (was 88.9%), 88.9% after recompression
-# (was 85.9%), visible change around the eyes -27%; 지용 picked it from his own photos (darker brows over darker eyelids)
-STEPS_GPU, STEPS_CPU = 300, 120  # CPU 40 -> 80 (10/31) -> 120 with 1 view (11/6); GPU path keeps 4 views x 300 steps
+# 0.1.9 (11/6): 여운혁's method (PR #14, docs/team_documents/20261105) — identity mask + push away from the original only.
+# Same 100 held-out faces at 120 steps: 92% at full strength (LPIPS 0.0138 vs 0.0156 for 0.1.8), 82% when scaled down to his
+# "hard to spot side by side" judge (0.1.8: 45%). 지용 withdrew the 0.1.8 brow placement for it.
+MASK = "idsal"  # idsal = face ellipse x identity saliency (0.1.9); tex = face ellipse x texture (until 0.1.8)
+SAL_FLOOR = 0.05  # share of the amplitude kept where identity saliency is lowest
+W_DECOY = 0.0  # pull toward the virtual person; 0 = only push away from the original (0.1.9); 1 until 0.1.8
+# Placement experiments (11/5, off since 0.1.9): eyebrows x gain, eyes capped (0.1.8 used 2.0 / 0.5)
+BROW_GAIN = 1.0  # >1 puts more amplitude on the eyebrows; 1 = off
+EYE_ONLY_CAP = 1.0  # <1 limits the amplitude on the eyes themselves, not the brows; 1 = off
+STEPS_GPU, STEPS_CPU = 300, 120  # CPU 40 -> 80 (10/31) -> 120 (11/6, one ArcFace pass per step)
 # CPU time per step is ~90% ArcFace on the VIEWS copies (11/5, 4 threads: 4.0 s/step, 1 view 1.3 s, LPIPS ~0.1 s)
 DECOY_POOL = None  # override for experiments (list of embeddings); by default models.decoy_pool() is used — the candidate
 # farthest from this face becomes the target (with W_AWAY 1.0: 69% -> 77% at the same LPIPS, low strength)
@@ -103,7 +107,7 @@ def make_noise(original, face, strength, long_side, progress=lambda r: None, ste
     rng = np.random.default_rng(seed)
     cfg = STRENGTH[strength]
     steps = steps or (STEPS_GPU if dev == "cuda" else STEPS_CPU)
-    views = VIEWS or (4 if dev == "cuda" else 1)
+    views = VIEWS
     t0 = time.monotonic()
 
     s = posting_scale(original.shape, long_side)
@@ -119,14 +123,6 @@ def make_noise(original, face, strength, long_side, progress=lambda r: None, ste
     arc, lp = models.arcface_torch(), models.lpips_net()
     decoy = torch.tensor(models.decoy_embedding(), device=dev)[None]
     x = torch.tensor(x_al, dtype=torch.float32, device=dev).permute(2, 0, 1)[None]
-    m_np = _mask() * _texture_mask(posted_clean, lm)
-    if EYE_CAP < 1.0:
-        m_np = m_np * (1 - (1 - EYE_CAP) * _eye_mask())
-    if BROW_GAIN != 1.0:
-        m_np = m_np * (1 + (BROW_GAIN - 1) * _brow_mask())
-    if EYE_ONLY_CAP < 1.0:
-        m_np = m_np * (1 - (1 - EYE_ONLY_CAP) * _eye_only_mask())
-    mask = torch.tensor(m_np, device=dev)[None, None]
     layout = models.channels()
     feat = lambda v: F.normalize(arc((v / 127.5 - 1).contiguous(memory_format=layout)), dim=-1)
     with torch.no_grad():
@@ -138,6 +134,26 @@ def make_noise(original, face, strength, long_side, progress=lambda r: None, ste
             pool = F.normalize(torch.tensor(np.stack(embs), dtype=torch.float32, device=dev).reshape(len(embs), -1), dim=-1)
             pick = int(torch.argmin((pool @ orig.T).squeeze(1)))
             decoy, decoy_name = pool[pick][None], names[pick]
+
+    if MASK == "idsal":
+        # where ArcFace identity is most sensitive in this photo: SmoothGrad of the similarity to the original (16 noisy copies)
+        sal = np.zeros((112, 112), np.float32)
+        for _ in range(16):
+            xn = (x + torch.randn_like(x) * 4.0).clamp(0, 255).requires_grad_(True)
+            g, = torch.autograd.grad((feat(xn) * orig).sum(), xn)
+            sal += g.abs().sum(1)[0].detach().cpu().numpy()
+        sal = cv2.GaussianBlur(sal, (0, 0), 4.0)
+        ell = _mask()
+        m_np = ell * np.clip(sal / max(float(np.percentile(sal[ell > 0.5], 90)), 1e-12), SAL_FLOOR, 1.0)
+    else:
+        m_np = _mask() * _texture_mask(posted_clean, lm)
+    if EYE_CAP < 1.0:
+        m_np = m_np * (1 - (1 - EYE_CAP) * _eye_mask())
+    if BROW_GAIN != 1.0:
+        m_np = m_np * (1 + (BROW_GAIN - 1) * _brow_mask())
+    if EYE_ONLY_CAP < 1.0:
+        m_np = m_np * (1 - (1 - EYE_ONLY_CAP) * _eye_only_mask())
+    mask = torch.tensor(m_np.astype(np.float32), device=dev)[None, None]
 
     # Posting-scale face region (as in the quality check) and a grid mapping it into aligned space, so the
     # LPIPS budget is measured where the user looks, not on the 112x112 crop.
@@ -183,15 +199,15 @@ def make_noise(original, face, strength, long_side, progress=lambda r: None, ste
     for i in range(steps):
         d = field(param)
         v = (x + d).clamp(0, 255)
-        f = feat(torch.cat([view(v) for _ in range(views)]))
+        f = feat(torch.cat([view(v) for _ in range(views)])) if views else feat(v)
         to_decoy, to_orig = (f * decoy).sum(-1).mean(), (f * orig).sum(-1).mean()
         d_post = F.grid_sample(d, grid, mode="bilinear", padding_mode="zeros", align_corners=False)
         dist = lp((crop + d_post).clamp(0, 255) / 127.5 - 1, crop / 127.5 - 1).mean()
-        loss = -to_decoy + W_AWAY * to_orig + LAM * F.relu(dist - cfg["target"]) + LAM_BASE * dist
+        loss = -W_DECOY * to_decoy + W_AWAY * to_orig + LAM * F.relu(dist - cfg["target"]) + LAM_BASE * dist
         opt.zero_grad()
         loss.backward()
         opt.step()
-        score = float(to_decoy - W_AWAY * to_orig - LAM * max(0.0, float(dist) - cfg["target"]))
+        score = float(W_DECOY * to_decoy - W_AWAY * to_orig - LAM * max(0.0, float(dist) - cfg["target"]))
         if score > best_score:
             best_score, best = score, (d.detach(), float(to_decoy), float(to_orig), float(dist))
         progress((i + 1) / steps)
@@ -201,7 +217,7 @@ def make_noise(original, face, strength, long_side, progress=lambda r: None, ste
     a = cv2.invertAffineTransform(m_al) / s
     h, w = original.shape[:2]
     delta = cv2.warpAffine(d_al, a, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
-    info = {"backend": "optimize", "steps": steps, "views": views, "seconds": round(time.monotonic() - t0, 2), "device": dev,
+    info = {"backend": "optimize", "steps": steps, "views": views, "mask": MASK, "seconds": round(time.monotonic() - t0, 2), "device": dev,
             "eps": cfg["eps"], "lpipsTarget": cfg["target"], "decoy": decoy_name, "alignedCosToDecoy": round(best[1], 4), "alignedCosToOriginal": round(best[2], 4),
             "postedLpipsEstimate": round(best[3], 4)}
     return delta.astype(np.float32), info

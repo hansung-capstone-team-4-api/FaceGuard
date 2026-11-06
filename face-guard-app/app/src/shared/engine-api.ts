@@ -438,9 +438,14 @@ export interface components {
             steps?: number | null;
             /**
              * Views
-             * @description `optimize`: 계산 1회마다 게시를 흉내 낸 사본 수 (CPU 1, GPU 4)
+             * @description `optimize`: 계산 1회마다 게시를 흉내 낸 사본 수 (0.1.9부터 0 = 사본 없이 계산)
              */
             views?: number | null;
+            /**
+             * Mask
+             * @description `optimize`: 노이즈를 넣는 곳을 정한 방식. `idsal` = 사진마다 신원에 민감한 곳(0.1.9), `tex` = 무늬가 많은 곳(0.1.8까지)
+             */
+            mask?: string | null;
         } & {
             [key: string]: unknown;
         };
