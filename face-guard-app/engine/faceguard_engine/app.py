@@ -178,7 +178,7 @@ class ProtectBody(BaseModel):
     "MODELS_MISSING", "GENERATOR_MISSING")))
 def protect(body: ProtectBody):
     """파일만 확인하고 작업을 줄에 세운 뒤 바로 `jobId`를 돌려준다. 얼굴 찾기부터는 작업 안에서 하고, 그 오류는 `GET /jobs/{jobId}`의 `error`로 나온다.
-    사진 1장에 CPU 약 1분(80회 계산), GPU 약 20초."""
+    사진 1장에 CPU(4코어 노트북) 약 1.5분(120회 계산), GPU 약 20초."""
     _need_models()
     if noise.selected() == "onnx":
         from .noise import onnx_backend

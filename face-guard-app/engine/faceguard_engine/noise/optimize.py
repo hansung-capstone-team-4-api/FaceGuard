@@ -29,14 +29,16 @@ LAM = 60.0  # hinge weight on LPIPS above the target
 LAM_BASE = 0.5  # small pull toward lower LPIPS everywhere
 RES = 40  # low-resolution field size (28 -> 40 on 10/27: 40-face protection 77% -> 95% at the same LPIPS; 48/56 exceed the limit)
 W_AWAY = 1.0  # 10/27: 0.5 -> 1.0 raised the 40-face protection rate at the same LPIPS (49% -> 69%, low strength)
-VIEWS = 4
+VIEWS = None  # simulated posting views per step; None = 4 on GPU, 1 on CPU (11/5: 100 faces 1 view ~ 4 views, CPU 2.6x faster)
 LR = 0.08
 CHROMA = 0.0  # >0 adds colour change capped at CHROMA x eps (YCbCr), on top of the luma field; 0 = luma only
 EYE_CAP = 1.0  # <1 limits the amplitude around the eyes and brows to this share (shading there reads as wrinkles); 1 = off
 # Placement experiments (11/5): people identify faces mostly from the brows and eyes (Sadr et al. 2003), and look at the eyes most.
-BROW_GAIN = 1.0  # >1 puts more amplitude on the eyebrows (identity-heavy, hair texture hides the change); 1 = off
-EYE_ONLY_CAP = 1.0  # <1 limits the amplitude on the eyes themselves, not the brows; 1 = off
-STEPS_GPU, STEPS_CPU = 300, 80  # CPU 40 -> 80 on 10/31: 100 held-out faces 81% -> 89% (GPU 300: 94%), laptop CPU 33 s -> 60 s
+BROW_GAIN = 2.0  # >1 puts more amplitude on the eyebrows (identity-heavy, hair texture hides the change); 1 = off
+EYE_ONLY_CAP = 0.5  # <1 limits the amplitude on the eyes themselves, not the brows; 1 = off
+# 11/6 (0.1.8): brows x2 + eyes x0.5 with 1 view and 120 CPU steps — 100 faces 91.9% (was 88.9%), 88.9% after recompression
+# (was 85.9%), visible change around the eyes -27%; 지용 picked it from his own photos (darker brows over darker eyelids)
+STEPS_GPU, STEPS_CPU = 300, 120  # CPU 40 -> 80 (10/31) -> 120 with 1 view (11/6); GPU path keeps 4 views x 300 steps
 # CPU time per step is ~90% ArcFace on the VIEWS copies (11/5, 4 threads: 4.0 s/step, 1 view 1.3 s, LPIPS ~0.1 s)
 DECOY_POOL = None  # override for experiments (list of embeddings); by default models.decoy_pool() is used — the candidate
 # farthest from this face becomes the target (with W_AWAY 1.0: 69% -> 77% at the same LPIPS, low strength)
@@ -101,6 +103,7 @@ def make_noise(original, face, strength, long_side, progress=lambda r: None, ste
     rng = np.random.default_rng(seed)
     cfg = STRENGTH[strength]
     steps = steps or (STEPS_GPU if dev == "cuda" else STEPS_CPU)
+    views = VIEWS or (4 if dev == "cuda" else 1)
     t0 = time.monotonic()
 
     s = posting_scale(original.shape, long_side)
@@ -180,7 +183,7 @@ def make_noise(original, face, strength, long_side, progress=lambda r: None, ste
     for i in range(steps):
         d = field(param)
         v = (x + d).clamp(0, 255)
-        f = feat(torch.cat([view(v) for _ in range(VIEWS)]))
+        f = feat(torch.cat([view(v) for _ in range(views)]))
         to_decoy, to_orig = (f * decoy).sum(-1).mean(), (f * orig).sum(-1).mean()
         d_post = F.grid_sample(d, grid, mode="bilinear", padding_mode="zeros", align_corners=False)
         dist = lp((crop + d_post).clamp(0, 255) / 127.5 - 1, crop / 127.5 - 1).mean()
@@ -198,7 +201,7 @@ def make_noise(original, face, strength, long_side, progress=lambda r: None, ste
     a = cv2.invertAffineTransform(m_al) / s
     h, w = original.shape[:2]
     delta = cv2.warpAffine(d_al, a, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
-    info = {"backend": "optimize", "steps": steps, "seconds": round(time.monotonic() - t0, 2), "device": dev,
+    info = {"backend": "optimize", "steps": steps, "views": views, "seconds": round(time.monotonic() - t0, 2), "device": dev,
             "eps": cfg["eps"], "lpipsTarget": cfg["target"], "decoy": decoy_name, "alignedCosToDecoy": round(best[1], 4), "alignedCosToOriginal": round(best[2], 4),
             "postedLpipsEstimate": round(best[3], 4)}
     return delta.astype(np.float32), info

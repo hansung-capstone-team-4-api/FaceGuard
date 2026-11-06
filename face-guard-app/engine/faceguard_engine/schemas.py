@@ -116,7 +116,8 @@ class NoiseInfo(BaseModel):
     model_config = ConfigDict(extra="allow")
     backend: Literal["optimize", "onnx", "none"]
     seconds: float = Field(description="노이즈를 넣는 데 걸린 시간(초), 강도를 낮춰 다시 한 시간 포함")
-    steps: Optional[int] = Field(None, description="`optimize`: 사진 한 장 계산 횟수 (CPU 80, GPU 300)")
+    steps: Optional[int] = Field(None, description="`optimize`: 사진 한 장 계산 횟수 (CPU 120, GPU 300)")
+    views: Optional[int] = Field(None, description="`optimize`: 계산 1회마다 게시를 흉내 낸 사본 수 (CPU 1, GPU 4)")
 
 
 class ProtectResult(BaseModel):

@@ -98,7 +98,7 @@ export interface paths {
         /**
          * 보호 시작
          * @description 파일만 확인하고 작업을 줄에 세운 뒤 바로 `jobId`를 돌려준다. 얼굴 찾기부터는 작업 안에서 하고, 그 오류는 `GET /jobs/{jobId}`의 `error`로 나온다.
-         *     사진 1장에 CPU 약 1분(80회 계산), GPU 약 20초.
+         *     사진 1장에 CPU(4코어 노트북) 약 1.5분(120회 계산), GPU 약 20초.
          */
         post: operations["protect_jobs_protect_post"];
         delete?: never;
@@ -433,9 +433,14 @@ export interface components {
             seconds: number;
             /**
              * Steps
-             * @description `optimize`: 사진 한 장 계산 횟수 (CPU 80, GPU 300)
+             * @description `optimize`: 사진 한 장 계산 횟수 (CPU 120, GPU 300)
              */
             steps?: number | null;
+            /**
+             * Views
+             * @description `optimize`: 계산 1회마다 게시를 흉내 낸 사본 수 (CPU 1, GPU 4)
+             */
+            views?: number | null;
         } & {
             [key: string]: unknown;
         };
