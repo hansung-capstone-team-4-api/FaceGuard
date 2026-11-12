@@ -1,7 +1,8 @@
 """Models the user PC needs, fetched once from their official sources into config.MODELS_DIR (wiki specs/app-start).
 
 We never host or re-distribute them: each file comes from its publisher and is checked by SHA-256 before use.
-Developer-only models (SFace, INSwapper for the deepfake check) are not listed — copy them by hand.
+SFace and INSwapper (deepfake-check swap models) ship to every install from 0.2.2 (team decision, 11-12):
+InsightFace’s weight license is research/non-commercial use — see THIRD_PARTY_NOTICES.md before any public release.
 """
 import hashlib
 import threading
@@ -23,6 +24,13 @@ FILES = [
     {"label": "화질 측정 (AlexNet)", "path": "torch_cache/hub/checkpoints/alexnet-owt-7be5be79.pth", "bytes": 244408911,
      "url": "https://download.pytorch.org/models/alexnet-owt-7be5be79.pth",
      "sha256": "7be5be791159472b1fbf3c69796f7cb30dca7ad8466c2df70058c37116cdee02"},
+    # 딥페이크 확인(얼굴 교체) 페널용: InsightFace 가중치는 연구/비상업용 조건이다(THIRD_PARTY_NOTICES.md).
+    {"label": "딥페이크 확인용 얼굴 교체 (INSwapper)", "path": "encoders/inswapper_128.onnx", "bytes": 554253681,
+     "url": "https://github.com/deepinsight/insightface/releases/download/model-zoo/inswapper_128.onnx",
+     "sha256": "e4a3f08c753cb72d04e10aa0f7dbe3deebbf39567d4ead6dce08e98aa49e16af"},
+    {"label": "딥페이크 확인용 얼굴 인식 (SFace)", "path": "evaluation/face_recognition_sface_2021dec.onnx", "bytes": 38696353,
+     "url": "https://raw.githubusercontent.com/opencv/opencv_zoo/47534e27c9851bb1128ccc0102f1145e27f23f98/models/face_recognition_sface/face_recognition_sface_2021dec.onnx",
+     "sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79"},
 ]
 CHUNK = 1 << 20
 
