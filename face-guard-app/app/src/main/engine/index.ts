@@ -71,7 +71,9 @@ export async function startEngine(): Promise<void> {
   engineUrl = `http://127.0.0.1:${port}`
   const cmd = process.env['FACEGUARD_ENGINE_CMD'] ?? defaultCommand()
   const args = ['--port', String(port)]
-  if (process.env['FACEGUARD_DEV_TOOLS'] === '1') args.push('--dev-tools')
+  // 설치판은 바로가기 대상 끝에 --dev-tools를 붙여 켠다(시연용 딥페이크 확인, 0.2.0)
+  if (process.env['FACEGUARD_DEV_TOOLS'] === '1' || process.argv.includes('--dev-tools'))
+    args.push('--dev-tools')
   // windowsHide: 콘솔 없이 켠 앱(설치판·바로가기)에서 엔진용 cmd 창이 뜨지 않게 한다.
   // .bat만 cmd로 돌린다 — 설치판 exe를 shell로 돌리면 경로의 띄어쓰기에서 잘린다
   const log = app.isPackaged ? engineLog() : null

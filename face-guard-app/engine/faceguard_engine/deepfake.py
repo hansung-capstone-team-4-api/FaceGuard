@@ -10,8 +10,11 @@ import cv2
 import numpy as np
 from PIL import Image, ImageOps
 
-from . import faces, models
+from . import config, faces, models
 from .errors import EngineError
+
+# SFace cosine at or above this is the same person (OpenCV zoo face_recognition_sface threshold)
+SAME_PERSON = 0.363
 
 
 def _load(path, max_side=None):
@@ -24,8 +27,15 @@ def _load(path, max_side=None):
     return np.asarray(image).copy()
 
 
-def _largest(rgb):
+def _detect(rgb):
     found = faces.detect(rgb)
+    if not len(found):  # YuNet scores large close-up faces at ~1000 px below its 0.7 cut; a 512 px preview finds them
+        found = faces.detect(rgb, max_side=512)
+    return found
+
+
+def _largest(rgb):
+    found = _detect(rgb)
     if not len(found):
         raise EngineError("NO_FACE")
     return found[0]
@@ -45,6 +55,10 @@ def swap(source_rgb, target_rgb, target_face):
 
 
 def check(original_posted_path, protected_posted_path, target_path, out_root):
+    # the swap models are not in the first-run download (dev / demo only): say which files to place where
+    missing = [str(p.relative_to(config.MODELS_DIR)) for p in (config.INSWAPPER_PATH, config.SFACE_PATH) if not p.is_file()]
+    if missing:
+        raise EngineError("DEV_MODELS_MISSING", f"딥페이크 확인용 모델이 없어요: {', '.join(missing)} 를 {config.MODELS_DIR} 아래에 넣어 주세요")
     original = _load(original_posted_path)
     protected = _load(protected_posted_path)
     target = _load(target_path, max_side=1280)
@@ -53,15 +67,15 @@ def check(original_posted_path, protected_posted_path, target_path, out_root):
     out = Path(out_root) / f"dev_{uuid.uuid4().hex[:8]}"
     out.mkdir(parents=True, exist_ok=True)
     center = target_face[:2] + target_face[2:4] / 2
-    result = {"model": "INSwapper-128", "metric": "SFace 코사인 — 합성 결과와 원래 인물. 보호율이 아니다"}
+    result = {"model": "INSwapper-128", "metric": "SFace 코사인 — 합성 결과와 원래 인물. 보호율이 아니다", "threshold": SAME_PERSON}
     for name, src in (("original", original), ("protected", protected)):
         swapped = swap(src, target, target_face)
         path = out / f"swap_{name}.png"
         Image.fromarray(swapped).save(path)
-        found = faces.detect(swapped)
+        found = _detect(swapped)
         sim = None
         if len(found):
             near = min(found, key=lambda f: np.linalg.norm(f[:2] + f[2:4] / 2 - center))
             sim = round(faces.sface_cosine(faces.sface_feature(swapped, near), person), 4)
-        result[name] = {"imagePath": str(path), "similarityToPerson": sim}
+        result[name] = {"imagePath": str(path), "similarityToPerson": sim, "samePerson": None if sim is None else sim >= SAME_PERSON}
     return result

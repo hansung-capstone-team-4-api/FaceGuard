@@ -218,7 +218,7 @@ class DeepfakeBody(BaseModel):
 if config.DEV_TOOLS:
 
     @app.post("/dev/deepfake-check", tags=["개발자 모드"], summary="딥페이크 합성으로 확인", responses=ok(schemas.DeepfakeResult, errs=errors(
-        "BAD_REQUEST", "FILE_NOT_FOUND", "NO_FACE")))
+        "BAD_REQUEST", "FILE_NOT_FOUND", "NO_FACE", "DEV_MODELS_MISSING")))
     def deepfake_check(body: DeepfakeBody):
         """원본·보호 게시본의 얼굴을 각각 대상 사진에 INSwapper로 합성하고, 결과가 원래 인물과 얼마나 닮았는지 잰다.
         시연·개발용 한 장 확인이고 보호율이 아니다."""

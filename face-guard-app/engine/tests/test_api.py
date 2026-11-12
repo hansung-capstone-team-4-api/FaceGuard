@@ -172,3 +172,16 @@ def test_second_engine_exits_before_touching_temp(tmp_path):
                            text=True, timeout=60, env={**os.environ, "TMP": str(tmp_path), "TEMP": str(tmp_path),
                                                        "TMPDIR": str(tmp_path)})
     assert r.returncode == 1 and "in use" in r.stderr
+
+
+def test_deepfake_check_names_missing_models(tmp_path, monkeypatch):
+    """Dev-mode deepfake check without the swap models must say which files to place, not fail inside onnx."""
+    from faceguard_engine import config, deepfake
+    from faceguard_engine.errors import EngineError
+
+    monkeypatch.setattr(config, "MODELS_DIR", tmp_path)
+    monkeypatch.setattr(config, "INSWAPPER_PATH", tmp_path / "encoders/inswapper_128.onnx")
+    monkeypatch.setattr(config, "SFACE_PATH", tmp_path / "evaluation/face_recognition_sface_2021dec.onnx")
+    with pytest.raises(EngineError) as e:
+        deepfake.check("a.png", "b.png", "c.png", tmp_path)
+    assert e.value.code == "DEV_MODELS_MISSING" and "inswapper_128.onnx" in e.value.message

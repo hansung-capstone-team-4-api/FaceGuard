@@ -10,6 +10,7 @@ MESSAGES = {
     "FACE_TOO_SMALL": (400, "얼굴이 너무 작아요. 얼굴이 크게 나온 사진을 써 주세요"),
     "GENERATOR_MISSING": (503, "보호 모델을 다시 받아 주세요"),
     "MODELS_MISSING": (503, "처음 한 번 AI 모델을 받아야 해요"),
+    "DEV_MODELS_MISSING": (503, "딥페이크 확인용 모델이 없어요. 모델 폴더에 넣어 주세요"),
     "QUALITY_FAIL": (422, "이 사진은 화질을 지키면서 보호하기 어려워요"),
     "JOB_NOT_FOUND": (404, "작업을 찾을 수 없어요"),
     "CANCELLED": (409, "처리를 취소했어요"),

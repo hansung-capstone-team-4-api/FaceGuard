@@ -79,10 +79,18 @@ export interface DeepfakeRequest {
   targetPath: string
 }
 
+export interface SwapResult {
+  imagePath: string
+  similarityToPerson: number | null
+  /** similarityToPerson ≥ threshold → 원래 인물로 인식됨. 얼굴을 못 찾으면 null */
+  samePerson: boolean | null
+}
+
 /** 개발자 모드 전용(POST /dev/deepfake-check) — openapi.json에 없어서 손으로 쓴다. 모양은 엔진 schemas.py DeepfakeResult */
 export interface DeepfakeResult {
   model: string
   metric: string
-  original: { imagePath: string; similarityToPerson: number | null }
-  protected: { imagePath: string; similarityToPerson: number | null }
+  threshold: number
+  original: SwapResult
+  protected: SwapResult
 }

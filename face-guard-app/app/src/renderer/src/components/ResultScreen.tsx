@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { DeepfakeResult, Metrics, Strength } from '../../../shared/types'
+import type { DeepfakeResult, Metrics, Strength, SwapResult } from '../../../shared/types'
 import { GRADE_LABEL, STRENGTHS } from '../../../shared/types'
 
 interface Props {
@@ -24,6 +24,19 @@ interface Props {
     originalUrl: string
     protectedUrl: string
   } | null>
+}
+
+// 합성 결과 얼굴이 원래 인물로 인식됐는지(SFace 임계값 기준)를 한눈에 보이게 한다 — 시연용(0.2.0)
+function Verdict({ r }: { r: SwapResult }): React.JSX.Element {
+  if (r.samePerson === null || r.similarityToPerson === null) {
+    return <span className="verdict">합성 결과에서 얼굴을 찾지 못함</span>
+  }
+  return (
+    <span className={r.samePerson ? 'verdict same' : 'verdict different'}>
+      {r.samePerson ? '원래 인물로 인식됨' : '다른 사람으로 인식됨'} · 유사도{' '}
+      {r.similarityToPerson.toFixed(2)}
+    </span>
+  )
 }
 
 // 사용 시나리오 ⑤ — 결과 확인과 차이 지표 (위키 specs/difference-metrics, specs/deepfake-check)
@@ -137,18 +150,22 @@ export default function ResultScreen(p: Props): React.JSX.Element {
                   <figure>
                     <img src={dev.originalUrl} alt="원본으로 합성" />
                     <figcaption>
-                      원본으로 합성 · {dev.result.original.similarityToPerson?.toFixed(2) ?? '–'}
+                      원본 사진으로 합성
+                      <Verdict r={dev.result.original} />
                     </figcaption>
                   </figure>
                   <figure>
                     <img src={dev.protectedUrl} alt="보호 사진으로 합성" />
                     <figcaption>
-                      보호 사진으로 합성 ·{' '}
-                      {dev.result.protected.similarityToPerson?.toFixed(2) ?? '–'}
+                      보호 사진으로 합성
+                      <Verdict r={dev.result.protected} />
                     </figcaption>
                   </figure>
                 </div>
-                <p className="muted small">{dev.result.metric}</p>
+                <p className="muted small">
+                  {dev.result.model} 합성 · 얼굴 인식기(SFace) 유사도 {dev.result.threshold}{' '}
+                  이상이면 같은 사람으로 판정. 한 장 확인이며 보호율이 아니에요.
+                </p>
               </>
             )}
           </div>

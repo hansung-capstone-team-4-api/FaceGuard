@@ -151,10 +151,12 @@ class Deleted(BaseModel):
 class SwapResult(BaseModel):
     imagePath: str = Field(description="얼굴을 바꿔 만든 결과 PNG (엔진 임시 폴더)")
     similarityToPerson: Optional[float] = Field(description="결과 얼굴과 원래 인물의 SFace 코사인. 결과에서 얼굴을 못 찾으면 null")
+    samePerson: Optional[bool] = Field(description="`similarityToPerson`이 `threshold` 이상이면 true(원래 인물로 인식됨). 얼굴을 못 찾으면 null")
 
 
 class DeepfakeResult(BaseModel):
     model: str = Field(examples=["INSwapper-128"])
     metric: str = Field(description="`similarityToPerson`의 뜻")
+    threshold: float = Field(description="SFace 동일인 임계값", examples=[0.363])
     original: SwapResult = Field(description="원본 게시본으로 합성한 결과")
     protected: SwapResult = Field(description="보호 게시본으로 합성한 결과")

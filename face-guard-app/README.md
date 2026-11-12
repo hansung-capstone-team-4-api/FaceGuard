@@ -158,10 +158,17 @@ npx -y pnpm@10 build
 - **사용자 실행:** `face-guard-app\FaceGuard.vbs` 더블클릭. 터미널 창 없이 앱만 뜨고, 앱이 엔진을 숨긴 채 켜고 창을 닫으면 같이 끈다.
   모델은 `..\models`, 엔진 Python은 `..\engine-venv`를 쓴다(다르면 `FACEGUARD_MODELS_DIR`·`FACEGUARD_PYTHON`).
 - **개발할 때:** 위 두 변수와 `FACEGUARD_DEV_TOOLS=1`(딥페이크 확인 화면)을 넣고 `npx -y pnpm@10 dev`. 이때는 개발 서버 터미널이 같이 뜬다.
+- **설치판에서 딥페이크 확인 켜기 (0.2.0, 팀 내부 시연용):**
+  1. 바로가기 속성의 "대상" 끝에 ` --dev-tools`를 붙인다(맥: `open -a FaceGuard --args --dev-tools`). 환경변수 `FACEGUARD_DEV_TOOLS=1`도 된다.
+  2. 합성 모델은 첫 실행 다운로드에 없다. 모델 폴더(Windows `%LOCALAPPDATA%\FaceGuard\models`)에 직접 넣는다:
+     `encoders\inswapper_128.onnx`, `evaluation\face_recognition_sface_2021dec.onnx`. 없으면 화면에 어떤 파일을 어디에 넣을지 나온다(`DEV_MODELS_MISSING`).
+  3. 결과 화면 아래 "딥페이크 확인"에서 합성 대상 사진을 고르면, 원본·보호 사진으로 각각 합성한 결과와
+     "원래 인물로 인식됨 / 다른 사람으로 인식됨"(SFace 유사도 0.363 기준)이 나온다. 한 장 확인이고 보호율이 아니다.
+  - INSwapper는 비상업 연구용 모델이라 설치 파일에 넣지 않는다. 레몬클라우드 시연 뒤 이 기능은 뺄 수 있다.
 
 ## Windows 설치 파일 (10/29)
 
-팀 시험판: [Releases `app-v0.1.9`](https://github.com/hansung-capstone-team-4-api/deepfake-protection/releases/tag/app-v0.1.9) — Windows `.exe`, 맥 `.dmg`(macOS 12.3 이상) (비공개 저장소라 팀원만 받는다).
+팀 시험판: [Releases `app-v0.2.0`](https://github.com/hansung-capstone-team-4-api/deepfake-protection/releases/tag/app-v0.2.0) — Windows `.exe`, 맥 `.dmg`(macOS 12.3 이상) (비공개 저장소라 팀원만 받는다).
 설치 파일 하나로 깔고, 모델은 첫 실행 때 받는다. 엔진은 PyInstaller 폴더(PyTorch **CPU판**)로 묶어 앱 `resources/engine`에 넣는다.
 GPU판은 만들지 않는다(10/29 결정) — 노트북 CPU 31초로 충분하고, CUDA PyTorch를 넣으면 설치 파일이 2GB를 넘는다. 빌드는 Windows에서 한다.
 
@@ -280,6 +287,10 @@ git tag app-v0.1.9 && git push origin app-v0.1.9
   일반 노트북은 아직 안 쟀다(1~3분 예상).
 - **0.1.8(11/6) 노이즈 배치**: 눈썹×2·눈×0.5, CPU는 사본 1·120회(GPU는 사본 4·300회). 100명 보호율 91.9%(이전 88.9%), 재압축 뒤 88.9%(이전 85.9%), 눈 주변 보이는 변화 −27%, CPU 4코어 사진 1장 1.5분(이전 5.4분, channels-last 포함). 근거 `docs/NOISE_PLACEMENT_20261105.md`.
 - **0.1.9(11/6) 노이즈 방식 = 여운혁 방식**(PR #14, `docs/team_documents/20261105/README.md`): 사진마다 ArcFace 신원 민감도(SmoothGrad 16회)로 노이즈 위치를 정하고, 가상 인물로 당기지 않고 원래 인물에서만 밀어내며(`W_DECOY 0`), LPIPS 가중 600, 게시 흉내 사본 없이 계산. 0.1.8 눈썹 배치는 지용이 철회. 같은 100명·120회: 보호율 92%(0.1.8과 같음), LPIPS 0.0138(0.1.8 0.0156), 판정자 기준 '나란히 봐도 잘 모름'까지 줄이면 82%(0.1.8 45%).
+
+- **0.2.0(11/12) 딥페이크 확인 시연용 정리**: 노이즈 방식은 0.1.9 그대로. 설치판을 `--dev-tools`로 켜면 딥페이크 확인 화면이 보이고,
+  합성 결과마다 "원래 인물로 인식됨 / 다른 사람으로 인식됨"을 표시한다(엔진 응답에 `threshold`·`samePerson` 추가).
+  합성 모델이 없으면 넣을 파일을 알려 주고, 1000px 안팎의 큰 얼굴 사진에서 얼굴을 못 찾던 문제는 512px 미리보기로 한 번 더 찾아 고쳤다.
 
 ## 생성기 후보 재현 (기본 시연과 분리)
 
