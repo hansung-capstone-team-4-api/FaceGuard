@@ -37,7 +37,8 @@ class Health(BaseModel):
     engineVersion: str = Field(examples=["0.1.0"])
     device: Literal["cpu", "cuda"] = Field(description="계산 장치. 설치판은 PyTorch CPU판이라 늘 `cpu`")
     noise: NoiseStatus
-    devTools: bool = Field(description="개발자 모드(`--dev-tools`)로 켰는지. 켜면 `POST /dev/deepfake-check`가 생긴다")
+    devTools: bool = Field(description="개발자 모드(`--dev-tools`)로 켰는지. 켜면 화면에 노이즈 계산 방식이 보인다")
+    deepfakeCheck: bool = Field(description="딥페이크 확인용 합성 모델(inswapper_128, SFace)이 모델 폴더에 있어 `POST /deepfake-check`를 쓸 수 있는지")
     models: ModelsReady
 
 

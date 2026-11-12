@@ -18,7 +18,7 @@ interface Props {
   onOpenFolder: () => void
   /** 갤러리에서 연 결과일 때만 있다 */
   onBack?: () => void
-  /** 개발자 모드일 때만 있다 */
+  /** 딥페이크 확인용 합성 모델이 이 PC에 있을 때만 있다(엔진 /health의 deepfakeCheck, 0.2.1) */
   devCheck?: () => Promise<{
     result: DeepfakeResult
     originalUrl: string
@@ -140,7 +140,7 @@ export default function ResultScreen(p: Props): React.JSX.Element {
         )}
         {p.devCheck && (
           <div className="dev">
-            <h2>딥페이크 확인 · 개발자 모드</h2>
+            <h2>딥페이크 확인</h2>
             <button onClick={runDev} disabled={devBusy}>
               {devBusy ? '합성 중…' : '합성 대상 사진 고르고 합성해 보기'}
             </button>

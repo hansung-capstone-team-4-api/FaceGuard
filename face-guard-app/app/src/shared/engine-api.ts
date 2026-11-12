@@ -152,10 +152,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/deepfake-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 딥페이크 합성으로 확인
+         * @description 원본·보호 게시본의 얼굴을 각각 대상 사진에 INSwapper로 합성하고, 결과가 원래 인물과 얼마나 닮았는지 잰다.
+         *     한 장 확인이고 보호율이 아니다. 합성 모델은 첫 실행 다운로드에 없어서 `/health`의 `deepfakeCheck`가 true일 때만 쓸 수 있다(0.2.1).
+         */
+        post: operations["deepfake_check_deepfake_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** DeepfakeBody */
+        DeepfakeBody: {
+            /**
+             * Originalpostedpath
+             * @description 원본 게시본 (`result.originalPostedPath`)
+             */
+            originalPostedPath: string;
+            /**
+             * Protectedpostedpath
+             * @description 보호 게시본 (`result.postedPath`)
+             */
+            protectedPostedPath: string;
+            /**
+             * Targetpath
+             * @description 얼굴을 붙일 다른 사람 사진
+             */
+            targetPath: string;
+        };
+        /** DeepfakeResult */
+        DeepfakeResult: {
+            /**
+             * Model
+             * @example INSwapper-128
+             */
+            model: string;
+            /**
+             * Metric
+             * @description `similarityToPerson`의 뜻
+             */
+            metric: string;
+            /**
+             * Threshold
+             * @description SFace 동일인 임계값
+             * @example 0.363
+             */
+            threshold: number;
+            /** @description 원본 게시본으로 합성한 결과 */
+            original: components["schemas"]["SwapResult"];
+            /** @description 보호 게시본으로 합성한 결과 */
+            protected: components["schemas"]["SwapResult"];
+        };
         /** Deleted */
         Deleted: {
             /**
@@ -267,9 +329,14 @@ export interface components {
             noise: components["schemas"]["NoiseStatus"];
             /**
              * Devtools
-             * @description 개발자 모드(`--dev-tools`)로 켰는지. 켜면 `POST /dev/deepfake-check`가 생긴다
+             * @description 개발자 모드(`--dev-tools`)로 켰는지. 켜면 화면에 노이즈 계산 방식이 보인다
              */
             devTools: boolean;
+            /**
+             * Deepfakecheck
+             * @description 딥페이크 확인용 합성 모델(inswapper_128, SFace)이 모델 폴더에 있어 `POST /deepfake-check`를 쓸 수 있는지
+             */
+            deepfakeCheck: boolean;
             models: components["schemas"]["ModelsReady"];
         };
         /** ImageInfo */
@@ -571,6 +638,24 @@ export interface components {
             retries: number;
             noise: components["schemas"]["NoiseInfo"];
         };
+        /** SwapResult */
+        SwapResult: {
+            /**
+             * Imagepath
+             * @description 얼굴을 바꿔 만든 결과 PNG (엔진 임시 폴더)
+             */
+            imagePath: string;
+            /**
+             * Similaritytoperson
+             * @description 결과 얼굴과 원래 인물의 SFace 코사인. 결과에서 얼굴을 못 찾으면 null
+             */
+            similarityToPerson: number | null;
+            /**
+             * Sameperson
+             * @description `similarityToPerson`이 `threshold` 이상이면 true(원래 인물로 인식됨). 얼굴을 못 찾으면 null
+             */
+            samePerson: boolean | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -808,6 +893,48 @@ export interface operations {
             };
             /** @description JOB_NOT_FOUND */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    deepfake_check_deepfake_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeepfakeBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeepfakeResult"];
+                };
+            };
+            /** @description BAD_REQUEST, FILE_NOT_FOUND, NO_FACE */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description DEEPFAKE_MODELS_MISSING */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -426,7 +426,7 @@ function App(): React.JSX.Element {
             onHome={goHome}
             onOpenFolder={() => saved && window.api.showInFolder(saved)}
             devCheck={
-              health?.devTools
+              health?.deepfakeCheck
                 ? () => devCheck(job.result.originalPostedPath, job.result.postedPath)
                 : undefined
             }

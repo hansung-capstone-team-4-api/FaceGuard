@@ -120,7 +120,7 @@ def health():
     return {"status": "ok", "engineVersion": __version__, "device": models.device(),
             "noise": {"backend": backend, "generatorVersion": onnx_backend.version() if available else None,
                       "sha256": digest if available else None},
-            "devTools": config.DEV_TOOLS, "models": {"ready": model_files.ready()}}
+            "devTools": config.DEV_TOOLS, "deepfakeCheck": deepfake.available(), "models": {"ready": model_files.ready()}}
 
 
 @app.get("/models", tags=["AI 모델"], summary="모델 상태와 받기 진행", responses=ok(schemas.ModelStatus))
@@ -215,11 +215,9 @@ class DeepfakeBody(BaseModel):
     targetPath: str = Field(description="얼굴을 붙일 다른 사람 사진")
 
 
-if config.DEV_TOOLS:
-
-    @app.post("/dev/deepfake-check", tags=["개발자 모드"], summary="딥페이크 합성으로 확인", responses=ok(schemas.DeepfakeResult, errs=errors(
-        "BAD_REQUEST", "FILE_NOT_FOUND", "NO_FACE", "DEV_MODELS_MISSING")))
-    def deepfake_check(body: DeepfakeBody):
-        """원본·보호 게시본의 얼굴을 각각 대상 사진에 INSwapper로 합성하고, 결과가 원래 인물과 얼마나 닮았는지 잰다.
-        시연·개발용 한 장 확인이고 보호율이 아니다."""
-        return deepfake.check(body.originalPostedPath, body.protectedPostedPath, body.targetPath, jobs.TEMP_ROOT)
+@app.post("/deepfake-check", tags=["딥페이크 확인"], summary="딥페이크 합성으로 확인", responses=ok(schemas.DeepfakeResult, errs=errors(
+    "BAD_REQUEST", "FILE_NOT_FOUND", "NO_FACE", "DEEPFAKE_MODELS_MISSING")))
+def deepfake_check(body: DeepfakeBody):
+    """원본·보호 게시본의 얼굴을 각각 대상 사진에 INSwapper로 합성하고, 결과가 원래 인물과 얼마나 닮았는지 잰다.
+    한 장 확인이고 보호율이 아니다. 합성 모델은 첫 실행 다운로드에 없어서 `/health`의 `deepfakeCheck`가 true일 때만 쓸 수 있다(0.2.1)."""
+    return deepfake.check(body.originalPostedPath, body.protectedPostedPath, body.targetPath, jobs.TEMP_ROOT)

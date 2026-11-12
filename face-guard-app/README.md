@@ -158,17 +158,16 @@ npx -y pnpm@10 build
 - **사용자 실행:** `face-guard-app\FaceGuard.vbs` 더블클릭. 터미널 창 없이 앱만 뜨고, 앱이 엔진을 숨긴 채 켜고 창을 닫으면 같이 끈다.
   모델은 `..\models`, 엔진 Python은 `..\engine-venv`를 쓴다(다르면 `FACEGUARD_MODELS_DIR`·`FACEGUARD_PYTHON`).
 - **개발할 때:** 위 두 변수와 `FACEGUARD_DEV_TOOLS=1`(딥페이크 확인 화면)을 넣고 `npx -y pnpm@10 dev`. 이때는 개발 서버 터미널이 같이 뜬다.
-- **설치판에서 딥페이크 확인 켜기 (0.2.0, 팀 내부 시연용):**
-  1. 바로가기 속성의 "대상" 끝에 ` --dev-tools`를 붙인다(맥: `open -a FaceGuard --args --dev-tools`). 환경변수 `FACEGUARD_DEV_TOOLS=1`도 된다.
-  2. 합성 모델은 첫 실행 다운로드에 없다. 모델 폴더(Windows `%LOCALAPPDATA%\FaceGuard\models`)에 직접 넣는다:
-     `encoders\inswapper_128.onnx`, `evaluation\face_recognition_sface_2021dec.onnx`. 없으면 화면에 어떤 파일을 어디에 넣을지 나온다(`DEV_MODELS_MISSING`).
-  3. 결과 화면 아래 "딥페이크 확인"에서 합성 대상 사진을 고르면, 원본·보호 사진으로 각각 합성한 결과와
+- **딥페이크 확인 (0.2.1부터 개발자 모드 없이, 팀 내부 시연용):**
+  1. 합성 모델은 첫 실행 다운로드에 없다. 모델 폴더(Windows `%LOCALAPPDATA%\FaceGuard\models`)에 직접 넣는다:
+     `encoders\inswapper_128.onnx`, `evaluation\face_recognition_sface_2021dec.onnx`. 두 파일이 있으면 엔진 `/health`의 `deepfakeCheck`가 true가 되고 화면이 나타난다.
+  2. 결과 화면 아래 "딥페이크 확인"에서 합성 대상 사진을 고르면, 원본·보호 사진으로 각각 합성한 결과와
      "원래 인물로 인식됨 / 다른 사람으로 인식됨"(SFace 유사도 0.363 기준)이 나온다. 한 장 확인이고 보호율이 아니다.
   - INSwapper는 비상업 연구용 모델이라 설치 파일에 넣지 않는다. 레몬클라우드 시연 뒤 이 기능은 뺄 수 있다.
 
 ## Windows 설치 파일 (10/29)
 
-팀 시험판: [Releases `app-v0.2.0`](https://github.com/hansung-capstone-team-4-api/deepfake-protection/releases/tag/app-v0.2.0) — Windows `.exe`, 맥 `.dmg`(macOS 12.3 이상) (비공개 저장소라 팀원만 받는다).
+팀 시험판: [Releases `app-v0.2.0`](https://github.com/hansung-capstone-team-4-api/deepfake-protection/releases/tag/app-v0.2.1) — Windows `.exe`, 맥 `.dmg`(macOS 12.3 이상) (비공개 저장소라 팀원만 받는다).
 설치 파일 하나로 깔고, 모델은 첫 실행 때 받는다. 엔진은 PyInstaller 폴더(PyTorch **CPU판**)로 묶어 앱 `resources/engine`에 넣는다.
 GPU판은 만들지 않는다(10/29 결정) — 노트북 CPU 31초로 충분하고, CUDA PyTorch를 넣으면 설치 파일이 2GB를 넘는다. 빌드는 Windows에서 한다.
 
@@ -250,7 +249,7 @@ git tag app-v0.1.9 && git push origin app-v0.1.9
 
 - 흐름: `GET /health` → (모델 없으면 `POST /models/download`, `GET /models`) → `POST /inspect` → `POST /jobs/protect` → `GET /jobs/{jobId}` 반복 → `DELETE /jobs/{jobId}`.
 - 오류는 모두 `{"error": {"code", "message"}}`. 요청 형식이 틀리면 FastAPI 기본 422가 아니라 400 `BAD_REQUEST`라서, 문서에서도 422를 뺐다.
-- `POST /dev/deepfake-check`는 엔진을 `--dev-tools`로 켰을 때만 생겨서 `openapi.json`에는 없다(그때 `/docs`에는 보인다).
+- `POST /deepfake-check`(0.2.1)는 늘 있지만, 합성 모델 두 파일이 없으면 `DEEPFAKE_MODELS_MISSING`(503)을 돌려준다. 있는지는 `/health`의 `deepfakeCheck`로 안다.
 - **규약은 한 곳(엔진 코드)에서 흘러간다**: `schemas.py`·`app.py` → `engine/openapi.json` → 앱 타입 `app/src/shared/engine-api.ts`(자동 생성) → `types.ts`가 가져다 씀.
 - **API를 고쳤으면** 두 줄을 돌려 같이 커밋한다. 빠뜨리면 검사가 잡는다.
   ```bash
@@ -258,7 +257,7 @@ git tag app-v0.1.9 && git push origin app-v0.1.9
   cd ../app && pnpm gen:api                                     # 빠뜨리면 pnpm typecheck 실패 (check:api)
   ```
 - `tests/test_openapi.py`는 실제 응답이 문서 모양과 다른 것도 잡는다. 앱 쪽은 바뀐 필드를 쓰는 코드가 타입 검사에서 걸린다.
-- 개발자 모드 전용 `DeepfakeResult`만 `openapi.json`에 없어 `types.ts`에 손으로 둔다.
+- `DeepfakeResult`는 0.2.1부터 `openapi.json`에도 있다. `types.ts`의 손으로 쓴 정의는 같은 모양이다.
 
 ## 확인한 것 (2026-10-26, 팀 서버 RTX 3090)
 
@@ -291,6 +290,8 @@ git tag app-v0.1.9 && git push origin app-v0.1.9
 - **0.2.0(11/12) 딥페이크 확인 시연용 정리**: 노이즈 방식은 0.1.9 그대로. 설치판을 `--dev-tools`로 켜면 딥페이크 확인 화면이 보이고,
   합성 결과마다 "원래 인물로 인식됨 / 다른 사람으로 인식됨"을 표시한다(엔진 응답에 `threshold`·`samePerson` 추가).
   합성 모델이 없으면 넣을 파일을 알려 주고, 1000px 안팎의 큰 얼굴 사진에서 얼굴을 못 찾던 문제는 512px 미리보기로 한 번 더 찾아 고쳤다.
+- **0.2.1(11/12) 딥페이크 확인을 일반 화면으로**: `--dev-tools` 없이, 합성 모델 두 파일이 모델 폴더에 있으면 결과 화면에 딥페이크 확인이 보인다.
+  엔진 경로 `POST /dev/deepfake-check` → `POST /deepfake-check`(이제 `openapi.json`에 있다), 오류 코드 `DEEPFAKE_MODELS_MISSING`.
 
 ## 생성기 후보 재현 (기본 시연과 분리)
 

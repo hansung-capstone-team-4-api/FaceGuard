@@ -1,4 +1,4 @@
-"""Developer-mode deepfake check: INSwapper-128 swap of the original and protected posted faces.
+"""Deepfake check (shown when the swap models are present, 0.2.1): INSwapper-128 swap of the original and protected posted faces.
 
 Swap pipeline follows deepfake-protection scripts/run_inswapper_test.py. Similarity is the SFace
 cosine between each swap result and the original person — a similarity, not a protection rate.
@@ -54,11 +54,16 @@ def swap(source_rgb, target_rgb, target_face):
     return faces.paste_back(target_rgb, fake, matrix)
 
 
+def available():
+    """Both swap-check models are in the models folder (they are not part of the first-run download)."""
+    return config.INSWAPPER_PATH.is_file() and config.SFACE_PATH.is_file()
+
+
 def check(original_posted_path, protected_posted_path, target_path, out_root):
     # the swap models are not in the first-run download (dev / demo only): say which files to place where
     missing = [str(p.relative_to(config.MODELS_DIR)) for p in (config.INSWAPPER_PATH, config.SFACE_PATH) if not p.is_file()]
     if missing:
-        raise EngineError("DEV_MODELS_MISSING", f"딥페이크 확인용 모델이 없어요: {', '.join(missing)} 를 {config.MODELS_DIR} 아래에 넣어 주세요")
+        raise EngineError("DEEPFAKE_MODELS_MISSING", f"딥페이크 확인용 모델이 없어요: {', '.join(missing)} 를 {config.MODELS_DIR} 아래에 넣어 주세요")
     original = _load(original_posted_path)
     protected = _load(protected_posted_path)
     target = _load(target_path, max_side=1280)

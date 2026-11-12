@@ -147,7 +147,7 @@ export const engine = {
   inspect: (path: string) => call<InspectResult>('POST', '/inspect', { path }),
   deleteJob: (jobId: string) => call<unknown>('DELETE', `/jobs/${jobId}`),
   cancelJob: (jobId: string) => call<unknown>('POST', `/jobs/${jobId}/cancel`),
-  deepfakeCheck: (req: DeepfakeRequest) => call<DeepfakeResult>('POST', '/dev/deepfake-check', req),
+  deepfakeCheck: (req: DeepfakeRequest) => call<DeepfakeResult>('POST', '/deepfake-check', req),
 
   /** 작업을 넣고 끝날 때까지 상태를 물어 진행·결과를 알린다. 반환값은 jobId */
   async protect(

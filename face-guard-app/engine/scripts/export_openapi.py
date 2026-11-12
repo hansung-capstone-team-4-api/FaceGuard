@@ -1,4 +1,4 @@
-"""Write engine/openapi.json from the FastAPI app (what Swagger UI at /docs shows, without the dev-tools route).
+"""Write engine/openapi.json from the FastAPI app (what Swagger UI at /docs shows).
 
     python scripts/export_openapi.py        # from face-guard-app/engine
 tests/test_openapi.py fails when the committed file differs from the code.

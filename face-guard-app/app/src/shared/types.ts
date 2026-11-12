@@ -86,7 +86,7 @@ export interface SwapResult {
   samePerson: boolean | null
 }
 
-/** 개발자 모드 전용(POST /dev/deepfake-check) — openapi.json에 없어서 손으로 쓴다. 모양은 엔진 schemas.py DeepfakeResult */
+/** POST /deepfake-check 응답. 모양은 엔진 schemas.py DeepfakeResult (engine-api.ts에도 생성된다) */
 export interface DeepfakeResult {
   model: string
   metric: string

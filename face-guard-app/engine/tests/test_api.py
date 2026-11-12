@@ -98,8 +98,8 @@ def test_unknown_job():
     assert err(client.get("/jobs/j_missing")) == (404, "JOB_NOT_FOUND")
 
 
-def test_dev_tools_off():
-    assert client.post("/dev/deepfake-check", json={}).status_code == 404
+def test_deepfake_check_rejects_bad_body():
+    assert err(client.post("/deepfake-check", json={})) == (400, "BAD_REQUEST")
 
 
 @pytest.mark.parametrize("strength", ["low", "normal", "high"])
@@ -175,13 +175,14 @@ def test_second_engine_exits_before_touching_temp(tmp_path):
 
 
 def test_deepfake_check_names_missing_models(tmp_path, monkeypatch):
-    """Dev-mode deepfake check without the swap models must say which files to place, not fail inside onnx."""
+    """Deepfake check without the swap models must say which files to place, not fail inside onnx."""
     from faceguard_engine import config, deepfake
     from faceguard_engine.errors import EngineError
 
     monkeypatch.setattr(config, "MODELS_DIR", tmp_path)
     monkeypatch.setattr(config, "INSWAPPER_PATH", tmp_path / "encoders/inswapper_128.onnx")
     monkeypatch.setattr(config, "SFACE_PATH", tmp_path / "evaluation/face_recognition_sface_2021dec.onnx")
+    assert not deepfake.available()
     with pytest.raises(EngineError) as e:
         deepfake.check("a.png", "b.png", "c.png", tmp_path)
-    assert e.value.code == "DEV_MODELS_MISSING" and "inswapper_128.onnx" in e.value.message
+    assert e.value.code == "DEEPFAKE_MODELS_MISSING" and "inswapper_128.onnx" in e.value.message
