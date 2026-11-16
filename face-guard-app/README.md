@@ -167,7 +167,7 @@ npx -y pnpm@10 build
 
 ## Windows 설치 파일 (10/29)
 
-팀 시험판: [Releases `app-v0.2.0`](https://github.com/hansung-capstone-team-4-api/deepfake-protection/releases/tag/app-v0.2.1) — Windows `.exe`, 맥 `.dmg`(macOS 12.3 이상) (비공개 저장소라 팀원만 받는다).
+팀 시험판: [Releases `app-v0.2.3`](https://github.com/hansung-capstone-team-4-api/deepfake-protection/releases/tag/app-v0.2.3) — Windows `.exe`, 맥 `.dmg`(macOS 12.3 이상) (비공개 저장소라 팀원만 받는다).
 설치 파일 하나로 깔고, 모델은 첫 실행 때 받는다. 엔진은 PyInstaller 폴더(PyTorch **CPU판**)로 묶어 앱 `resources/engine`에 넣는다.
 GPU판은 만들지 않는다(10/29 결정) — 노트북 CPU 31초로 충분하고, CUDA PyTorch를 넣으면 설치 파일이 2GB를 넘는다. 빌드는 Windows에서 한다.
 
@@ -292,6 +292,8 @@ git tag app-v0.1.9 && git push origin app-v0.1.9
   합성 모델이 없으면 넣을 파일을 알려 주고, 1000px 안팎의 큰 얼굴 사진에서 얼굴을 못 찾던 문제는 512px 미리보기로 한 번 더 찾아 고쳤다.
 - **0.2.1(11/12) 딥페이크 확인을 일반 화면으로**: `--dev-tools` 없이, 합성 모델 두 파일이 모델 폴더에 있으면 결과 화면에 딥페이크 확인이 보인다.
   엔진 경로 `POST /dev/deepfake-check` → `POST /deepfake-check`(이제 `openapi.json`에 있다), 오류 코드 `DEEPFAKE_MODELS_MISSING`.
+- **0.2.2(11/12, 초안만)·0.2.3(11/16) 합성 모델도 첫 실행 때 받기**(팀 결정 11-12): INSwapper·SFace를 모든 설치판이 받는다. 0.2.2는 SFace 주소가
+  `raw.githubusercontent.com`(Git LFS 포인터 133바이트)이라 첫 실행 받기가 실패해 공개하지 않았고, 0.2.3에서 `github.com/.../raw/` 주소로 고쳤다.
 
 ## 생성기 후보 재현 (기본 시연과 분리)
 

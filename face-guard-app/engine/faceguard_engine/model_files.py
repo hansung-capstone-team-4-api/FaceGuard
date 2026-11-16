@@ -29,7 +29,8 @@ FILES = [
      "url": "https://github.com/deepinsight/insightface/releases/download/model-zoo/inswapper_128.onnx",
      "sha256": "e4a3f08c753cb72d04e10aa0f7dbe3deebbf39567d4ead6dce08e98aa49e16af"},
     {"label": "딥페이크 확인용 얼굴 인식 (SFace)", "path": "evaluation/face_recognition_sface_2021dec.onnx", "bytes": 38696353,
-     "url": "https://raw.githubusercontent.com/opencv/opencv_zoo/47534e27c9851bb1128ccc0102f1145e27f23f98/models/face_recognition_sface/face_recognition_sface_2021dec.onnx",
+     # raw.githubusercontent.com serves the Git LFS pointer (133 bytes); github.com/.../raw/ redirects to the real file
+     "url": "https://github.com/opencv/opencv_zoo/raw/47534e27c9851bb1128ccc0102f1145e27f23f98/models/face_recognition_sface/face_recognition_sface_2021dec.onnx",
      "sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79"},
 ]
 CHUNK = 1 << 20

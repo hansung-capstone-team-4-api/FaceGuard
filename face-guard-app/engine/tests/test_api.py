@@ -186,3 +186,10 @@ def test_deepfake_check_names_missing_models(tmp_path, monkeypatch):
     with pytest.raises(EngineError) as e:
         deepfake.check("a.png", "b.png", "c.png", tmp_path)
     assert e.value.code == "DEEPFAKE_MODELS_MISSING" and "inswapper_128.onnx" in e.value.message
+
+
+def test_model_urls_are_not_lfs_pointers():
+    """raw.githubusercontent.com returns the Git LFS pointer (133 bytes) for opencv_zoo models: 0.2.2's SFace download failed."""
+    from faceguard_engine import model_files
+
+    assert not [f["label"] for f in model_files.FILES if "raw.githubusercontent.com" in f["url"]]
