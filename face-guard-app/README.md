@@ -43,6 +43,19 @@
   Windows에서 고친 것: ArcFace 변환 때 onnx2torch가 임시 파일을 다시 열다 막히던 문제(모델을 메모리로 읽어 넘긴다),
   앱을 닫아도 python 엔진이 남던 문제(`taskkill /T`로 엔진까지 끈다), 점검 스크립트의 글꼴 경로·UTF-8 저장,
   `.bat`·`.cmd` 줄바꿈(LF였던 `run_engine.bat`이 한글 주석 때문에 `'?'은(는) 명령이 아닙니다`를 냈다 — `.gitattributes`로 CRLF 고정).
+- **설치판 CPU 단계 40 → 80 (10/31):** 설치판은 CPU만 써서 40단계로 돌았고 보호율이 GPU(300단계)보다 낮았다.
+  처음 보는 얼굴 100명(약, `out/20261031_steps*`, GPU에서 단계만 바꿈 — 40단계 GPU 81%가 10/28 CPU 82%와 같고 같은 19장 중 18장 판정 일치):
+
+  | 단계 | 보호율 (99명) | 노트북 CPU 1장 (팀 사진) |
+  |---:|---:|---:|
+  | 40 | 80.8% | 31~34초 |
+  | **80** | **88.9%** | **60초** |
+  | 120 | 90.9% | 87초 |
+  | 160 | 91.9% | 115초 |
+  | 300 (GPU 기본) | 93.9% | — |
+
+  LPIPS는 모두 0.015~0.016, 100장 모두 "거의 같음". 40 → 80에서 가장 크게 오르고 그 뒤는 30초당 1~2명이라 80으로 정했다(지용).
+  앱 안내 문구는 "CPU 사용 (사진 1장 1~3분)".
 
 ## 인계 확인 및 후속 작업 (2026-10-26)
 
@@ -122,9 +135,12 @@ FACEGUARD_ENGINE_URL=http://127.0.0.1:8765 UI_SMOKE_PHOTO=<사진> UI_SMOKE_TARG
 
 ## 실행 (Windows 노트북)
 
-모델 파일은 저장소에 없다. 팀 서버나 vi004의 `models/`에서 아래 5개를 같은 폴더 구조로 받는다:
-`evaluation/face_detection_yunet_2023mar.onnx`, `evaluation/face_recognition_sface_2021dec.onnx`,
-`encoders/buffalo_l_w600k_r50.onnx`, `encoders/inswapper_128.onnx`, `torch_cache/hub/checkpoints/alexnet-owt-7be5be79.pth`.
+**모델은 첫 실행 때 앱이 받는다.** 모델 폴더(`FACEGUARD_MODELS_DIR`)가 비어 있으면 시작 화면에 "모델 받기"(약 530MB)가 뜨고,
+YuNet(OpenCV Zoo)·ArcFace(InsightFace `buffalo_l.zip`)·AlexNet(PyTorch)을 공식 배포처에서 받아 SHA-256을 확인한다
+(`engine/faceguard_engine/model_files.py`, `GET /models`·`POST /models/download`). 우리가 모델을 올리거나 재배포하지 않는다.
+10/29 노트북: 533MB 15초, 받은 모델로 팀 사진 보호 16초 · LPIPS 0.016.
+딥페이크 확인(개발자 모드)에 쓰는 `evaluation/face_recognition_sface_2021dec.onnx`·`encoders/inswapper_128.onnx`는 받지 않으니
+개발 PC에는 팀 서버나 vi004의 `models/`에서 같은 폴더 구조로 복사한다.
 `engine/requirements.txt`의 torch 2.4는 RTX 50 계열을 못 쓰므로 노트북에서는 CUDA 12.8 torch를 깐다.
 
 ```bat
@@ -133,14 +149,115 @@ uv venv engine-venv --python 3.12
 uv pip install --python engine-venv\Scripts\python.exe torch torchvision --index-url https://download.pytorch.org/whl/cu128
 uv pip install --python engine-venv\Scripts\python.exe fastapi==0.162.0 uvicorn==0.54.0 numpy==1.26.4 opencv-python pillow==12.3.0 scikit-image==0.26.0 onnx onnxruntime onnx2torch lpips
 
-:: 2) 앱 — 앱이 엔진을 켜고, 창을 닫으면 엔진도 끈다
-set FACEGUARD_MODELS_DIR=<models 폴더>
-set FACEGUARD_PYTHON=<engine-venv>\Scripts\python.exe
-set FACEGUARD_DEV_TOOLS=1
+:: 2) 앱 빌드 (한 번)
 cd face-guard-app\app
 npx -y pnpm@10 install
-npx -y pnpm@10 dev
+npx -y pnpm@10 build
 ```
+
+- **사용자 실행:** `face-guard-app\FaceGuard.vbs` 더블클릭. 터미널 창 없이 앱만 뜨고, 앱이 엔진을 숨긴 채 켜고 창을 닫으면 같이 끈다.
+  모델은 `..\models`, 엔진 Python은 `..\engine-venv`를 쓴다(다르면 `FACEGUARD_MODELS_DIR`·`FACEGUARD_PYTHON`).
+- **개발할 때:** 위 두 변수와 `FACEGUARD_DEV_TOOLS=1`(딥페이크 확인 화면)을 넣고 `npx -y pnpm@10 dev`. 이때는 개발 서버 터미널이 같이 뜬다.
+- **딥페이크 확인 (0.2.1부터 개발자 모드 없이, 팀 내부 시연용):**
+  1. 합성 모델은 첫 실행 다운로드에 없다. 모델 폴더(Windows `%LOCALAPPDATA%\FaceGuard\models`)에 직접 넣는다:
+     `encoders\inswapper_128.onnx`, `evaluation\face_recognition_sface_2021dec.onnx`. 두 파일이 있으면 엔진 `/health`의 `deepfakeCheck`가 true가 되고 화면이 나타난다.
+  2. 결과 화면 아래 "딥페이크 확인"에서 합성 대상 사진을 고르면, 원본·보호 사진으로 각각 합성한 결과와
+     "원래 인물로 인식됨 / 다른 사람으로 인식됨"(SFace 유사도 0.363 기준)이 나온다. 한 장 확인이고 보호율이 아니다.
+  - INSwapper는 비상업 연구용 모델이라 설치 파일에 넣지 않는다. 레몬클라우드 시연 뒤 이 기능은 뺄 수 있다.
+
+## Windows 설치 파일 (10/29)
+
+팀 시험판: [Releases `app-v0.2.3`](https://github.com/hansung-capstone-team-4-api/deepfake-protection/releases/tag/app-v0.2.3) — Windows `.exe`, 맥 `.dmg`(macOS 12.3 이상) (비공개 저장소라 팀원만 받는다).
+설치 파일 하나로 깔고, 모델은 첫 실행 때 받는다. 엔진은 PyInstaller 폴더(PyTorch **CPU판**)로 묶어 앱 `resources/engine`에 넣는다.
+GPU판은 만들지 않는다(10/29 결정) — 노트북 CPU 31초로 충분하고, CUDA PyTorch를 넣으면 설치 파일이 2GB를 넘는다. 빌드는 Windows에서 한다.
+
+```bat
+:: 1) 엔진 실행 파일 -> engine\dist\faceguard-engine\faceguard-engine.exe (약 680MB)
+cd face-guard-app\engine
+uv venv build-venv --python 3.12
+uv pip install --python build-venv\Scripts\python.exe --index-strategy unsafe-best-match -r packaging\requirements-cpu.txt
+build-venv\Scripts\python.exe packaging\build_engine.py
+
+:: 2) 설치 파일 -> app\dist\FaceGuard-Setup-<버전>.exe
+cd ..\app
+npx -y pnpm@10 install
+npx -y pnpm@10 dist:win
+```
+
+**자동 빌드:** `app-v<버전>` 태그를 올리면 GitHub Actions(`.github/workflows/app-installers.yml`)가 Windows와 맥에서 위 두 단계를 돌려
+두 설치 파일을 **초안** 릴리스 하나에 올린다(약 20~30분). 태그는 `app/package.json`의 `version`과 같아야 한다.
+초안은 팀원에게 안 보이니, 설치 시험을 마친 뒤 릴리스 화면에서 공개한다. 고칠 것을 모아 한 판으로 낸다.
+
+```bash
+git tag app-v0.1.9 && git push origin app-v0.1.9
+```
+
+- 사용자별 설치(관리자 권한 없음): `%LOCALAPPDATA%\Programs\FaceGuard`, 바탕화면·시작 메뉴에 "페이스가드".
+- 모델은 `%LOCALAPPDATA%\FaceGuard\models`, 갤러리는 `%APPDATA%\FaceGuard\gallery`에 둔다.
+- 코드 서명이 없어 인터넷에서 받은 설치 파일은 SmartScreen 경고가 뜬다("추가 정보 → 실행").
+- 삭제하면 설치 폴더·바로가기와 함께 받은 모델·설치 파일 사본(`%LOCALAPPDATA%\faceguard-updater`)·엔진 임시 폴더도 지운다(`app/resources/installer.nsh`, 업데이트 설치 때는 안 지움). 갤러리(`%APPDATA%\FaceGuard`)는 사용자 사진이라 남긴다.
+- 엔진 출력은 `%APPDATA%\FaceGuard\logs\engine.log`(직전 실행은 `engine-previous.log`)에 남는다. 오류 보고 때 이 파일과 화면 오른쪽 위의 버전을 받는다.
+- 사진은 열기·끌어다 놓기·붙여 넣기(Ctrl+V, 맥 ⌘V)로 넣는다(11/4). 탐색기에서 복사한 파일은 그 파일을 열고, 캡처·"이미지 복사" 같은 그림은 `%TEMP%\faceguard-paste`에 PNG로 만들어 연다(앱을 켤 때 지운다).
+- 저장하면 "저장했어요"와 함께 [저장한 폴더 열기]·[새 사진]·[처음으로]를 보인다(11/4). 위쪽 "페이스가드" 제목과 사진 확인·결과 화면의 "처음으로"는 처음 화면으로 간다.
+  저장하지 않은 결과를 두고 새 사진·갤러리·처음으로 가면 "저장하지 않은 결과가 사라져요"를 한 번 묻는다. 처리 중에는 제목·갤러리 버튼을 막는다.
+- 결과 화면 비교 슬라이더는 "보호 사진" 쪽으로 밀수록 보호 사진이 넓어진다. 처음엔 보호 사진 전체를 보인다(11/4, 전에는 반대로 움직였다).
+- HEIC(아이폰 사진)도 연다. 엔진이 `pi-heif`(읽기 전용, libheif·libde265)로 읽고, 앱 창에는 엔진이 만든 JPEG 사본(`/inspect`의 `previewPath`)을 보인다. 결과는 JPG로 저장한다.
+- 앱 아이콘(`app/resources/icon.png`)은 임시 그림이다 — 방패 안의 사람.
+- 엔진이 쓰는 도중 꺼지면 앱이 1초 뒤 다시 켠다(3번까지). 그동안 상단에 "엔진 다시 켜는 중"을 보인다.
+- 저장하지 않고 결과를 떠나면(새 사진·다시 처리·갤러리) 엔진 작업 파일을 바로 지운다. 저장한 결과는 갤러리 사본을 쓴다.
+- 엔진은 켤 때 지난 실행의 임시 사진(`%TEMP%\faceguard`)을 지운다 — Windows에서는 앱이 엔진을 강제로 끄므로 끌 때 정리가 안 돈다.
+
+10/29 노트북 확인 (모델 폴더가 빈 상태에서 시작):
+
+| 단계 | 결과 |
+|---|---|
+| 설치 파일 | 290MB, 조용한 설치(`/S`) 24초, 설치 후 1,001MB |
+| 두 번 실행 | 창 1개·엔진 1개, 먼저 켠 창의 임시 파일 그대로 |
+| 엔진 강제 종료 | 3초 만에 다시 켜지고 이어서 보호 정상 |
+| 앱 실행 | 엔진 준비 7초, 앱 창만 뜨고 터미널 창 없음 |
+| 첫 실행 모델 받기 | 533MB 16초 |
+| 보호 (팀 사진, 약, CPU) | 31초, LPIPS 0.016 "거의 같음" |
+| 앱 닫기 | 앱·엔진 프로세스 0개 |
+| 삭제 | 설치 폴더·바로가기·모델·설치 파일 사본·임시 폴더 지워짐, 갤러리 폴더만 남음 |
+| 한글 경로 (사용자 폴더·설치 폴더·사진 이름) | 모델 받기 12초, 보호 31초 · LPIPS 0.016 — 얼굴 찾기 모델(YuNet)을 경로 대신 메모리로 읽게 고친 뒤 |
+
+## 맥 설치 파일 (11/4)
+
+팀 시험판용 `FaceGuard-<버전>-mac-arm64.dmg`. **M1 이후(애플 실리콘) 맥만** 된다 — PyTorch가 인텔 맥 판을 내지 않는다.
+**macOS 12.3(Monterey) 이상**(11/4 0.1.7부터; 0.1.6은 14 이상이라 13 이하 맥에서 엔진이 켜지지 않았다). 앱 틀(Electron 39)이 12, scipy·torchvision 맥 12용 판이 12.3·12.1이 하한이고,
+맥만 onnxruntime 1.19.2·opencv 4.10·onnx 1.22로 낮추고 macOS 12용 휠만 받아 묶는다. `engine/packaging/check_macos.py`가 앱 안 모든 실행 파일의 최소 버전과 모델 실행을 확인한다.
+빌드는 GitHub Actions 맥에서만 한다(같은 워크플로, 태그 하나에 Windows와 함께). 엔진은 맥에서도 CPU로 돈다(120회).
+
+- **처음 열 때 한 번:** 유료 애플 서명 없이 무료 자체 서명(ad-hoc)만 했다. dmg를 열어 페이스가드를 응용 프로그램 폴더로 끌어 넣고 실행하면 맥이 막는다 →
+  시스템 설정 → 개인정보 보호 및 보안 → 아래쪽 "그래도 열기" → 암호 입력. 그다음부터는 그냥 열린다(새 버전마다 한 번).
+- 모델·갤러리는 `~/Library/Application Support/FaceGuard`(`models`, `gallery`), 엔진 로그는 `~/Library/Logs/FaceGuard/engine.log`.
+- 삭제는 응용 프로그램에서 휴지통으로. 받은 모델(약 530MB)은 위 폴더의 `models`를 직접 지운다.
+- 맥 관례대로 창을 닫아도 앱은 Dock에 남는다(엔진도 대기). 완전히 끄려면 ⌘Q.
+- 자동 빌드가 확인하는 것: 서명 검사(`codesign --verify`), 앱 안의 엔진이 켜져 `/health`에 답하는지. 실물 맥 설치·보호는 아직 아무도 안 해 봤다.
+- 설치 파일 설정(`electron-builder.yml`, `engine/packaging/`, 워크플로)을 바꾼 브랜치 푸시는 릴리스 없이 빌드·확인만 한다.
+
+## 엔진 API 문서 (OpenAPI·Swagger, 11/5)
+
+앱이 부르는 엔진 API 8개의 규약은 **`engine/openapi.json`**(OpenAPI 3.1)에 있다. 요청·응답 모양, 나올 수 있는 오류 코드와 예시, 한글 설명이 들어 있다.
+엔진 코드에서 만든다: 설명과 오류 코드는 `faceguard_engine/app.py`, 응답 모양은 `faceguard_engine/schemas.py`.
+
+| 보는 법 | 어떻게 |
+|---|---|
+| Swagger UI | 엔진을 켜고 `http://127.0.0.1:8765/docs` — API를 펼쳐 "Try it out"으로 직접 불러 볼 수 있다. 화면 파일을 CDN에서 받아 인터넷이 필요하다 |
+| ReDoc | `http://127.0.0.1:8765/redoc` — 읽기 전용 문서 |
+| 엔진 없이 | `engine/openapi.json`을 VS Code OpenAPI 확장이나 Swagger Editor로 연다 |
+
+- 흐름: `GET /health` → (모델 없으면 `POST /models/download`, `GET /models`) → `POST /inspect` → `POST /jobs/protect` → `GET /jobs/{jobId}` 반복 → `DELETE /jobs/{jobId}`.
+- 오류는 모두 `{"error": {"code", "message"}}`. 요청 형식이 틀리면 FastAPI 기본 422가 아니라 400 `BAD_REQUEST`라서, 문서에서도 422를 뺐다.
+- `POST /deepfake-check`(0.2.1)는 늘 있지만, 합성 모델 두 파일이 없으면 `DEEPFAKE_MODELS_MISSING`(503)을 돌려준다. 있는지는 `/health`의 `deepfakeCheck`로 안다.
+- **규약은 한 곳(엔진 코드)에서 흘러간다**: `schemas.py`·`app.py` → `engine/openapi.json` → 앱 타입 `app/src/shared/engine-api.ts`(자동 생성) → `types.ts`가 가져다 씀.
+- **API를 고쳤으면** 두 줄을 돌려 같이 커밋한다. 빠뜨리면 검사가 잡는다.
+  ```bash
+  cd face-guard-app/engine && python scripts/export_openapi.py   # 빠뜨리면 tests/test_openapi.py 실패
+  cd ../app && pnpm gen:api                                     # 빠뜨리면 pnpm typecheck 실패 (check:api)
+  ```
+- `tests/test_openapi.py`는 실제 응답이 문서 모양과 다른 것도 잡는다. 앱 쪽은 바뀐 필드를 쓰는 코드가 타입 검사에서 걸린다.
+- `DeepfakeResult`는 0.2.1부터 `openapi.json`에도 있다. `types.ts`의 손으로 쓴 정의는 같은 모양이다.
 
 ## 확인한 것 (2026-10-26, 팀 서버 RTX 3090)
 
@@ -155,16 +272,28 @@ npx -y pnpm@10 dev
 
 ## 임시인 것
 
-- **노이즈:** 생성기 후보(v3e)는 사진별 계산보다 효과가 약해 기본은 `optimize` 백엔드(사진별 계산)다.
-  ONNX와 대응하는 `generator-manifest.json`이 있고 해시가 맞으면 `auto`가 ONNX를 선택한다.
-  `.sha256` 또는 `FACEGUARD_GENERATOR_SHA256`을 추가하면 해당 해시도 일치해야 한다.
+- **노이즈 방식 (10/29 확정, 위키 D12):** 최종 방식은 사용자 PC에서 사진별 계산(`optimize`, 엔진 기본값)이다.
+  생성기(`onnx`)는 같은 화질에서 22~35%에 머물러(사진별 계산 94%) 접었다. 코드와 결과는 기록으로 두고
+  `FACEGUARD_NOISE_BACKEND=onnx`(또는 `auto`: 검증된 생성기가 있으면 ONNX)로만 켠다.
+  사용자 PC에는 모델 3개(YuNet·ArcFace·AlexNet, 약 530MB)를 첫 실행 때 공식 배포처에서 받는다(아래 Windows 실행).
 - **가상 인물:** `engine/assets/decoy_k1.npy` — FFHQ 얼굴 약 600명의 신원 특징 평균(군집 중심). 실존 인물이 아니다. 확정은 위키 미결 D8.
-- **엔진 실행:** 공용 실험 venv에 기대고 있다. 배포판은 PyInstaller 실행 파일로 바꾼다 (6주차).
 
 ## 알려진 문제
 
-- 강도 "보통"에서 눈썹·눈 밑 음영이 조금 짙어 보인다 — 시연 전 "약"과 같이 비교한다.
-- 앱 엔진 실행 경로와 의존성이 리눅스 서버 기준이다. Windows PC에서는 Python 환경을 따로 만들어야 한다 (`engine/requirements.txt`).
+- 강도 "보통"·"강"은 보호율 100%지만(10/29, 같은 40명) 거의 모두 "약간 다름"이고 눈 주변 LPIPS가 0.036·0.047로 "약"(0.028)보다 크다 —
+  눈썹·눈 밑 음영이 짙어 보일 수 있어 기본은 "약"(92%, 모두 "거의 같음")으로 둔다. 기록 `out/20261029_vi004_rate_normal`·`_high`.
+- 설치판은 CPU만 쓴다(10/29 결정). CPU 80단계(10/31) 보호율 89%로 GPU(94%)보다 조금 낮다. 고성능 노트북 CPU 60초,
+  일반 노트북은 아직 안 쟀다(1~3분 예상).
+- **0.1.8(11/6) 노이즈 배치**: 눈썹×2·눈×0.5, CPU는 사본 1·120회(GPU는 사본 4·300회). 100명 보호율 91.9%(이전 88.9%), 재압축 뒤 88.9%(이전 85.9%), 눈 주변 보이는 변화 −27%, CPU 4코어 사진 1장 1.5분(이전 5.4분, channels-last 포함). 근거 `docs/NOISE_PLACEMENT_20261105.md`.
+- **0.1.9(11/6) 노이즈 방식 = 여운혁 방식**(PR #14, `docs/team_documents/20261105/README.md`): 사진마다 ArcFace 신원 민감도(SmoothGrad 16회)로 노이즈 위치를 정하고, 가상 인물로 당기지 않고 원래 인물에서만 밀어내며(`W_DECOY 0`), LPIPS 가중 600, 게시 흉내 사본 없이 계산. 0.1.8 눈썹 배치는 지용이 철회. 같은 100명·120회: 보호율 92%(0.1.8과 같음), LPIPS 0.0138(0.1.8 0.0156), 판정자 기준 '나란히 봐도 잘 모름'까지 줄이면 82%(0.1.8 45%).
+
+- **0.2.0(11/12) 딥페이크 확인 시연용 정리**: 노이즈 방식은 0.1.9 그대로. 설치판을 `--dev-tools`로 켜면 딥페이크 확인 화면이 보이고,
+  합성 결과마다 "원래 인물로 인식됨 / 다른 사람으로 인식됨"을 표시한다(엔진 응답에 `threshold`·`samePerson` 추가).
+  합성 모델이 없으면 넣을 파일을 알려 주고, 1000px 안팎의 큰 얼굴 사진에서 얼굴을 못 찾던 문제는 512px 미리보기로 한 번 더 찾아 고쳤다.
+- **0.2.1(11/12) 딥페이크 확인을 일반 화면으로**: `--dev-tools` 없이, 합성 모델 두 파일이 모델 폴더에 있으면 결과 화면에 딥페이크 확인이 보인다.
+  엔진 경로 `POST /dev/deepfake-check` → `POST /deepfake-check`(이제 `openapi.json`에 있다), 오류 코드 `DEEPFAKE_MODELS_MISSING`.
+- **0.2.2(11/12, 초안만)·0.2.3(11/16) 합성 모델도 첫 실행 때 받기**(팀 결정 11-12): INSwapper·SFace를 모든 설치판이 받는다. 0.2.2는 SFace 주소가
+  `raw.githubusercontent.com`(Git LFS 포인터 133바이트)이라 첫 실행 받기가 실패해 공개하지 않았고, 0.2.3에서 `github.com/.../raw/` 주소로 고쳤다.
 
 ## 생성기 후보 재현 (기본 시연과 분리)
 

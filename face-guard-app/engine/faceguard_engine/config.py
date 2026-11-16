@@ -1,9 +1,15 @@
 """Paths and policy numbers. Policy values mirror capstone-wiki projects/face-guard-ai/core/policy.md (draft 2026-10-29)."""
 import os
+import sys
 from pathlib import Path
 
 ENGINE_DIR = Path(__file__).resolve().parents[1]
-MODELS_DIR = Path(os.environ.get("FACEGUARD_MODELS_DIR", "/workspace/deepfake_jpeg/models"))
+# installed app on Windows: %LOCALAPPDATA%\FaceGuard\models (first-run download lands here, not in Roaming);
+# on macOS: ~/Library/Application Support/FaceGuard/models (next to the app's gallery)
+_DEFAULT_MODELS = (Path(os.environ["LOCALAPPDATA"]) / "FaceGuard/models" if "LOCALAPPDATA" in os.environ
+                   else Path.home() / "Library/Application Support/FaceGuard/models" if sys.platform == "darwin"
+                   else Path("/workspace/deepfake_jpeg/models"))
+MODELS_DIR = Path(os.environ.get("FACEGUARD_MODELS_DIR", _DEFAULT_MODELS))
 YUNET_PATH = MODELS_DIR / "evaluation/face_detection_yunet_2023mar.onnx"
 SFACE_PATH = MODELS_DIR / "evaluation/face_recognition_sface_2021dec.onnx"
 ARCFACE_PATH = MODELS_DIR / "encoders/buffalo_l_w600k_r50.onnx"
@@ -20,10 +26,10 @@ GENERATOR_PATH = Path(os.environ.get("FACEGUARD_GENERATOR", ENGINE_DIR / "assets
 GENERATOR_SHA256 = os.environ.get("FACEGUARD_GENERATOR_SHA256")  # else read <generator>.sha256
 
 DEV_TOOLS = os.environ.get("FACEGUARD_DEV_TOOLS") == "1"
-NOISE_BACKEND = os.environ.get("FACEGUARD_NOISE_BACKEND", "auto")  # auto | optimize | onnx | none
+NOISE_BACKEND = os.environ.get("FACEGUARD_NOISE_BACKEND", "optimize")  # optimize (the method) | onnx (generator, experiments only) | none | auto
 
 # --- policy (core/policy.md) ---
-FORMATS = {"JPEG", "PNG"}
+FORMATS = {"JPEG", "PNG", "HEIF"}  # HEIF = iPhone .heic
 MAX_BYTES = 30 * 1024 * 1024
 MAX_LONG_SIDE = 10_000
 MIN_SHORT_SIDE = 400
