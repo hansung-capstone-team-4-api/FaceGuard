@@ -25,11 +25,10 @@ export default function SettingsScreen({ health, restarting, models }: Props): R
             <strong>AI 보호 엔진</strong>
             <p>
               {health
-                ? `엔진 ${health.engineVersion} · ${
-                    health.device === 'cuda'
-                      ? 'GPU 사용 (사진 1장 20초 안팎)'
-                      : 'CPU 사용 (사진 1장 1~3분)'
-                  }`
+                ? // engineVersion은 엔진 API 판(0.1.0)이라 앱 판(v0.2.x)과 헷갈려서 표시하지 않는다
+                  health.device === 'cuda'
+                  ? 'GPU 사용 (사진 1장 20초 안팎)'
+                  : 'CPU 사용 (사진 1장 1~3분)'
                 : '엔진이 켜질 때까지 기다리고 있습니다.'}
               {health?.devTools ? ` · 노이즈 ${health.noise.backend}` : ''}
             </p>
