@@ -1,7 +1,12 @@
-// main과 renderer가 함께 쓰는 계약. 엔진 API의 정본은 위키 architecture/backend.md,
-// 화면·IPC의 정본은 architecture/frontend.md다. 바꾸면 위키부터 고친다.
+import type { components } from './engine-api'
 
-export type Strength = 'low' | 'normal' | 'high'
+// main과 renderer가 함께 쓰는 계약. 엔진 API의 정본은 위키 architecture/backend.md(설명)와
+// engine/openapi.json(요청·응답 모양, Swagger /docs),
+// 화면·IPC의 정본은 architecture/frontend.md다. 바꾸면 위키부터 고친다.
+// 엔진 응답 모양은 openapi.json에서 만든 engine-api.ts(pnpm gen:api)에서 가져온다 — 여기서 손으로 쓰지 않는다.
+type Schemas = components['schemas']
+
+export type Strength = NonNullable<Schemas['ProtectBody']['strength']>
 
 export const STRENGTHS: { id: Strength; label: string }[] = [
   { id: 'low', label: '약' },
@@ -13,25 +18,15 @@ export const STRENGTHS: { id: Strength; label: string }[] = [
 export type LongSide = 1440 | null
 
 /** 엔진 오류 (backend.md § 오류 코드) */
-export interface EngineErrorInfo {
-  code: string
-  message: string
-}
+export type EngineErrorInfo = Schemas['ErrorInfo']
 
 /** IPC로 오류 코드를 잃지 않도록 성공·실패를 값으로 돌려준다. */
 export type Result<T> = { ok: true; data: T } | { ok: false; error: EngineErrorInfo }
 
-export interface EngineHealth {
-  status: 'ok'
-  engineVersion: string
-  device: 'cpu' | 'cuda'
-  noise: {
-    backend: 'onnx' | 'optimize' | 'none'
-    generatorVersion: string | null
-    sha256: string | null
-  }
-  devTools: boolean
-}
+export type EngineHealth = Schemas['Health']
+
+/** 엔진 GET /models — 사용자 PC에 받을 모델과 내려받기 진행 */
+export type ModelStatus = Schemas['ModelStatus']
 
 export interface PickedPhoto {
   path: string
@@ -39,18 +34,9 @@ export interface PickedPhoto {
   size: number
 }
 
-export interface Face {
-  box: [number, number, number, number]
-  score: number
-  landmarks: [number, number][]
-}
+export type Face = Schemas['Face']
 
-export interface InspectResult {
-  image: { width: number; height: number; format: string; sizeBytes: number }
-  faces: Face[]
-  selected: number | null
-  issues: EngineErrorInfo[]
-}
+export type InspectResult = Schemas['InspectResult']
 
 export interface ProtectRequest {
   path: string
@@ -58,21 +44,11 @@ export interface ProtectRequest {
   posting: { longSide: LongSide; jpegQuality: number }
 }
 
-export type Stage = 'detect' | 'noise' | 'post' | 'check'
+export type Stage = Schemas['Progress']['stage']
 
-export interface ProtectProgress {
-  stage: Stage
-  /** 0~1 */
-  ratio: number
-  message: string
-}
+export type ProtectProgress = Schemas['Progress']
 
-export interface Metrics {
-  psnr: number
-  ssim: number
-  lpips: number
-  grade: 'same' | 'slight' | 'visible'
-}
+export type Metrics = Schemas['Metrics']
 
 export const GRADE_LABEL: Record<Metrics['grade'], string> = {
   same: '거의 같음',
@@ -80,16 +56,7 @@ export const GRADE_LABEL: Record<Metrics['grade'], string> = {
   visible: '눈에 띔'
 }
 
-export interface ProtectResult {
-  protectedPath: string
-  postedPath: string
-  originalPostedPath: string
-  face: { box: [number, number, number, number] }
-  metrics: Metrics
-  strengthUsed: Strength
-  retries: number
-  noise: { backend: string; seconds: number }
-}
+export type ProtectResult = Schemas['ProtectResult']
 
 /** 갤러리 항목 하나. 파일은 앱 데이터 폴더 gallery/<id>/ 아래에 있다 */
 export interface GalleryItem {
@@ -112,9 +79,18 @@ export interface DeepfakeRequest {
   targetPath: string
 }
 
+export interface SwapResult {
+  imagePath: string
+  similarityToPerson: number | null
+  /** similarityToPerson ≥ threshold → 원래 인물로 인식됨. 얼굴을 못 찾으면 null */
+  samePerson: boolean | null
+}
+
+/** POST /deepfake-check 응답. 모양은 엔진 schemas.py DeepfakeResult (engine-api.ts에도 생성된다) */
 export interface DeepfakeResult {
   model: string
   metric: string
-  original: { imagePath: string; similarityToPerson: number | null }
-  protected: { imagePath: string; similarityToPerson: number | null }
+  threshold: number
+  original: SwapResult
+  protected: SwapResult
 }

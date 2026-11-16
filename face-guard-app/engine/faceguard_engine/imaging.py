@@ -9,10 +9,12 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageCms, ImageOps
+from pi_heif import register_heif_opener
 
 from . import config
 from .errors import EngineError
 
+register_heif_opener()  # decode-only HEIC (libheif + libde265, LGPL); it applies the rotation and resets EXIF orientation to 1
 SRGB = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB"))
 SRGB_BYTES = SRGB.tobytes()
 Image.MAX_IMAGE_PIXELS = config.MAX_LONG_SIDE * config.MAX_LONG_SIDE + 1
@@ -50,6 +52,10 @@ def load_srgb(path):
     image, _ = check_file(path)
     profile = image.info.get("icc_profile")
     image = ImageOps.exif_transpose(image)
+    if image.mode.startswith("I"):  # 16-bit grey PNG: convert("RGB") would clip it to white
+        image = Image.fromarray((np.asarray(image) >> 8).astype(np.uint8))
+    if image.has_transparency_data:  # transparent PNG: white behind it, not the black often stored under alpha 0
+        image = Image.alpha_composite(Image.new("RGBA", image.size, "white"), image.convert("RGBA"))
     rgb = image.convert("RGB")
     if profile:
         try:

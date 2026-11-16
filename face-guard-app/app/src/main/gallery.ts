@@ -4,7 +4,7 @@ import { basename, extname, join } from 'path'
 import type { GalleryItem, ProtectRequest, ProtectResult } from '../shared/types'
 
 // 갤러리 저장소 (위키 architecture/frontend.md § 갤러리 저장소). 사용자 PC의 앱 데이터 폴더에만 둔다.
-//   gallery/<id>/ original.<jpg|png> · posted.jpg · original_posted.jpg · meta.json
+//   gallery/<id>/ original.<원본 확장자> · posted.jpg · original_posted.jpg · meta.json
 const ID = /^[0-9a-f-]{36}$/
 
 type Meta = Omit<GalleryItem, 'originalPath' | 'postedPath' | 'originalPostedPath'> & {
@@ -62,8 +62,7 @@ export function createGallery(root: string): Gallery {
       const id = randomUUID()
       const dir = join(root, id)
       await mkdir(dir, { recursive: true })
-      const ext = extname(input.originalPath).toLowerCase() === '.png' ? '.png' : '.jpg'
-      const originalFile = `original${ext}`
+      const originalFile = `original${extname(input.originalPath).toLowerCase()}`
       await copyFile(input.originalPath, join(dir, originalFile))
       await copyFile(input.result.postedPath, join(dir, 'posted.jpg'))
       await copyFile(input.result.originalPostedPath, join(dir, 'original_posted.jpg'))

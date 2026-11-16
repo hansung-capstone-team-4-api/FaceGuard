@@ -1,0 +1,1500 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Face Guard engine",
+    "description": "페이스가드 앱이 사용자 PC 안에서 부르는 로컬 엔진 API. `127.0.0.1`에서만 열린다(앱은 포트 8765).\n사진과 결과는 PC 밖으로 나가지 않고, 경로는 모두 이 PC의 절대 경로다.\n\n**보호 흐름**\n1. `GET /health` — 엔진이 떴는지, `models.ready`로 AI 모델이 있는지 본다.\n2. 모델이 없으면 `POST /models/download` 뒤 `GET /models`를 1초마다 불러 진행을 본다 (첫 실행 한 번, 약 530MB).\n3. `POST /inspect` — 사진 형식·크기·얼굴을 검사한다.\n4. `POST /jobs/protect` — 보호를 시작한다. 받은 `jobId`로 `GET /jobs/{jobId}`를 불러 `state`가 `done`·`failed`·`cancelled`가 될 때까지 본다.\n5. 결과(`result.postedPath`)를 저장한 뒤 `DELETE /jobs/{jobId}`로 엔진 작업 파일을 지운다.\n\n**오류**: 모든 오류는 `{\"error\": {\"code\": \"...\", \"message\": \"...\"}}`이다. `message`는 사용자에게 그대로 보여도 되는 한국어 문장이고,\n앱은 `code`로 분기한다. 각 API의 응답 칸에 나올 수 있는 코드와 예시가 있다. 요청 형식이 틀리면 422가 아니라 400 `BAD_REQUEST`다.\n",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "상태"
+        ],
+        "summary": "엔진 상태",
+        "description": "앱이 켜질 때 엔진이 뜰 때까지(최대 2분) 1초마다, 뜬 뒤에는 3초마다 부른다.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/models": {
+      "get": {
+        "tags": [
+          "AI 모델"
+        ],
+        "summary": "모델 상태와 받기 진행",
+        "description": "받을 모델 목록, 이 PC에 있는지, 받는 중이면 진행. 받는 동안 1초마다 부른다.",
+        "operationId": "models_status_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/models/download": {
+      "post": {
+        "tags": [
+          "AI 모델"
+        ],
+        "summary": "없는 모델 받기 시작",
+        "description": "없는 모델을 공식 배포처에서 받기 시작하고 바로 돌아온다. 이미 받는 중이면 아무것도 안 한다.\n파일마다 SHA-256을 맞춰 보고 맞을 때만 모델 폴더에 둔다. 진행은 `GET /models`로 본다.",
+        "operationId": "models_download_models_download_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inspect": {
+      "post": {
+        "tags": [
+          "사진"
+        ],
+        "summary": "사진 검사",
+        "description": "형식은 확장자가 아니라 파일 내용으로 본다. 얼굴이 여럿이면 가장 큰 얼굴을 고르고 `issues`에 `MULTIPLE_FACES`를 넣는다.\nHEIC는 화면용 JPEG 사본을 만들어 `previewPath`로 준다.",
+        "operationId": "inspect_inspect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PathBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspectResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST, FILE_NOT_FOUND, UNSUPPORTED_FORMAT, FILE_TOO_LARGE, IMAGE_TOO_LARGE, IMAGE_TOO_SMALL, NO_FACE, FACE_TOO_SMALL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "BAD_REQUEST": {
+                    "value": {
+                      "error": {
+                        "code": "BAD_REQUEST",
+                        "message": "요청 형식이 올바르지 않아요"
+                      }
+                    }
+                  },
+                  "FILE_NOT_FOUND": {
+                    "value": {
+                      "error": {
+                        "code": "FILE_NOT_FOUND",
+                        "message": "파일을 찾을 수 없어요"
+                      }
+                    }
+                  },
+                  "UNSUPPORTED_FORMAT": {
+                    "value": {
+                      "error": {
+                        "code": "UNSUPPORTED_FORMAT",
+                        "message": "JPG·PNG·HEIC 사진만 열 수 있어요"
+                      }
+                    }
+                  },
+                  "FILE_TOO_LARGE": {
+                    "value": {
+                      "error": {
+                        "code": "FILE_TOO_LARGE",
+                        "message": "30MB 이하 사진만 열 수 있어요"
+                      }
+                    }
+                  },
+                  "IMAGE_TOO_LARGE": {
+                    "value": {
+                      "error": {
+                        "code": "IMAGE_TOO_LARGE",
+                        "message": "사진 크기가 너무 커요"
+                      }
+                    }
+                  },
+                  "IMAGE_TOO_SMALL": {
+                    "value": {
+                      "error": {
+                        "code": "IMAGE_TOO_SMALL",
+                        "message": "사진 크기가 너무 작아요"
+                      }
+                    }
+                  },
+                  "NO_FACE": {
+                    "value": {
+                      "error": {
+                        "code": "NO_FACE",
+                        "message": "얼굴을 찾지 못했어요"
+                      }
+                    }
+                  },
+                  "FACE_TOO_SMALL": {
+                    "value": {
+                      "error": {
+                        "code": "FACE_TOO_SMALL",
+                        "message": "얼굴이 너무 작아요. 얼굴이 크게 나온 사진을 써 주세요"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "MODELS_MISSING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "MODELS_MISSING": {
+                    "value": {
+                      "error": {
+                        "code": "MODELS_MISSING",
+                        "message": "처음 한 번 AI 모델을 받아야 해요"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/protect": {
+      "post": {
+        "tags": [
+          "보호 작업"
+        ],
+        "summary": "보호 시작",
+        "description": "파일만 확인하고 작업을 줄에 세운 뒤 바로 `jobId`를 돌려준다. 얼굴 찾기부터는 작업 안에서 하고, 그 오류는 `GET /jobs/{jobId}`의 `error`로 나온다.\n사진 1장에 CPU(4코어 노트북) 약 1.5분(120회 계산), GPU 약 20초.",
+        "operationId": "protect_jobs_protect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProtectBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobAccepted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST, FILE_NOT_FOUND, UNSUPPORTED_FORMAT, FILE_TOO_LARGE, IMAGE_TOO_LARGE, IMAGE_TOO_SMALL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "BAD_REQUEST": {
+                    "value": {
+                      "error": {
+                        "code": "BAD_REQUEST",
+                        "message": "요청 형식이 올바르지 않아요"
+                      }
+                    }
+                  },
+                  "FILE_NOT_FOUND": {
+                    "value": {
+                      "error": {
+                        "code": "FILE_NOT_FOUND",
+                        "message": "파일을 찾을 수 없어요"
+                      }
+                    }
+                  },
+                  "UNSUPPORTED_FORMAT": {
+                    "value": {
+                      "error": {
+                        "code": "UNSUPPORTED_FORMAT",
+                        "message": "JPG·PNG·HEIC 사진만 열 수 있어요"
+                      }
+                    }
+                  },
+                  "FILE_TOO_LARGE": {
+                    "value": {
+                      "error": {
+                        "code": "FILE_TOO_LARGE",
+                        "message": "30MB 이하 사진만 열 수 있어요"
+                      }
+                    }
+                  },
+                  "IMAGE_TOO_LARGE": {
+                    "value": {
+                      "error": {
+                        "code": "IMAGE_TOO_LARGE",
+                        "message": "사진 크기가 너무 커요"
+                      }
+                    }
+                  },
+                  "IMAGE_TOO_SMALL": {
+                    "value": {
+                      "error": {
+                        "code": "IMAGE_TOO_SMALL",
+                        "message": "사진 크기가 너무 작아요"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "MODELS_MISSING, GENERATOR_MISSING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "MODELS_MISSING": {
+                    "value": {
+                      "error": {
+                        "code": "MODELS_MISSING",
+                        "message": "처음 한 번 AI 모델을 받아야 해요"
+                      }
+                    }
+                  },
+                  "GENERATOR_MISSING": {
+                    "value": {
+                      "error": {
+                        "code": "GENERATOR_MISSING",
+                        "message": "보호 모델을 다시 받아 주세요"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "보호 작업"
+        ],
+        "summary": "작업 상태·결과",
+        "description": "앱은 처리 중 0.5초마다 부른다. 엔진을 다시 켜면 이전 작업은 사라진다(`JOB_NOT_FOUND`).",
+        "operationId": "job_jobs__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "JOB_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "JOB_NOT_FOUND": {
+                    "value": {
+                      "error": {
+                        "code": "JOB_NOT_FOUND",
+                        "message": "작업을 찾을 수 없어요"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "보호 작업"
+        ],
+        "summary": "작업과 작업 파일 지우기",
+        "description": "엔진 임시 폴더의 결과 파일(보호 사진 사본)까지 지운다. 앱은 저장한 뒤나 저장하지 않고 떠날 때 부른다.",
+        "operationId": "delete_job_jobs__job_id__delete",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Deleted"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "JOB_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "JOB_NOT_FOUND": {
+                    "value": {
+                      "error": {
+                        "code": "JOB_NOT_FOUND",
+                        "message": "작업을 찾을 수 없어요"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/{job_id}/cancel": {
+      "post": {
+        "tags": [
+          "보호 작업"
+        ],
+        "summary": "작업 멈추기",
+        "description": "멈춤을 요청하고 지금 상태를 돌려준다. 노이즈 계산 한 단계 안에 멈추고 `state`가 `cancelled`(`error.code` CANCELLED)가 된다.\n이미 끝난 작업은 그대로 돌려준다.",
+        "operationId": "cancel_job_jobs__job_id__cancel_post",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "JOB_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "JOB_NOT_FOUND": {
+                    "value": {
+                      "error": {
+                        "code": "JOB_NOT_FOUND",
+                        "message": "작업을 찾을 수 없어요"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deepfake-check": {
+      "post": {
+        "tags": [
+          "딥페이크 확인"
+        ],
+        "summary": "딥페이크 합성으로 확인",
+        "description": "원본·보호 게시본의 얼굴을 각각 대상 사진에 INSwapper로 합성하고, 결과가 원래 인물과 얼마나 닮았는지 잰다.\n한 장 확인이고 보호율이 아니다. 합성 모델은 첫 실행 다운로드에 없어서 `/health`의 `deepfakeCheck`가 true일 때만 쓸 수 있다(0.2.1).",
+        "operationId": "deepfake_check_deepfake_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeepfakeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeepfakeResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST, FILE_NOT_FOUND, NO_FACE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "BAD_REQUEST": {
+                    "value": {
+                      "error": {
+                        "code": "BAD_REQUEST",
+                        "message": "요청 형식이 올바르지 않아요"
+                      }
+                    }
+                  },
+                  "FILE_NOT_FOUND": {
+                    "value": {
+                      "error": {
+                        "code": "FILE_NOT_FOUND",
+                        "message": "파일을 찾을 수 없어요"
+                      }
+                    }
+                  },
+                  "NO_FACE": {
+                    "value": {
+                      "error": {
+                        "code": "NO_FACE",
+                        "message": "얼굴을 찾지 못했어요"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DEEPFAKE_MODELS_MISSING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "DEEPFAKE_MODELS_MISSING": {
+                    "value": {
+                      "error": {
+                        "code": "DEEPFAKE_MODELS_MISSING",
+                        "message": "딥페이크 확인용 모델이 없어요. 모델 폴더에 넣어 주세요"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DeepfakeBody": {
+        "properties": {
+          "originalPostedPath": {
+            "type": "string",
+            "title": "Originalpostedpath",
+            "description": "원본 게시본 (`result.originalPostedPath`)"
+          },
+          "protectedPostedPath": {
+            "type": "string",
+            "title": "Protectedpostedpath",
+            "description": "보호 게시본 (`result.postedPath`)"
+          },
+          "targetPath": {
+            "type": "string",
+            "title": "Targetpath",
+            "description": "얼굴을 붙일 다른 사람 사진"
+          }
+        },
+        "type": "object",
+        "required": [
+          "originalPostedPath",
+          "protectedPostedPath",
+          "targetPath"
+        ],
+        "title": "DeepfakeBody"
+      },
+      "DeepfakeResult": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "examples": [
+              "INSwapper-128"
+            ]
+          },
+          "metric": {
+            "type": "string",
+            "title": "Metric",
+            "description": "`similarityToPerson`의 뜻"
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold",
+            "description": "SFace 동일인 임계값",
+            "examples": [
+              0.363
+            ]
+          },
+          "original": {
+            "$ref": "#/components/schemas/SwapResult",
+            "description": "원본 게시본으로 합성한 결과"
+          },
+          "protected": {
+            "$ref": "#/components/schemas/SwapResult",
+            "description": "보호 게시본으로 합성한 결과"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "metric",
+          "threshold",
+          "original",
+          "protected"
+        ],
+        "title": "DeepfakeResult"
+      },
+      "Deleted": {
+        "properties": {
+          "deleted": {
+            "type": "string",
+            "title": "Deleted",
+            "description": "지운 작업 ID"
+          }
+        },
+        "type": "object",
+        "required": [
+          "deleted"
+        ],
+        "title": "Deleted"
+      },
+      "DownloadState": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "running",
+              "done",
+              "failed"
+            ],
+            "title": "State"
+          },
+          "doneBytes": {
+            "type": "integer",
+            "title": "Donebytes",
+            "description": "이번 받기에서 받은 바이트"
+          },
+          "totalBytes": {
+            "type": "integer",
+            "title": "Totalbytes",
+            "description": "이번 받기 전체 바이트"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File",
+            "description": "지금 받는 모델 이름. 받는 중이 아니면 null"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "`failed`일 때 사용자에게 보일 문장. 아니면 null"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "doneBytes",
+          "totalBytes",
+          "file",
+          "error"
+        ],
+        "title": "DownloadState"
+      },
+      "ErrorInfo": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "오류 코드. 앱은 코드로 분기한다",
+            "examples": [
+              "NO_FACE"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "사용자에게 그대로 보여도 되는 한국어 문장",
+            "examples": [
+              "얼굴을 찾지 못했어요"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorInfo"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorInfo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse",
+        "description": "모든 오류 응답의 모양."
+      },
+      "Face": {
+        "properties": {
+          "box": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Box",
+            "description": "[x, y, 너비, 높이], 원본 사진 픽셀",
+            "examples": [
+              [
+                812,
+                410,
+                520,
+                640
+              ]
+            ]
+          },
+          "score": {
+            "type": "number",
+            "title": "Score",
+            "description": "얼굴 찾기 신뢰도 0~1"
+          },
+          "landmarks": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Landmarks",
+            "description": "눈 2·코·입꼬리 2의 [x, y] 다섯 점"
+          }
+        },
+        "type": "object",
+        "required": [
+          "box",
+          "score",
+          "landmarks"
+        ],
+        "title": "Face"
+      },
+      "FaceBox": {
+        "properties": {
+          "box": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Box",
+            "description": "보호한 얼굴 [x, y, 너비, 높이], 원본 사진 픽셀"
+          }
+        },
+        "type": "object",
+        "required": [
+          "box"
+        ],
+        "title": "FaceBox"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "engineVersion": {
+            "type": "string",
+            "title": "Engineversion",
+            "examples": [
+              "0.1.0"
+            ]
+          },
+          "device": {
+            "type": "string",
+            "enum": [
+              "cpu",
+              "cuda"
+            ],
+            "title": "Device",
+            "description": "계산 장치. 설치판은 PyTorch CPU판이라 늘 `cpu`"
+          },
+          "noise": {
+            "$ref": "#/components/schemas/NoiseStatus"
+          },
+          "devTools": {
+            "type": "boolean",
+            "title": "Devtools",
+            "description": "개발자 모드(`--dev-tools`)로 켰는지. 켜면 화면에 노이즈 계산 방식이 보인다"
+          },
+          "deepfakeCheck": {
+            "type": "boolean",
+            "title": "Deepfakecheck",
+            "description": "딥페이크 확인용 합성 모델(inswapper_128, SFace)이 모델 폴더에 있어 `POST /deepfake-check`를 쓸 수 있는지"
+          },
+          "models": {
+            "$ref": "#/components/schemas/ModelsReady"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "engineVersion",
+          "device",
+          "noise",
+          "devTools",
+          "deepfakeCheck",
+          "models"
+        ],
+        "title": "Health"
+      },
+      "ImageInfo": {
+        "properties": {
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "JPEG",
+              "PNG",
+              "HEIF"
+            ],
+            "title": "Format",
+            "description": "파일 내용으로 판정한 형식. `HEIF` = 아이폰 .heic"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "title": "Sizebytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "width",
+          "height",
+          "format",
+          "sizeBytes"
+        ],
+        "title": "ImageInfo"
+      },
+      "InspectResult": {
+        "properties": {
+          "image": {
+            "$ref": "#/components/schemas/ImageInfo"
+          },
+          "faces": {
+            "items": {
+              "$ref": "#/components/schemas/Face"
+            },
+            "type": "array",
+            "title": "Faces",
+            "description": "찾은 얼굴, 큰 순서"
+          },
+          "selected": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected",
+            "description": "보호할 얼굴의 `faces` 번호. 지금은 늘 0(가장 큰 얼굴)"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "previewPath": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previewpath",
+            "description": "HEIC처럼 앱 창에 바로 못 띄우는 사진만: 화면용 JPEG 사본 경로 (엔진 임시 폴더)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "image",
+          "faces",
+          "selected",
+          "issues"
+        ],
+        "title": "InspectResult"
+      },
+      "Issue": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "MULTIPLE_FACES",
+            "title": "Code",
+            "description": "보호는 되지만 알려 줄 것"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "examples": [
+              "여러 얼굴 중 가장 큰 얼굴만 보호해요"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "Issue"
+      },
+      "Job": {
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "title": "Jobid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "failed",
+              "cancelled"
+            ],
+            "title": "State"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProtectResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "jobId",
+          "state",
+          "progress",
+          "result",
+          "error"
+        ],
+        "title": "Job",
+        "description": "보호 작업 하나. `state`가 `done`이면 `result`, `failed`·`cancelled`이면 `error`가 찬다.\n작업 중 오류 코드: NO_FACE·FACE_TOO_SMALL(보호 시작 때는 파일만 보고 얼굴은 작업 안에서 찾는다),\n사진 파일 오류(IMAGE_TOO_LARGE 등), QUALITY_FAIL(가장 약하게 해도 화질 합격선을 넘음), CANCELLED, INTERNAL."
+      },
+      "JobAccepted": {
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "title": "Jobid",
+            "examples": [
+              "j_20261105_141502_0001"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "jobId"
+        ],
+        "title": "JobAccepted"
+      },
+      "Metrics": {
+        "properties": {
+          "psnr": {
+            "type": "number",
+            "title": "Psnr",
+            "description": "dB, 클수록 원본과 같다 (최대 99)"
+          },
+          "ssim": {
+            "type": "number",
+            "title": "Ssim",
+            "description": "0~1, 클수록 원본과 같다"
+          },
+          "lpips": {
+            "type": "number",
+            "title": "Lpips",
+            "description": "사람 눈 기준 차이, 작을수록 같다. 등급과 강도별 합격선은 이 값으로 정한다"
+          },
+          "grade": {
+            "type": "string",
+            "enum": [
+              "same",
+              "slight",
+              "visible"
+            ],
+            "title": "Grade",
+            "description": "LPIPS < 0.02 `same`(거의 같음), < 0.05 `slight`(약간 다름), 그 밖 `visible`(눈에 띔)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "psnr",
+          "ssim",
+          "lpips",
+          "grade"
+        ],
+        "title": "Metrics"
+      },
+      "ModelFile": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "화면에 보일 모델 이름",
+            "examples": [
+              "얼굴 찾기 (YuNet)"
+            ]
+          },
+          "bytes": {
+            "type": "integer",
+            "title": "Bytes",
+            "description": "파일 크기"
+          },
+          "present": {
+            "type": "boolean",
+            "title": "Present",
+            "description": "이 PC에 이미 있는지"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "bytes",
+          "present"
+        ],
+        "title": "ModelFile"
+      },
+      "ModelStatus": {
+        "properties": {
+          "ready": {
+            "type": "boolean",
+            "title": "Ready",
+            "description": "모델이 다 있는지"
+          },
+          "downloadBytes": {
+            "type": "integer",
+            "title": "Downloadbytes",
+            "description": "아직 없는 파일을 받는 데 필요한 바이트 (압축 파일은 압축 크기)"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/ModelFile"
+            },
+            "type": "array",
+            "title": "Files"
+          },
+          "download": {
+            "$ref": "#/components/schemas/DownloadState"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ready",
+          "downloadBytes",
+          "files",
+          "download"
+        ],
+        "title": "ModelStatus"
+      },
+      "ModelsReady": {
+        "properties": {
+          "ready": {
+            "type": "boolean",
+            "title": "Ready",
+            "description": "첫 실행 때 받을 AI 모델이 다 있는지. 자세한 것은 `GET /models`"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ready"
+        ],
+        "title": "ModelsReady"
+      },
+      "NoiseInfo": {
+        "properties": {
+          "backend": {
+            "type": "string",
+            "enum": [
+              "optimize",
+              "onnx",
+              "none"
+            ],
+            "title": "Backend"
+          },
+          "seconds": {
+            "type": "number",
+            "title": "Seconds",
+            "description": "노이즈를 넣는 데 걸린 시간(초), 강도를 낮춰 다시 한 시간 포함"
+          },
+          "steps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steps",
+            "description": "`optimize`: 사진 한 장 계산 횟수 (CPU 120, GPU 300)"
+          },
+          "views": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Views",
+            "description": "`optimize`: 계산 1회마다 게시를 흉내 낸 사본 수 (0.1.9부터 0 = 사본 없이 계산)"
+          },
+          "mask": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mask",
+            "description": "`optimize`: 노이즈를 넣는 곳을 정한 방식. `idsal` = 사진마다 신원에 민감한 곳(0.1.9), `tex` = 무늬가 많은 곳(0.1.8까지)"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "backend",
+          "seconds"
+        ],
+        "title": "NoiseInfo",
+        "description": "방식별 기록. `optimize`는 steps·device·eps·lpipsTarget·decoy·alignedCosToDecoy·alignedCosToOriginal·postedLpipsEstimate,\n`onnx`는 generatorVersion·generatorSha256·strengthScale·eps를 더 담는다."
+      },
+      "NoiseStatus": {
+        "properties": {
+          "backend": {
+            "type": "string",
+            "enum": [
+              "optimize",
+              "onnx",
+              "none"
+            ],
+            "title": "Backend",
+            "description": "보호 노이즈 방식. 설치판은 `optimize`(사진마다 계산)"
+          },
+          "generatorVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generatorversion",
+            "description": "`onnx` 방식일 때 생성기 버전. 아니면 null"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256",
+            "description": "`onnx` 생성기 파일 해시. 아니면 null"
+          }
+        },
+        "type": "object",
+        "required": [
+          "backend",
+          "generatorVersion",
+          "sha256"
+        ],
+        "title": "NoiseStatus"
+      },
+      "PathBody": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path",
+            "description": "사진의 절대 경로 (JPG·PNG·HEIC, 30MB 이하)",
+            "examples": [
+              "C:\\Users\\me\\Pictures\\photo.jpg"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "title": "PathBody"
+      },
+      "Posting": {
+        "properties": {
+          "longSide": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 256.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longside",
+            "description": "게시용 긴 변(px). null이면 원본 크기 유지",
+            "default": 1440
+          },
+          "jpegQuality": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 50.0,
+            "title": "Jpegquality",
+            "description": "게시용 JPEG 품질",
+            "default": 85
+          }
+        },
+        "type": "object",
+        "title": "Posting",
+        "description": "게시용 파일 조건. 보호는 이 조건으로 만든 게시본 기준으로 계산·검사한다."
+      },
+      "Progress": {
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "detect",
+              "noise",
+              "post",
+              "check"
+            ],
+            "title": "Stage",
+            "description": "얼굴 찾기 → 노이즈 계산 → 게시용 파일 → 화질 검사"
+          },
+          "ratio": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ratio",
+            "description": "전체 진행 0~1"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "화면에 보일 문장",
+            "examples": [
+              "보호 노이즈를 만드는 중"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage",
+          "ratio",
+          "message"
+        ],
+        "title": "Progress"
+      },
+      "ProtectBody": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path",
+            "description": "보호할 사진의 절대 경로",
+            "examples": [
+              "C:\\Users\\me\\Pictures\\photo.jpg"
+            ]
+          },
+          "strength": {
+            "type": "string",
+            "enum": [
+              "low",
+              "normal",
+              "high"
+            ],
+            "title": "Strength",
+            "description": "보호 강도 (약·보통·강). 화질 합격선(LPIPS 0.02·0.03·0.05)을 넘으면 한 단계씩 낮춰 다시 한다",
+            "default": "low"
+          },
+          "posting": {
+            "$ref": "#/components/schemas/Posting",
+            "default": {
+              "longSide": 1440,
+              "jpegQuality": 85
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "title": "ProtectBody"
+      },
+      "ProtectResult": {
+        "properties": {
+          "protectedPath": {
+            "type": "string",
+            "title": "Protectedpath",
+            "description": "보호한 원본 크기 PNG (엔진 임시 폴더)"
+          },
+          "postedPath": {
+            "type": "string",
+            "title": "Postedpath",
+            "description": "게시용 JPEG — 앱이 저장하는 파일 (엔진 임시 폴더)"
+          },
+          "originalPostedPath": {
+            "type": "string",
+            "title": "Originalpostedpath",
+            "description": "원본을 같은 조건으로 게시용 JPEG로 만든 것 — 비교·화질 검사용"
+          },
+          "face": {
+            "$ref": "#/components/schemas/FaceBox"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/Metrics",
+            "description": "원본 게시본과 보호 게시본의 얼굴 영역 차이"
+          },
+          "strengthUsed": {
+            "type": "string",
+            "enum": [
+              "low",
+              "normal",
+              "high"
+            ],
+            "title": "Strengthused",
+            "description": "실제로 쓴 강도. 화질 합격선을 넘으면 요청보다 약할 수 있다"
+          },
+          "retries": {
+            "type": "integer",
+            "title": "Retries",
+            "description": "강도를 낮춰 다시 한 횟수"
+          },
+          "noise": {
+            "$ref": "#/components/schemas/NoiseInfo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "protectedPath",
+          "postedPath",
+          "originalPostedPath",
+          "face",
+          "metrics",
+          "strengthUsed",
+          "retries",
+          "noise"
+        ],
+        "title": "ProtectResult"
+      },
+      "SwapResult": {
+        "properties": {
+          "imagePath": {
+            "type": "string",
+            "title": "Imagepath",
+            "description": "얼굴을 바꿔 만든 결과 PNG (엔진 임시 폴더)"
+          },
+          "similarityToPerson": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Similaritytoperson",
+            "description": "결과 얼굴과 원래 인물의 SFace 코사인. 결과에서 얼굴을 못 찾으면 null"
+          },
+          "samePerson": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sameperson",
+            "description": "`similarityToPerson`이 `threshold` 이상이면 true(원래 인물로 인식됨). 얼굴을 못 찾으면 null"
+          }
+        },
+        "type": "object",
+        "required": [
+          "imagePath",
+          "similarityToPerson",
+          "samePerson"
+        ],
+        "title": "SwapResult"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "상태",
+      "description": "엔진이 떴는지, 계산 장치와 모델 준비"
+    },
+    {
+      "name": "AI 모델",
+      "description": "첫 실행 때 공식 배포처에서 받는 모델 3개 (얼굴 찾기·신원 특징·화질 측정)"
+    },
+    {
+      "name": "사진",
+      "description": "보호 전에 사진을 검사한다"
+    },
+    {
+      "name": "보호 작업",
+      "description": "보호를 시작하고, 진행을 보고, 멈추고, 지운다. 작업은 한 번에 하나씩 차례로 돈다"
+    },
+    {
+      "name": "개발자 모드",
+      "description": "엔진을 `--dev-tools`로 켰을 때만 있다 (openapi.json에는 없음)"
+    }
+  ]
+}
