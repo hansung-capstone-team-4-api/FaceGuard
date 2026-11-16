@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { DeepfakeResult, Metrics, Strength, SwapResult } from '../../../shared/types'
 import { GRADE_LABEL, STRENGTHS } from '../../../shared/types'
 import Icon from './Icon'
@@ -49,6 +49,8 @@ export default function ResultScreen(p: Props): React.JSX.Element {
   const [metricOpen, setMetricOpen] = useState(false)
   const [dev, setDev] = useState<Awaited<ReturnType<NonNullable<Props['devCheck']>>>>(null)
   const [devBusy, setDevBusy] = useState(false)
+  // 딥페이크 결과는 오른쪽 좁은 칸 대신 화면 가운데에 크게 띄운다(시연의 핵심 장면, 0.2.4)
+  const [dfOpen, setDfOpen] = useState(false)
   const dragging = useRef(false)
   const strengthLabel = STRENGTHS.find((s) => s.id === p.strengthUsed)?.label
 
@@ -56,11 +58,22 @@ export default function ResultScreen(p: Props): React.JSX.Element {
     if (!p.devCheck) return
     setDevBusy(true)
     try {
-      setDev(await p.devCheck())
+      const r = await p.devCheck()
+      setDev(r)
+      if (r) setDfOpen(true)
     } finally {
       setDevBusy(false)
     }
   }
+
+  useEffect(() => {
+    if (!dfOpen) return
+    const close = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') setDfOpen(false)
+    }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [dfOpen])
 
   function move(e: React.PointerEvent<HTMLDivElement>): void {
     const rect = e.currentTarget.getBoundingClientRect()
@@ -169,28 +182,17 @@ export default function ResultScreen(p: Props): React.JSX.Element {
                 {devBusy ? '합성 중…' : '합성 대상 사진 고르고 합성해 보기'}
               </button>
               {dev && (
-                <>
-                  <div className="pair">
-                    <figure>
-                      <img src={dev.originalUrl} alt="원본으로 합성" />
-                      <figcaption>
-                        원본 사진으로 합성
-                        <Verdict r={dev.result.original} />
-                      </figcaption>
-                    </figure>
-                    <figure>
-                      <img src={dev.protectedUrl} alt="보호 사진으로 합성" />
-                      <figcaption>
-                        보호 사진으로 합성
-                        <Verdict r={dev.result.protected} />
-                      </figcaption>
-                    </figure>
+                <div className="df-summary">
+                  <div>
+                    원본 사진으로 합성 <Verdict r={dev.result.original} />
                   </div>
-                  <p className="hint">
-                    {dev.result.model} 합성 · 얼굴 인식기(SFace) 유사도 {dev.result.threshold}{' '}
-                    이상이면 같은 사람으로 판정합니다. 한 장 확인이며 보호율이 아닙니다.
-                  </p>
-                </>
+                  <div>
+                    보호 사진으로 합성 <Verdict r={dev.result.protected} />
+                  </div>
+                  <button className="btn sm" onClick={() => setDfOpen(true)}>
+                    결과 크게 보기
+                  </button>
+                </div>
               )}
             </div>
           )}
@@ -215,6 +217,46 @@ export default function ResultScreen(p: Props): React.JSX.Element {
           </div>
         </div>
       </div>
+      {dev && dfOpen && (
+        <div
+          className="df-overlay"
+          role="dialog"
+          aria-label="딥페이크 확인 결과"
+          onClick={() => setDfOpen(false)}
+        >
+          <div className="df-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="df-head">
+              <div>
+                <div className="eyebrow">DEEPFAKE CHECK</div>
+                <h2>딥페이크 확인</h2>
+              </div>
+              <button className="btn sm" onClick={() => setDfOpen(false)}>
+                닫기
+              </button>
+            </div>
+            <div className="df-pair">
+              <figure>
+                <img src={dev.originalUrl} alt="원본으로 합성" />
+                <figcaption>
+                  원본 사진으로 합성
+                  <Verdict r={dev.result.original} />
+                </figcaption>
+              </figure>
+              <figure>
+                <img src={dev.protectedUrl} alt="보호 사진으로 합성" />
+                <figcaption>
+                  보호 사진으로 합성
+                  <Verdict r={dev.result.protected} />
+                </figcaption>
+              </figure>
+            </div>
+            <p className="hint">
+              {dev.result.model} 합성 · 얼굴 인식기(SFace) 유사도 {dev.result.threshold} 이상이면
+              같은 사람으로 판정합니다. 한 장 확인이며 보호율이 아닙니다.
+            </p>
+          </div>
+        </div>
+      )}
     </section>
   )
 }
