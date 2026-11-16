@@ -1,68 +1,51 @@
-import type { ModelStatus } from '../../../shared/types'
+import Icon from './Icon'
+import ShieldCanvas from './ShieldCanvas'
 
 interface Props {
   onOpen: () => void
-  onGallery: () => void
+  onAbout: () => void
+  /** 엔진이 아직 안 떴을 때 */
   busy: boolean
-  /** 받을 모델이 남아 있으면 상태, 다 있으면 null */
-  models: ModelStatus | null
-  onDownload: () => void
 }
 
-const mb = (bytes: number): string => `${Math.round(bytes / 1e6)}MB`
 const PASTE_KEY = navigator.userAgent.includes('Mac') ? '⌘V' : 'Ctrl+V'
 
-// 사용 시나리오 ① — 시작 화면 (위키 specs/app-start). 첫 실행이면 AI 모델 받기부터.
-export default function StartScreen({
-  onOpen,
-  onGallery,
-  busy,
-  models,
-  onDownload
-}: Props): React.JSX.Element {
-  const d = models?.download
+// 사용 시나리오 ① — 시작 화면 (위키 specs/app-start)
+export default function StartScreen({ onOpen, onAbout, busy }: Props): React.JSX.Element {
   return (
-    <section className="center">
-      <div className="hero">
-        <h2>공개하기 전에, 얼굴을 보호하세요</h2>
-        <p className="muted">
-          사진은 이 PC 밖으로 나가지 않아요. 보호한 사진으로 얼굴 합성을 하면 원래 인물 대신 가상
-          인물이 나오도록 만들어요.
-        </p>
-        {models && !models.ready && d && (
-          <div className="notice">
-            {d.state === 'running' ? (
-              <>
-                <p>
-                  AI 모델 받는 중 · {d.file} · {mb(d.doneBytes)} / {mb(d.totalBytes)}
-                </p>
-                <progress max={d.totalBytes || 1} value={d.doneBytes} />
-              </>
-            ) : (
-              <>
-                <p>
-                  처음 한 번 AI 모델 {models.files.filter((f) => !f.present).length}개(
-                  {mb(models.downloadBytes)})를 받아야 해요. 받은 뒤에는 인터넷 없이 이 PC 안에서만
-                  처리해요.
-                </p>
-                {d.state === 'failed' && <p className="small">{d.error}</p>}
-                <button className="primary" onClick={onDownload}>
-                  {d.state === 'failed' ? '다시 받기' : '모델 받기'}
-                </button>
-              </>
-            )}
+    <section className="page home">
+      <div className="home-hero">
+        <div className="hero-copy">
+          <div className="eyebrow">PHOTO PRIVACY TOOL &nbsp; / &nbsp; 01</div>
+          <h1 className="hero-name">FACE GUARD</h1>
+          <p className="hero-summary">사진 속 얼굴을 보호합니다.</p>
+          <p className="hero-body">
+            사진을 선택하고 보호 강도를 설정하세요.
+            <br />
+            선택한 얼굴에 보호 처리를 적용합니다.
+          </p>
+          <div className="home-cta">
+            <button className="btn primary" onClick={onOpen} disabled={busy}>
+              사진 선택 <Icon name="arrow" size={17} />
+            </button>
           </div>
-        )}
-        <div className="actions">
-          <button className="primary" onClick={onOpen} disabled={busy}>
-            사진 열기
-          </button>
-          <button onClick={onGallery}>갤러리</button>
+          <p className="drop-hint">
+            사진을 이 창으로 끌어다 놓거나 {PASTE_KEY}로 붙여 넣어도 됩니다 · JPG·PNG·HEIC · 30MB
+            이하 · 얼굴 1개 기준
+          </p>
         </div>
-        <p className="muted small">
-          사진을 이 창으로 끌어다 놓거나 {PASTE_KEY}로 붙여 넣어도 돼요 · JPG·PNG·HEIC · 30MB 이하 ·
-          얼굴 1개 기준
-        </p>
+        <div className="hero-object">
+          <ShieldCanvas />
+          <div className="hero-grid-floor" />
+        </div>
+      </div>
+      <div className="hero-footer">
+        <div className="privacy">
+          <Icon name="lock" size={19} /> <span>사진은 외부로 전송되지 않습니다.</span>
+        </div>
+        <button className="foot-link" onClick={onAbout}>
+          FACE GUARD 소개 <Icon name="up" size={15} />
+        </button>
       </div>
     </section>
   )

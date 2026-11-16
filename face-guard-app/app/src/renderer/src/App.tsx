@@ -12,19 +12,27 @@ import type {
   ProtectResult,
   Strength
 } from '../../shared/types'
+import AboutScreen from './components/AboutScreen'
 import GalleryScreen from './components/GalleryScreen'
+import Icon, { type IconName } from './components/Icon'
 import PhotoScreen from './components/PhotoScreen'
 import ProcessingScreen from './components/ProcessingScreen'
 import ResultScreen from './components/ResultScreen'
+import SavedScreen from './components/SavedScreen'
+import SettingsScreen from './components/SettingsScreen'
+import SetupScreen from './components/SetupScreen'
 import StartScreen from './components/StartScreen'
 
 // 화면 흐름은 위키 specs/README.md의 사용 시나리오 ①~⑧을 따른다.
-type Screen = 'start' | 'photo' | 'processing' | 'result' | 'gallery' | 'gallery-item'
+type Screen =
+  'start' | 'photo' | 'processing' | 'result' | 'gallery' | 'gallery-item' | 'settings' | 'about'
 
-const THEMES = [
-  { id: 'system', label: '시스템' },
-  { id: 'light', label: '라이트' },
-  { id: 'dark', label: '다크' }
+// 왼쪽 메뉴: 어느 화면이 어느 메뉴에 속하는지
+const NAV: { id: 'home' | 'gallery' | 'settings' | 'about'; icon: IconName; label: string }[] = [
+  { id: 'home', icon: 'home', label: '홈' },
+  { id: 'gallery', icon: 'images', label: '갤러리' },
+  { id: 'settings', icon: 'settings', label: '설정' },
+  { id: 'about', icon: 'info', label: 'FACE GUARD 소개' }
 ]
 const WEAKER: Record<Strength, Strength | null> = { high: 'normal', normal: 'low', low: null }
 
@@ -39,7 +47,6 @@ function App(): React.JSX.Element {
   const [models, setModels] = useState<ModelStatus | null>(null)
   const [modelsTick, setModelsTick] = useState(0)
   const [notice, setNotice] = useState('')
-  const [themeIndex, setThemeIndex] = useState(0)
   // 지금 처리 중인 사진
   const [photo, setPhoto] = useState<PickedPhoto | null>(null)
   const [photoUrl, setPhotoUrl] = useState('')
@@ -61,10 +68,6 @@ function App(): React.JSX.Element {
   const [cancelling, setCancelling] = useState(false)
   const jobIdRef = useRef('')
   const pendingRef = useRef<ProtectRequest | null>(null)
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = THEMES[themeIndex].id
-  }, [themeIndex])
 
   // ① 앱 시작: 엔진이 뜰 때까지 상태를 묻는다 (위키 specs/app-start, 최대 2분 —
   // 설치 뒤 첫 실행은 백신이 엔진 파일을 검사해서 느린 PC에서 30초를 넘길 수 있다).
@@ -165,6 +168,14 @@ function App(): React.JSX.Element {
     discardUnsaved()
     setNotice('')
     setScreen('start')
+  }
+
+  // 설정·소개 화면으로: 갤러리로 갈 때와 같은 조건 (처리 중에는 막고, 저장하지 않은 결과는 묻는다)
+  async function goTo(next: 'settings' | 'about'): Promise<void> {
+    if (screen === 'processing' || !(await okToLeave())) return
+    discardUnsaved()
+    setNotice('')
+    setScreen(next)
   }
 
   async function openPicked(picked: PickedPhoto): Promise<void> {
@@ -294,6 +305,16 @@ function App(): React.JSX.Element {
     })
   }
 
+  // 갤러리에서 연 결과를 다시 저장 (갤러리 사본을 복사한다)
+  async function saveGalleryItem(): Promise<void> {
+    if (!openItem) return
+    const p = await window.api.saveResult(
+      openItem.postedPath,
+      `${stem(openItem.originalName)}_faceguard.jpg`
+    )
+    if (p) setSaved(p)
+  }
+
   async function showGallery(): Promise<void> {
     if (screen === 'processing' || !(await okToLeave())) return
     discardUnsaved()
@@ -346,122 +367,166 @@ function App(): React.JSX.Element {
       ? '엔진 다시 켜는 중'
       : '엔진 켜는 중'
     : !ready
-      ? 'AI 모델을 받아야 해요'
+      ? 'AI 모델을 받아야 합니다'
       : `준비됨 · ${health.device === 'cuda' ? 'GPU 사용 (사진 1장 20초 안팎)' : 'CPU 사용 (사진 1장 1~3분)'}` +
         (health.devTools ? ` · 노이즈 ${health.noise.backend}` : '')
 
+  const activeNav =
+    screen === 'gallery' || screen === 'gallery-item'
+      ? 'gallery'
+      : screen === 'settings' || screen === 'about'
+        ? screen
+        : 'home'
+  const goNav = (id: (typeof NAV)[number]['id']): void => {
+    if (id === 'home') void goHome()
+    else if (id === 'gallery') void showGallery()
+    else void goTo(id)
+  }
+
   return (
     <div className="app">
-      <header className="appbar">
-        <h1>
-          <button className="home" onClick={goHome} disabled={screen === 'processing'}>
-            페이스가드
-          </button>
-        </h1>
-        <span className={ready ? 'status ok' : 'status'}>{engineLabel}</span>
-        {health?.devTools && <span className="status dev">개발자 모드</span>}
-        <div className="appbar-end">
-          <span className="muted small">v{__APP_VERSION__}</span>
-          <button onClick={showGallery} disabled={screen === 'processing'}>
-            갤러리
-          </button>
-          <button onClick={() => setThemeIndex((themeIndex + 1) % THEMES.length)}>
-            {THEMES[themeIndex].label}
-          </button>
+      <header className="top">
+        <button className="brand" onClick={goHome} disabled={screen === 'processing'}>
+          <svg
+            className="brand-mark"
+            viewBox="0 0 26 30"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+          >
+            <path d="M13 2 23 6v8c0 7-6 12-10 14C9 26 3 21 3 14V6Z" />
+            <path d="M13 8v12m-5-6h10" strokeWidth="1.5" />
+          </svg>
+          <span>FACE GUARD</span>
+        </button>
+        <div className="top-right">
+          {health?.devTools && <span className="demo-pill">개발자 모드</span>}
+          <span className={ready ? 'status' : 'status wait'}>{engineLabel}</span>
+          <span className="ver">v{__APP_VERSION__}</span>
         </div>
       </header>
-      <main
-        className={dragging && canDrop ? 'body dropping' : 'body'}
-        onDragOver={(e) => {
-          e.preventDefault()
-          if (canDrop && !dragging) setDragging(true)
-        }}
-        onDragLeave={(e) => {
-          if (e.currentTarget === e.target) setDragging(false)
-        }}
-        onDrop={dropPhoto}
-      >
-        {screen === 'start' && (
-          <StartScreen
-            onOpen={openPhoto}
-            onGallery={showGallery}
-            busy={!ready}
-            models={ready ? null : models}
-            onDownload={downloadModels}
-          />
-        )}
-        {screen === 'photo' && photo && inspect && (
-          <PhotoScreen
-            name={photo.name}
-            imageUrl={photoUrl}
-            inspect={inspect}
-            strength={strength}
-            longSide={longSide}
-            onStrength={setStrength}
-            onLongSide={setLongSide}
-            onProtect={() => protect()}
-            onBack={openPhoto}
-            onHome={goHome}
-          />
-        )}
-        {screen === 'processing' && (
-          <ProcessingScreen progress={progress} cancelling={cancelling} onCancel={cancel} />
-        )}
-        {screen === 'result' && job && urls && photo && (
-          <ResultScreen
-            title={photo.name}
-            originalUrl={urls.original}
-            protectedUrl={urls.protected}
-            metrics={job.result.metrics}
-            strengthUsed={job.result.strengthUsed}
-            retries={job.result.retries}
-            saved={saved}
-            onSave={save}
-            onWeaker={
-              WEAKER[job.result.strengthUsed]
-                ? () => protect(WEAKER[job.result.strengthUsed] as Strength)
-                : undefined
-            }
-            onNew={openPhoto}
-            onHome={goHome}
-            onOpenFolder={() => saved && window.api.showInFolder(saved)}
-            devCheck={
-              health?.deepfakeCheck
-                ? () => devCheck(job.result.originalPostedPath, job.result.postedPath)
-                : undefined
-            }
-          />
-        )}
-        {screen === 'gallery' && (
-          <GalleryScreen
-            items={items}
-            onOpen={openGalleryItem}
-            onRemove={removeItem}
-            onBack={() => setScreen('start')}
-          />
-        )}
-        {screen === 'gallery-item' && openItem && urls && (
-          <ResultScreen
-            title={openItem.originalName}
-            originalUrl={urls.original}
-            protectedUrl={urls.protected}
-            metrics={openItem.metrics}
-            strengthUsed={openItem.strengthUsed}
-            saved={saved}
-            onSave={async () => {
-              const p = await window.api.saveResult(
-                openItem.postedPath,
-                `${stem(openItem.originalName)}_faceguard.jpg`
-              )
-              if (p) setSaved(p)
-            }}
-            onNew={openPhoto}
-            onBack={showGallery}
-            onHome={goHome}
-            onOpenFolder={() => saved && window.api.showInFolder(saved)}
-          />
-        )}
-      </main>
+      <div className="body">
+        <aside className="nav">
+          {NAV.map((n) => (
+            <button
+              key={n.id}
+              title={n.label}
+              className={activeNav === n.id ? 'active' : ''}
+              disabled={screen === 'processing'}
+              onClick={() => goNav(n.id)}
+            >
+              <Icon name={n.icon} /> {n.label}
+            </button>
+          ))}
+          <div className="nav-spacer" />
+          <div className="nav-bottom">
+            FACE GUARD<span>Local Photo Privacy</span>
+          </div>
+        </aside>
+        <main
+          className={dragging && canDrop ? 'main dropping' : 'main'}
+          onDragOver={(e) => {
+            e.preventDefault()
+            if (canDrop && !dragging) setDragging(true)
+          }}
+          onDragLeave={(e) => {
+            if (e.currentTarget === e.target) setDragging(false)
+          }}
+          onDrop={dropPhoto}
+        >
+          {screen === 'start' &&
+            (health && !ready ? (
+              <SetupScreen models={models} onDownload={downloadModels} />
+            ) : (
+              <StartScreen onOpen={openPhoto} onAbout={() => goTo('about')} busy={!ready} />
+            ))}
+          {screen === 'photo' && photo && inspect && (
+            <PhotoScreen
+              name={photo.name}
+              imageUrl={photoUrl}
+              inspect={inspect}
+              strength={strength}
+              longSide={longSide}
+              onStrength={setStrength}
+              onLongSide={setLongSide}
+              onProtect={() => protect()}
+              onBack={openPhoto}
+            />
+          )}
+          {screen === 'processing' && (
+            <ProcessingScreen progress={progress} cancelling={cancelling} onCancel={cancel} />
+          )}
+          {screen === 'result' &&
+            job &&
+            urls &&
+            photo &&
+            (saved ? (
+              <SavedScreen
+                path={saved}
+                onOpenFolder={() => window.api.showInFolder(saved)}
+                onSaveAgain={save}
+                onNew={openPhoto}
+                onGallery={showGallery}
+              />
+            ) : (
+              <ResultScreen
+                title={photo.name}
+                originalUrl={urls.original}
+                protectedUrl={urls.protected}
+                metrics={job.result.metrics}
+                strengthUsed={job.result.strengthUsed}
+                retries={job.result.retries}
+                onSave={save}
+                onWeaker={
+                  WEAKER[job.result.strengthUsed]
+                    ? () => protect(WEAKER[job.result.strengthUsed] as Strength)
+                    : undefined
+                }
+                onNew={openPhoto}
+                devCheck={
+                  health?.deepfakeCheck
+                    ? () => devCheck(job.result.originalPostedPath, job.result.postedPath)
+                    : undefined
+                }
+              />
+            ))}
+          {screen === 'gallery' && (
+            <GalleryScreen
+              items={items}
+              onOpen={openGalleryItem}
+              onRemove={removeItem}
+              onPick={openPhoto}
+            />
+          )}
+          {screen === 'gallery-item' &&
+            openItem &&
+            urls &&
+            (saved ? (
+              <SavedScreen
+                path={saved}
+                onOpenFolder={() => window.api.showInFolder(saved)}
+                onSaveAgain={saveGalleryItem}
+                onNew={openPhoto}
+                onGallery={showGallery}
+              />
+            ) : (
+              <ResultScreen
+                title={openItem.originalName}
+                originalUrl={urls.original}
+                protectedUrl={urls.protected}
+                metrics={openItem.metrics}
+                strengthUsed={openItem.strengthUsed}
+                onSave={saveGalleryItem}
+                onNew={openPhoto}
+                onBack={showGallery}
+              />
+            ))}
+          {screen === 'settings' && (
+            <SettingsScreen health={health} restarting={restarting} models={models} />
+          )}
+          {screen === 'about' && <AboutScreen onHome={goHome} />}
+        </main>
+      </div>
       {notice && (
         <footer className="toast" role="status">
           {notice}

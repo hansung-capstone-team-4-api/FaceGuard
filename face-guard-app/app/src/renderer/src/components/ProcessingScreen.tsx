@@ -1,4 +1,6 @@
 import type { ProtectProgress, Stage } from '../../../shared/types'
+import Icon from './Icon'
+import ShieldCanvas from './ShieldCanvas'
 
 const STAGES: { id: Stage; label: string }[] = [
   { id: 'detect', label: '얼굴 검출' },
@@ -7,7 +9,7 @@ const STAGES: { id: Stage; label: string }[] = [
   { id: 'check', label: '화질 검사' }
 ]
 
-// 사용 시나리오 ④ — 처리 중 (위키 specs/protect)
+// 사용 시나리오 ④ — 처리 중 (위키 specs/protect). 진행률·단계는 엔진이 보내는 실제 값이다.
 export default function ProcessingScreen({
   progress,
   cancelling,
@@ -17,27 +19,51 @@ export default function ProcessingScreen({
   cancelling: boolean
   onCancel: () => void
 }): React.JSX.Element {
-  const current = STAGES.findIndex((s) => s.id === progress?.stage)
+  const idx = Math.max(
+    0,
+    STAGES.findIndex((s) => s.id === progress?.stage)
+  )
+  const percent = Math.min(100, Math.max(0, (progress?.ratio ?? 0) * 100))
   return (
-    <section className="center">
-      <div className="hero">
-        <h2>보호하는 중</h2>
-        <ol className="stages">
-          {STAGES.map((s, i) => (
-            <li key={s.id} className={i < current ? 'done' : i === current ? 'now' : ''}>
-              {s.label}
-            </li>
-          ))}
-        </ol>
-        <progress max={1} value={progress?.ratio ?? 0} />
-        <p className="muted small">
-          {cancelling ? '취소하는 중' : (progress?.message ?? '엔진에 작업을 보내는 중')}
-        </p>
-        <div className="actions">
-          <button onClick={onCancel} disabled={cancelling}>
-            취소
-          </button>
+    <section className="page process-page">
+      <div className="process-inner">
+        <div className="process-visual">
+          <ShieldCanvas />
         </div>
+        <div className="eyebrow" style={{ marginBottom: 12 }}>
+          03 / PROTECTING IMAGE
+        </div>
+        <h1>사진을 처리하고 있습니다.</h1>
+        <p>
+          {cancelling
+            ? '취소하는 중입니다.'
+            : (progress?.message ?? '엔진에 작업을 보내는 중입니다.')}
+        </p>
+        <div className="steps">
+          {STAGES.map((s, i) => (
+            <div key={s.id} className={i < idx ? 'step done' : i === idx ? 'step current' : 'step'}>
+              <div className="step-circle">
+                {i < idx ? <Icon name="check" size={14} /> : String(i + 1).padStart(2, '0')}
+              </div>
+              <span>{s.label}</span>
+            </div>
+          ))}
+        </div>
+        <div className="bar-wrap">
+          <div className="bar-fill" style={{ width: `${percent}%` }} />
+        </div>
+        <div className="pct-line">
+          <span>{STAGES[idx].label} 진행 중</span>
+          <span>{Math.floor(percent)}%</span>
+        </div>
+        <button
+          className="btn sm"
+          style={{ marginTop: 28 }}
+          onClick={onCancel}
+          disabled={cancelling}
+        >
+          취소
+        </button>
       </div>
     </section>
   )
