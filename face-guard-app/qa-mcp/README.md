@@ -9,12 +9,23 @@ cd face-guard-app/app && npx -y pnpm@10 install && npx -y pnpm@10 build   # out/
 cd ../qa-mcp && npm install
 ```
 
-보호 처리까지 돌리려면 엔진이 필요하다(`engine/run_engine.sh --port 8765` 등, 위 README 참고). 엔진 없이도 시작 화면·갤러리·끌어다 놓기 검사는 된다.
+보호 처리까지 돌리려면 엔진이 필요하다(`engine/run_engine.sh --port 8765` 등, `face-guard-app/README.md` 참고). 엔진 없이도 시작 화면·갤러리·끌어다 놓기 검사는 된다.
 
 ## 클라이언트에 연결
 
-Claude Code: `claude mcp add faceguard-qa -- node <저장소>/face-guard-app/qa-mcp/server.mjs`
-또는 프로젝트 `.mcp.json` / Claude Desktop 설정에:
+Claude Code (VS Code 확장 포함), PowerShell:
+
+```
+claude mcp add --scope user faceguard-qa -e FACEGUARD_EXE="<FaceGuard.exe 경로>" -- node "<저장소>\face-guard-app\qa-mcp\server.mjs"
+```
+
+- **VS Code 확장이면 `--scope user`가 필요하다.** 옵션 없이(local 범위) 등록하면 `.claude.json`에 폴더가 `C:/…`와 `c:/…`(드라이브 글자 대소문자) 두 키로 저장돼 확장에서 서버가 목록에 안 보일 수 있다.
+- `claude` 명령이 PATH에 없으면 VS Code 확장에 들어 있는 실행 파일을 전체 경로로 부른다(PowerShell에서는 앞에 `&`):
+  `%USERPROFILE%\.vscode\extensions\anthropic.claude-code-<버전>-win32-x64\resources\native-binary\claude.exe`
+- 등록한 뒤 새 대화를 열어 `/mcp`에서 `faceguard-qa`가 connected인지 확인한다. 이미 열려 있던 대화에는 반영되지 않는다.
+- 설치판 대신 개발 빌드를 쓰면 `-e FACEGUARD_EXE=…` 대신 `-e FACEGUARD_ENGINE_URL=http://127.0.0.1:8765`를 준다.
+
+Claude Desktop 설정이나 프로젝트 `.mcp.json`에 직접 넣을 때는:
 
 ```json
 { "mcpServers": { "faceguard-qa": {
@@ -28,7 +39,7 @@ Claude Code: `claude mcp add faceguard-qa -- node <저장소>/face-guard-app/qa-
 
 `launch_app`에 `exe_path`(또는 환경변수 `FACEGUARD_EXE`)로 설치된 `FaceGuard.exe`를 주면 개발 빌드 대신 설치판을 띄운다.
 `persistent_data: true`면 QA 전용 폴더(`%LOCALAPPDATA%\FaceGuard-QA`)를 쓰므로 모델을 한 번만 받고, 실제 사용자 갤러리(`%APPDATA%\FaceGuard`)는 건드리지 않는다.
-2026-11-16 검증: v0.1.9, CPU, 사진 열기 → 보호하기 → 결과 → 저장 → 갤러리 통과(보호 처리 약 340초, 3392×2544).
+2026-11-16 검증: v0.1.9, CPU, 사진 열기 → 보호하기 → 결과 → 저장 → 갤러리 통과(보호 처리 약 331초, 3392×2544).
 
 ## 시나리오 스크립트
 
@@ -84,7 +95,7 @@ node qa_full.mjs
 
 ## 주의
 
-- 사진은 외부로 나가지 않는다. 스크린샷에 얼굴이 담기므로 `out/qa_mcp/`는 팀 내부용이며 Git에 올리지 않는다(`out/**` 제외 규칙).
-- MCP 클라이언트(외부 LLM 서비스)에 `screenshot` 이미지가 전달된다. 팀 얼굴 사진으로 QA할 때는 클라이언트 쪽 데이터 범위를 확인한다.
+- 앱은 사진을 PC 밖으로 보내지 않지만, **`screenshot` 도구의 이미지는 MCP 클라이언트(외부 LLM 서비스)로 전달된다.** 팀원 얼굴 사진으로 QA할 때는 `snapshot`(글)만 쓰게 하거나 공개 얼굴·더미 이미지를 쓰고, 클라이언트 쪽 데이터 범위를 확인한다.
+- 스크린샷·저장본에는 얼굴이 담기므로 `out/qa_mcp/`와 `%LOCALAPPDATA%\FaceGuard-QA`는 팀 내부용이며 Git에 올리지 않는다(`out/**` 제외 규칙).
 - `ELECTRON_RUN_AS_NODE`는 서버가 지우고 켠다(VS Code 등에서 물려받으면 Electron이 안 뜬다).
 - `node selftest.mjs`로 서버 도구 목록과 실행·종료를 자체 점검한다.
