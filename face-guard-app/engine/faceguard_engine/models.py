@@ -1,4 +1,5 @@
 """Lazily loaded models shared by the noise backends, quality check and the dev deepfake check."""
+import functools
 import threading
 
 import numpy as np
@@ -9,10 +10,17 @@ _lock = threading.Lock()
 _cache = {}
 
 
+@functools.cache
 def device():
     import torch
 
-    return "cuda" if torch.cuda.is_available() else "cpu"
+    try:
+        if torch.cuda.is_available():
+            (torch.ones(1, device="cuda") * 2).item()  # GPUs older than the CUDA build supports fail here, not mid-job
+            return "cuda"
+    except Exception:  # noqa: BLE001
+        pass
+    return "cpu"
 
 
 def _get(name, build):

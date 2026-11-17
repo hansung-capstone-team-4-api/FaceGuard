@@ -500,7 +500,7 @@ export interface components {
             seconds: number;
             /**
              * Steps
-             * @description `optimize`: 사진 한 장 계산 횟수 (CPU 120, GPU 300)
+             * @description `optimize`: 사진 한 장 계산 횟수 (0.2.5부터 CPU·GPU 모두 120)
              */
             steps?: number | null;
             /**

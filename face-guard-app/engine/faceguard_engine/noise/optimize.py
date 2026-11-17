@@ -42,7 +42,9 @@ W_DECOY = 0.0  # pull toward the virtual person; 0 = only push away from the ori
 # Placement experiments (11/5, off since 0.1.9): eyebrows x gain, eyes capped (0.1.8 used 2.0 / 0.5)
 BROW_GAIN = 1.0  # >1 puts more amplitude on the eyebrows; 1 = off
 EYE_ONLY_CAP = 1.0  # <1 limits the amplitude on the eyes themselves, not the brows; 1 = off
-STEPS_GPU, STEPS_CPU = 300, 120  # CPU 40 -> 80 (10/31) -> 120 (11/6, one ArcFace pass per step)
+# CPU 40 -> 80 (10/31) -> 120 (11/6, one ArcFace pass per step). GPU 300 -> 120 (0.2.5): once scaled to the visibility
+# limit, 300 steps protected fewer faces (51% vs 69%, same 40 FFHQ-1024 faces, p <= 0.80; out/20261117_v025)
+STEPS_GPU, STEPS_CPU = 120, 120
 # CPU time per step is ~90% ArcFace on the VIEWS copies (11/5, 4 threads: 4.0 s/step, 1 view 1.3 s, LPIPS ~0.1 s)
 DECOY_POOL = None  # override for experiments (list of embeddings); by default models.decoy_pool() is used — the candidate
 # farthest from this face becomes the target (with W_AWAY 1.0: 69% -> 77% at the same LPIPS, low strength)

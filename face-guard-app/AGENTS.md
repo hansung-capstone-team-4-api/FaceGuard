@@ -39,8 +39,8 @@ cd app && pnpm install && pnpm typecheck && pnpm lint && pnpm build   # 앱 (typ
 - **사진과 가중치는 Git에 넣지 않는다**: 얼굴 사진, 모델 가중치(.onnx·.pth), 로그, 토큰, `.env`. 예외는 `engine/assets/*.npy`(가상 인물 임베딩 벡터)뿐이다.
 - **사용자 사진은 PC 밖으로 나가지 않는다**: 엔진은 `127.0.0.1`에서만 열린다. 모델은 첫 실행 때 공식 배포처에서 받고 SHA-256이 맞을 때만 쓴다.
 - **사용자에게 터미널 창이 뜨지 않는다**: 엔진은 숨김으로 실행한다(`windowsHide`, 설치판 엔진).
-- **설치판 엔진은 CPU PyTorch다**(CPU 80회·GPU 300회 계산). 맥은 M1 이후, macOS 12.3 이상 — 맥용 라이브러리 버전을 올리면 CI의 `engine/packaging/check_macos.py`가 잡는다.
-- **보호 계산을 바꾸면** 같은 얼굴 세트로 보호율과 LPIPS를 다시 재고 결과를 PR에 적는다(`engine/scripts/check_protection_rate.py`, README § 확인한 것). LPIPS 합격선은 약 0.02·보통 0.03·강 0.05.
+- **설치판 엔진은 CPU PyTorch다**(CPU·GPU 모두 120회 계산). 0.2.5부터 Windows GPU판(`-gpu.exe`, CUDA 13.0 PyTorch)도 같이 낸다 — CI가 `requirements-cpu.txt`의 `+cpu`만 `+cu130`으로 바꿔 묶는다. 맥은 M1 이후, macOS 12.3 이상 — 맥용 라이브러리 버전을 올리면 CI의 `engine/packaging/check_macos.py`가 잡는다.
+- **보호 계산을 바꾸면** 같은 얼굴 세트로 보호율과 LPIPS를 다시 재고 결과를 PR에 적는다(`engine/scripts/check_protection_rate.py`, README § 확인한 것). LPIPS 합격선은 약 0.02·보통 0.03·강 0.05, 사람 눈 판정 p 상한은 약 0.80·보통 0.90·강 없음(`visibility.py`, `config.VISIBILITY_LIMIT`).
 - vi004에서는 물리 GPU1만 쓴다(최상위 `AGENTS.md`).
 
 ## 브랜치와 PR

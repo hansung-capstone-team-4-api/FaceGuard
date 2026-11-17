@@ -1,5 +1,5 @@
 # 페이스가드 설치 파일 자동 빌드 — Windows(.exe)·맥(.dmg, M1 이후) (face-guard-app/README.md § 설치 파일).
-# app-v<버전> 태그를 올리면 엔진(PyInstaller, CPU PyTorch)과 앱(electron-builder)을 묶어 초안 릴리스 하나에 둘 다 올린다.
+# app-v<버전> 태그를 올리면 엔진(PyInstaller, CPU PyTorch — Windows는 CUDA PyTorch GPU판도)과 앱(electron-builder)을 묶어 초안 릴리스 하나에 둘 다 올린다.
 # 초안은 팀원에게 안 보인다 — 설치 시험을 마친 뒤 릴리스 화면에서 공개한다.
 # 설치 파일 설정(아래 paths)을 바꾼 브랜치 푸시와 Actions 화면 직접 실행은 빌드·확인만 하고 릴리스는 안 만든다.
 name: 설치 파일
@@ -42,11 +42,16 @@ jobs:
           - os: windows-latest
             dist: win
             file: app/dist/FaceGuard-Setup-*.exe
+          # NVIDIA GPU판: 같은 버전의 CUDA 13.0 PyTorch(드라이버 580 이상, RTX 20 이후). GPU가 안 맞으면 엔진이 CPU로 돈다
+          - os: windows-latest
+            dist: win
+            file: app/dist/FaceGuard-Setup-*-gpu.exe
+            gpu: true
           - os: macos-latest
             dist: mac
             file: app/dist/FaceGuard-*-mac-arm64.dmg
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 120
     defaults:
       run:
         shell: bash
@@ -73,6 +78,9 @@ jobs:
 
       - name: 엔진 묶기
         run: |
+          if [ "${{ matrix.gpu }}" = true ]; then
+            sed -i 's/+cpu/+cu130/g; s#whl/cpu#whl/cu130#' engine/packaging/requirements-cpu.txt
+          fi
           if [ "$RUNNER_OS" = macOS ]; then
             # macOS 12에서도 돌게: 이 서버 OS(26)에 맞춘 14용 휠 대신 12용 휠만 받아 그것으로 설치한다
             python -m pip download --only-binary=:all: --platform macosx_12_0_arm64 --python-version 3.12 \
@@ -87,7 +95,12 @@ jobs:
         working-directory: face-guard-app/app
         run: |
           pnpm install --frozen-lockfile
-          pnpm dist:${{ matrix.dist }}
+          if [ "${{ matrix.gpu }}" = true ]; then
+            # GitHub 릴리스 파일 한도 2GiB: 최대 압축
+            pnpm dist:win -c.nsis.artifactName=FaceGuard-Setup-$(node -p "require('./package.json').version")-gpu.exe -c.compression=maximum
+          else
+            pnpm dist:${{ matrix.dist }}
+          fi
 
       # 맥은 직접 시험할 기기가 없어서 여기서 본다: 서명, 앱 안 모든 실행 파일이 macOS 12에서 도는지,
       # 맥에서만 낮춘 라이브러리로 모델이 돌아가는지, 서명된 앱 안의 엔진이 실제로 켜지는지
@@ -103,6 +116,9 @@ jobs:
             sleep 2
           done
           exit 1
+
+      - name: 설치 파일 크기
+        run: ls -l ${{ matrix.file }}
 
       - name: 초안 릴리스에 올리기
         if: github.ref_type == 'tag'

@@ -27,15 +27,8 @@ def _load(path, max_side=None):
     return np.asarray(image).copy()
 
 
-def _detect(rgb):
-    found = faces.detect(rgb)
-    if not len(found):  # YuNet scores large close-up faces at ~1000 px below its 0.7 cut; a 512 px preview finds them
-        found = faces.detect(rgb, max_side=512)
-    return found
-
-
 def _largest(rgb):
-    found = _detect(rgb)
+    found = faces.detect(rgb)
     if not len(found):
         raise EngineError("NO_FACE")
     return found[0]
@@ -77,7 +70,7 @@ def check(original_posted_path, protected_posted_path, target_path, out_root):
         swapped = swap(src, target, target_face)
         path = out / f"swap_{name}.png"
         Image.fromarray(swapped).save(path)
-        found = _detect(swapped)
+        found = faces.detect(swapped)
         sim = None
         if len(found):
             near = min(found, key=lambda f: np.linalg.norm(f[:2] + f[2:4] / 2 - center))

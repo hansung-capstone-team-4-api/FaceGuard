@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
-from . import config, faces, imaging, metrics, noise
+from . import config, faces, imaging, metrics, noise, visibility
 from .errors import EngineError
 from .noise.optimize import apply
 
@@ -95,8 +95,13 @@ def _run(job_id, path, strength, long_side, quality, work):
             _progress(job_id, "noise", 0.05, msg)
             delta, info = backend.make_noise(original, face, level, long_side,
                                              progress=lambda r: _progress(job_id, "noise", 0.05 + 0.75 * r, msg))
+            _progress(job_id, "post", 0.82, "노이즈가 눈에 띄지 않게 맞추는 중")
+            # the LPIPS gate alone passed low-frequency blotches people notice at 1440 px (judge p 0.74-0.90 at full noise)
+            s, p = visibility.fit_scale(original, delta, orig_post, box_posted, long_side, quality, config.VISIBILITY_LIMIT[level])
+            delta = delta * s
+            info.update(visibleScale=round(s, 4), visibleP=round(p, 3))
             protected = apply(original, delta)
-            _progress(job_id, "post", 0.85, "게시용 파일을 만드는 중")
+            _progress(job_id, "post", 0.88, "게시용 파일을 만드는 중")
             posted_bytes = imaging.post_jpeg_bytes(protected, long_side, quality)
             posted = imaging.decode(posted_bytes)
             _progress(job_id, "check", 0.93, "화질 검사 중")

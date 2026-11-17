@@ -1,4 +1,5 @@
-# Engine for the Windows and macOS installers: CPU PyTorch only (decided 10/29: 31s per photo on the laptop CPU is enough; CUDA would push the installer past 2GB).
+# Engine for the Windows and macOS installers: CPU PyTorch (decided 10/29: 31s per photo on the laptop CPU is enough).
+# The Windows GPU installer (0.2.5) is built from this file with +cpu -> +cu130 (workflow); cu130 keeps it under GitHub's 2 GiB file limit.
 # Versions as on the team laptop engine-venv (2026-10-29), torch swapped to the CPU wheels.
 --extra-index-url https://download.pytorch.org/whl/cpu
 fastapi==0.162.0
