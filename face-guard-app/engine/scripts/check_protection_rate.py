@@ -8,10 +8,10 @@ One recognizer and one swap model: a judged rate, not a general protection guara
 
 Usage: PYTHONPATH=engine:engine/.deps python engine/scripts/check_protection_rate.py \
          --output out/<new dir> --strength normal --samples 40 [--start 0] [--recompress 0.75,70] [--keep-posted]
-         [--images list.txt --long-side 1440] [--steps 120] [--no-visibility]
+         [--images list.txt --long-side 1440] [--steps 120] [--visibility-limit 1.0]
 --images uses the listed photos as they are (face k protected, face k+1 the swap target) instead of FFHQ 256->512;
 --long-side is the posting size (the app posts at 1440). --steps fixes the calculation count (CPU installers use 120);
---no-visibility skips the judge-based scaling (0.2.4 and earlier) for a before/after on the same faces.
+--visibility-limit sets the judge p limit for every strength (1.0 = no scaling, as 0.2.4 and earlier).
 --recompress S,Q re-posts both posted files (downscale by S, JPEG Q) before the swap, like a platform recompressing an upload.
 --keep-posted keeps the original/protected posted JPEGs (FFHQ faces) for later checks with other swap models.
 """
@@ -67,14 +67,14 @@ def main():
     ap.add_argument("--images", type=Path, default=None, help="text file with one photo path per line")
     ap.add_argument("--long-side", type=int, default=512)
     ap.add_argument("--steps", type=int, default=None)
-    ap.add_argument("--no-visibility", action="store_true")
+    ap.add_argument("--visibility-limit", type=float, default=None)
     args = ap.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     jobs.TEMP_ROOT = args.output / "jobs"
     if args.steps:
         optimize.STEPS_GPU = optimize.STEPS_CPU = args.steps
-    if args.no_visibility:
-        config.VISIBILITY_LIMIT = {k: 1.0 for k in config.VISIBILITY_LIMIT}
+    if args.visibility_limit:
+        config.VISIBILITY_LIMIT = {k: args.visibility_limit for k in config.VISIBILITY_LIMIT}
     idx = range(args.start, args.start + args.samples)
     if args.images:
         listed = args.images.read_text().split()
@@ -124,7 +124,7 @@ def main():
     k = sum(r["swapProtected"] < THR for r in valid)
     summary = {"strength": args.strength, "backend": noise.selected(), "samples": args.samples, "start": args.start,
                "recompress": args.recompress, "images": str(args.images) if args.images else None, "longSide": args.long_side,
-               "steps": optimize.STEPS_GPU if args.steps else None, "visibility": not args.no_visibility,
+               "steps": optimize.STEPS_GPU if args.steps else None, "visibilityLimit": config.VISIBILITY_LIMIT[args.strength],
                "visibleP_mean": round(float(np.mean([r["visibleP"] for r in done])), 3) if done else None,
                "visibleScale_mean": round(float(np.mean([r["visibleScale"] for r in done])), 3) if done else None,
                "device": __import__("faceguard_engine.models", fromlist=["device"]).device(), "done": len(done),

@@ -117,7 +117,7 @@ class NoiseInfo(BaseModel):
     model_config = ConfigDict(extra="allow")
     backend: Literal["optimize", "onnx", "none"]
     seconds: float = Field(description="노이즈를 넣는 데 걸린 시간(초), 강도를 낮춰 다시 한 시간 포함")
-    steps: Optional[int] = Field(None, description="`optimize`: 사진 한 장 계산 횟수 (CPU 120, GPU 300)")
+    steps: Optional[int] = Field(None, description="`optimize`: 사진 한 장 계산 횟수 (0.2.5부터 CPU·GPU 모두 120)")
     views: Optional[int] = Field(None, description="`optimize`: 계산 1회마다 게시를 흉내 낸 사본 수 (0.1.9부터 0 = 사본 없이 계산)")
     mask: Optional[str] = Field(None, description="`optimize`: 노이즈를 넣는 곳을 정한 방식. `idsal` = 사진마다 신원에 민감한 곳(0.1.9), `tex` = 무늬가 많은 곳(0.1.8까지)")
 
