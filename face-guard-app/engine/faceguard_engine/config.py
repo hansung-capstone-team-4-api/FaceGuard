@@ -39,5 +39,7 @@ POST_LONG_SIDE = 1440
 POST_QUALITY = 85
 STRENGTHS = ["low", "normal", "high"]
 LPIPS_LIMIT = {"low": 0.02, "normal": 0.03, "high": 0.05}
+# side-by-side judge p (visibility.py): 0.75 = the paper's equal-visibility point; stronger levels may show more
+VISIBILITY_LIMIT = {"low": 0.75, "normal": 0.85, "high": 0.95}
 MAX_RETRIES = 2
 GRADES = [(0.02, "same"), (0.05, "slight")]  # else "visible"

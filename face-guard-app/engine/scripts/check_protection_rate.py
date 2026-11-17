@@ -8,6 +8,10 @@ One recognizer and one swap model: a judged rate, not a general protection guara
 
 Usage: PYTHONPATH=engine:engine/.deps python engine/scripts/check_protection_rate.py \
          --output out/<new dir> --strength normal --samples 40 [--start 0] [--recompress 0.75,70] [--keep-posted]
+         [--images list.txt --long-side 1440] [--steps 120] [--no-visibility]
+--images uses the listed photos as they are (face k protected, face k+1 the swap target) instead of FFHQ 256->512;
+--long-side is the posting size (the app posts at 1440). --steps fixes the calculation count (CPU installers use 120);
+--no-visibility skips the judge-based scaling (0.2.4 and earlier) for a before/after on the same faces.
 --recompress S,Q re-posts both posted files (downscale by S, JPEG Q) before the swap, like a platform recompressing an upload.
 --keep-posted keeps the original/protected posted JPEGs (FFHQ faces) for later checks with other swap models.
 """
@@ -21,7 +25,8 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from faceguard_engine import deepfake, faces, imaging, jobs, metrics, noise
+from faceguard_engine import config, deepfake, faces, imaging, jobs, metrics, noise
+from faceguard_engine.noise import optimize
 
 THR = 0.363
 
@@ -59,13 +64,26 @@ def main():
     ap.add_argument("--start", type=int, default=0)
     ap.add_argument("--recompress", default=None, help="scale,quality applied to both posted files before the swap")
     ap.add_argument("--keep-posted", action="store_true")
+    ap.add_argument("--images", type=Path, default=None, help="text file with one photo path per line")
+    ap.add_argument("--long-side", type=int, default=512)
+    ap.add_argument("--steps", type=int, default=None)
+    ap.add_argument("--no-visibility", action="store_true")
     args = ap.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     jobs.TEMP_ROOT = args.output / "jobs"
-    imgs = np.load("/workspace/face-guard-data/prepared/val_img256.npy", mmap_mode="r")
+    if args.steps:
+        optimize.STEPS_GPU = optimize.STEPS_CPU = args.steps
+    if args.no_visibility:
+        config.VISIBILITY_LIMIT = {k: 1.0 for k in config.VISIBILITY_LIMIT}
     idx = range(args.start, args.start + args.samples)
-    for i in list(idx) + [idx[-1] + 1]:
-        Image.fromarray(cv2.resize(imgs[i], (512, 512), interpolation=cv2.INTER_CUBIC)).save(args.output / f"input_{i}.png")
+    if args.images:
+        listed = args.images.read_text().split()
+        src = lambda i: listed[i]
+    else:
+        imgs = np.load("/workspace/face-guard-data/prepared/val_img256.npy", mmap_mode="r")
+        for i in list(idx) + [idx[-1] + 1]:
+            Image.fromarray(cv2.resize(imgs[i], (512, 512), interpolation=cv2.INTER_CUBIC)).save(args.output / f"input_{i}.png")
+        src = lambda i: str(args.output / f"input_{i}.png")
 
     def repost(path, tag):
         if not args.recompress:
@@ -79,9 +97,9 @@ def main():
 
     rows = []
     for i in idx:
-        source = str(args.output / f"input_{i}.png")
+        source = src(i)
         start = time.monotonic()
-        jid = jobs.submit(source, args.strength, 512, 85)
+        jid = jobs.submit(source, args.strength, args.long_side, 85)
         while jobs.get(jid)["state"] not in ("done", "failed", "cancelled"):
             time.sleep(0.1)
         job = jobs.get(jid)
@@ -89,12 +107,13 @@ def main():
         if job["state"] == "done":
             r = job["result"]
             row.update({"lpips": r["metrics"]["lpips"], "grade": r["metrics"]["grade"], "strengthUsed": r["strengthUsed"], "retries": r["retries"],
-                        "lpips_eye": eye_lpips(r["originalPostedPath"], r["postedPath"])})
+                        "lpips_eye": eye_lpips(r["originalPostedPath"], r["postedPath"]),
+                        "visibleScale": r["noise"].get("visibleScale"), "visibleP": r["noise"].get("visibleP")})
             if args.keep_posted:
                 shutil.copyfile(r["originalPostedPath"], args.output / f"posted_orig_{i}.jpg")
                 shutil.copyfile(r["postedPath"], args.output / f"posted_prot_{i}.jpg")
             check = deepfake.check(repost(r["originalPostedPath"], f"repost_orig_{i}"), repost(r["postedPath"], f"repost_prot_{i}"),
-                                   str(args.output / f"input_{i + 1}.png"), jobs.TEMP_ROOT)
+                                   src(i + 1), jobs.TEMP_ROOT)
             row["swapOriginal"] = check["original"]["similarityToPerson"]
             row["swapProtected"] = check["protected"]["similarityToPerson"]
         jobs.delete(jid)
@@ -104,7 +123,11 @@ def main():
     valid = [r for r in done if r["swapOriginal"] >= THR]
     k = sum(r["swapProtected"] < THR for r in valid)
     summary = {"strength": args.strength, "backend": noise.selected(), "samples": args.samples, "start": args.start,
-               "recompress": args.recompress, "device": __import__("faceguard_engine.models", fromlist=["device"]).device(), "done": len(done),
+               "recompress": args.recompress, "images": str(args.images) if args.images else None, "longSide": args.long_side,
+               "steps": optimize.STEPS_GPU if args.steps else None, "visibility": not args.no_visibility,
+               "visibleP_mean": round(float(np.mean([r["visibleP"] for r in done])), 3) if done else None,
+               "visibleScale_mean": round(float(np.mean([r["visibleScale"] for r in done])), 3) if done else None,
+               "device": __import__("faceguard_engine.models", fromlist=["device"]).device(), "done": len(done),
                "failed": sum(r["state"] != "done" for r in rows), "clean_valid": len(valid),
                "protected_rate": round(k / len(valid), 3) if valid else None, "protected_rate_ci95": wilson(k, len(valid)),
                "lpips_mean": round(float(np.mean([r["lpips"] for r in done])), 4) if done else None,
@@ -114,7 +137,7 @@ def main():
                "grades": {g: sum(r["grade"] == g for r in done) for g in ("same", "slight", "visible")},
                "lowered": sum(r["strengthUsed"] != args.strength for r in done),
                "swap_protected_mean": round(float(np.mean([r["swapProtected"] for r in valid])), 4) if valid else None,
-               "scope": "FFHQ held-out 256->512, JPEG85, INSwapper-128, SFace 0.363; judged rate, not a guarantee"}
+               "scope": ("listed photos" if args.images else "FFHQ held-out 256->512") + f", posted at {args.long_side} px JPEG85, INSwapper-128, SFace 0.363; judged rate, not a guarantee"}
     (args.output / "results.json").write_text(json.dumps({"summary": summary, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
     print("SUMMARY", json.dumps(summary, ensure_ascii=False), flush=True)
 

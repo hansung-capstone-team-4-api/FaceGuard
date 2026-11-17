@@ -29,6 +29,14 @@ def _detector():
 
 def detect(rgb, max_side=1152):
     """All faces as float32 rows [x, y, w, h, 10 landmark coords, score] in native pixels, largest first."""
+    found = _detect(rgb, max_side)
+    if not len(found) and min(max_side, max(rgb.shape[:2])) > 512:
+        # YuNet scores large close-up faces at ~1000 px below its cut (4 of 40 FFHQ-1024); a 512 px preview finds them
+        found = _detect(rgb, 512)
+    return found
+
+
+def _detect(rgb, max_side):
     h, w = rgb.shape[:2]
     scale = min(1.0, max_side / max(w, h))
     small = cv2.resize(rgb, (round(w * scale), round(h * scale)), interpolation=cv2.INTER_AREA) if scale < 1 else rgb
