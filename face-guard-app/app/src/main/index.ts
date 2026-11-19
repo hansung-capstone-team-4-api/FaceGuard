@@ -8,12 +8,27 @@ import { registerIpc } from './ipc'
 
 let mainWindow: BrowserWindow | null = null
 
+// 화면 배율: 화면은 1200×760 크기 기준으로 만들어져 있다. 창이 그보다 커지면 같은 비율로 키워
+// 큰 모니터에서도 글자·버튼이 작아 보이지 않게 한다. 작은 창은 줄이지 않는다(1배 아래로 안 간다).
+const BASE_WIDTH = 1200
+const BASE_HEIGHT = 760
+const MAX_SCALE = 2.5
+
+function fitScale(win: BrowserWindow): void {
+  if (win.isDestroyed()) return
+  const [w, h] = win.getContentSize()
+  const scale = Math.min(MAX_SCALE, Math.max(1, Math.min(w / BASE_WIDTH, h / BASE_HEIGHT)))
+  // 소수점이 길면 가장자리가 번진다 — 0.05 단위로 맞춘다
+  win.webContents.setZoomFactor(Math.round(scale * 20) / 20)
+}
+
 function createWindow(): void {
-  // 150% 배율 노트북은 작업 영역이 1280×680 안팎이라 1200×760이 화면 밖으로 넘친다
+  // 150% 배율 노트북은 작업 영역이 1280×680 안팎이라 1200×760이 화면 밖으로 넘친다.
+  // 큰 모니터에서는 작업 영역의 75%×80%로 열어 배율이 함께 올라간다.
   const area = screen.getPrimaryDisplay().workAreaSize
   mainWindow = new BrowserWindow({
-    width: Math.min(1200, area.width),
-    height: Math.min(760, area.height),
+    width: Math.min(Math.max(BASE_WIDTH, Math.round(area.width * 0.75)), area.width),
+    height: Math.min(Math.max(BASE_HEIGHT, Math.round(area.height * 0.8)), area.height),
     show: false,
     title: '페이스가드',
     autoHideMenuBar: true,
@@ -26,6 +41,23 @@ function createWindow(): void {
       nodeIntegration: false
     }
   })
+
+  const win = mainWindow
+  // 배율은 창 크기를 따른다: Ctrl +/-·핀치 확대는 끄고, 크기가 바뀔 때마다 다시 맞춘다
+  win.webContents.setVisualZoomLevelLimits(1, 1)
+  win.webContents.on('zoom-changed', () => fitScale(win))
+  win.webContents.on('before-input-event', (event, input) => {
+    const ctrl = input.control || input.meta
+    if (input.type === 'keyDown' && ctrl && ['+', '-', '=', '_', '0'].includes(input.key)) {
+      event.preventDefault()
+    }
+  })
+  win.webContents.on('did-finish-load', () => fitScale(win))
+  win.on('resize', () => fitScale(win))
+  win.on('maximize', () => fitScale(win))
+  win.on('unmaximize', () => fitScale(win))
+  win.on('enter-full-screen', () => fitScale(win))
+  win.on('leave-full-screen', () => fitScale(win))
 
   mainWindow.on('ready-to-show', () => {
     mainWindow?.show()
