@@ -38,7 +38,16 @@ const api: Api = {
   galleryList: () => ipcRenderer.invoke(IPC.galleryList),
   galleryAdd: (input) => ipcRenderer.invoke(IPC.galleryAdd, input),
   galleryRemove: (id) => ipcRenderer.invoke(IPC.galleryRemove, id),
-  devDeepfakeCheck: (req) => ipcRenderer.invoke(IPC.devDeepfakeCheck, req)
+  devDeepfakeCheck: (req) => ipcRenderer.invoke(IPC.devDeepfakeCheck, req),
+  zoomStep: (action) => ipcRenderer.invoke(IPC.zoomStep, action),
+  zoomGet: () => ipcRenderer.invoke(IPC.zoomGet),
+  onZoom: (cb) => {
+    const listener = (_e: IpcRendererEvent, percent: number): void => cb(percent)
+    ipcRenderer.on(IPC.zoomChanged, listener)
+    return () => {
+      ipcRenderer.removeListener(IPC.zoomChanged, listener)
+    }
+  }
 }
 
 contextBridge.exposeInMainWorld('api', api)

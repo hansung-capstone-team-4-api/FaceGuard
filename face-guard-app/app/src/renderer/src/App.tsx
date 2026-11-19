@@ -1,3 +1,4 @@
+import ZoomControl from './components/ZoomControl'
 import { useEffect, useRef, useState } from 'react'
 import type {
   DeepfakeResult,
@@ -402,6 +403,7 @@ function App(): React.JSX.Element {
         <div className="top-right">
           {health?.devTools && <span className="demo-pill">개발자 모드</span>}
           <span className={ready ? 'status' : 'status wait'}>{engineLabel}</span>
+          <ZoomControl />
           <span className="ver">v{__APP_VERSION__}</span>
         </div>
       </header>
