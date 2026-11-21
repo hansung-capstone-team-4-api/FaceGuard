@@ -29,6 +29,19 @@ body {
 }
 body {
   overflow: hidden;
+  background: #000;
+}
+html {
+  background: #000;
+}
+/* 너무 가로로 긴 창은 화면 비율을 지키고 양옆을 검게 둔다. transform은 fixed 창(모달)도 이 폭 안에 가둔다. */
+#root {
+  width: 100%;
+  max-width: 1600px;
+  height: 100%;
+  margin: 0 auto;
+  transform: translateZ(0);
+  overflow: hidden;
 }
 button,
 input {
@@ -86,6 +99,36 @@ a {
   display: flex;
   align-items: center;
   gap: 21px;
+}
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: #b5bdc7;
+}
+.zoom-icon {
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+}
+.zoom button {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid #2a313c;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1;
+}
+.zoom button:hover {
+  background: var(--pane2);
+  color: var(--text);
+}
+.zoom .zoom-pct {
+  min-width: 48px;
+  font-size: 12px;
 }
 .demo-pill {
   display: flex;

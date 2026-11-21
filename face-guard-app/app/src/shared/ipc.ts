@@ -19,6 +19,8 @@ export const IPC = {
   modelsStatus: 'models:status',
   modelsDownload: 'models:download',
   photoPick: 'photo:pick',
+  zoomStep: 'zoom:step',
+  zoomGet: 'zoom:get',
   photoOpenPath: 'photo:open-path',
   photoPaste: 'photo:paste',
   photoInspect: 'photo:inspect',
@@ -35,7 +37,8 @@ export const IPC = {
   devDeepfakeCheck: 'dev:deepfake-check',
   // main → renderer (event)
   protectProgress: 'protect:progress',
-  protectDone: 'protect:done'
+  protectDone: 'protect:done',
+  zoomChanged: 'zoom:changed'
 } as const
 
 /** preload가 `window.api`로 노출하는 타입. renderer는 이것만 쓴다. */
@@ -81,4 +84,10 @@ export interface Api {
   }): Promise<GalleryItem>
   galleryRemove(id: string): Promise<void>
   devDeepfakeCheck(req: DeepfakeRequest): Promise<Result<DeepfakeResult>>
+  /** 화면 배율을 한 단계 바꾼다(돋보기 버튼). 바뀐 퍼센트를 돌려준다 */
+  zoomStep(action: 'in' | 'out' | 'reset'): Promise<number>
+  /** 지금 사용자 배율(퍼센트) */
+  zoomGet(): Promise<number>
+  /** 키보드(Ctrl +/-/0)로 배율이 바뀔 때 퍼센트를 받는다 */
+  onZoom(cb: (percent: number) => void): () => void
 }
