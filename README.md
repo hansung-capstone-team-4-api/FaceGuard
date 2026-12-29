@@ -61,22 +61,22 @@
 ## 실행 및 설치
 
 <table>
-  <tr><td><b>시험판 설치</b></td><td><a href="https://github.com/hansung-capstone-team-4-api/FaceGuard/releases">GitHub Releases</a> (최신 시험판 <code>app-v0.2.7</code> · Windows CPU/GPU <code>.exe</code> · macOS M1+ <code>.dmg</code>)</td></tr>
+  <tr><td><b>설치</b></td><td><a href="https://github.com/hansung-capstone-team-4-api/FaceGuard/releases">GitHub Releases</a> (최신 시험판 <code>app-v0.2.7</code> · Windows CPU/GPU <code>.exe</code> · macOS M1+ <code>.dmg</code>)</td></tr>
   <tr><td><b>지원 환경</b></td><td>Windows 10/11 (NVIDIA GPU판: 드라이버 580+ · 미지원 시 CPU 자동 전환) · macOS 12.3+ Apple Silicon</td></tr>
-  <tr><td><b>앱 코드 기준</b></td><td><code>main</code> 브랜치 <code>0.2.5</code> (자동 화면 배율 등 후속 작업은 열린 PR·시험판 참고)</td></tr>
-  <tr><td><b>앱 개발 실행</b></td><td><code>cd face-guard-app/app &amp;&amp; pnpm install &amp;&amp; pnpm dev</code> (<a href="face-guard-app/app/README.md">자세히</a>)</td></tr>
+  <tr><td><b>코드 기준</b></td><td><code>main</code> 브랜치 <code>0.2.5</code> (자동 화면 배율 등 후속 작업은 열린 PR·시험판 참고)</td></tr>
+  <tr><td><b>개발 실행</b></td><td><code>cd face-guard-app/app &amp;&amp; pnpm install &amp;&amp; pnpm dev</code> (<a href="face-guard-app/app/README.md">자세히</a>)</td></tr>
   <tr><td><b>품질 점검</b></td><td><code>pnpm typecheck</code> · <code>pnpm lint</code> · <code>pnpm smoke:ui</code></td></tr>
-  <tr><td><b>저장소 구성</b></td><td><code>face-guard-app/</code> (Electron 앱 · 로컬 엔진) · <code>face-guard-train/</code> (생성기 학습) · <code>scripts/</code> (연구·평가) · <code>docs/</code> (설계·실험 문서)</td></tr>
+  <tr><td><b>폴더 구성</b></td><td><code>face-guard-app/</code> (앱·로컬 엔진) · <code>face-guard-train/</code> (생성기 학습) · <code>scripts/</code> (연구·평가) · <code>docs/</code> (설계·실험)</td></tr>
 </table>
 
 ## 만든 사람
 
 <table>
   <tr>
-    <td align="center" width="160"><a href="https://github.com/Gayoung-Lim"><img src="https://github.com/Gayoung-Lim.png?size=160" width="72" alt="Gayoung-Lim" /><br /><b>Gayoung-Lim</b></a><br /><sub>팀장 · 기획·FE<br />UI v2 디자인·발표</sub></td>
-    <td align="center" width="160"><a href="https://github.com/YONGJI04"><img src="https://github.com/YONGJI04.png?size=160" width="72" alt="YONGJI04" /><br /><b>YONGJI04</b></a><br /><sub>기획 · AI 총괄<br />실험 설계·효과 검증</sub></td>
-    <td align="center" width="160"><a href="https://github.com/yeounhyeok"><img src="https://github.com/yeounhyeok.png?size=160" width="72" alt="yeounhyeok" /><br /><b>yeounhyeok</b></a><br /><sub>인프라 · AI<br />학습 파이프라인·평가·배포</sub></td>
-    <td align="center" width="160"><a href="https://github.com/minseong-00"><img src="https://github.com/minseong-00.png?size=160" width="72" alt="minseong-00" /><br /><b>minseong-00</b></a><br /><sub>백엔드 · AI<br />로컬 엔진·데이터 파이프라인</sub></td>
+    <td align="center" width="180"><a href="https://github.com/Gayoung-Lim"><img src="https://github.com/Gayoung-Lim.png?size=160" width="72" alt="Gayoung-Lim" /><br /><b>Gayoung-Lim</b></a><br /><sub>팀장 · 기획·FE<br />UI v2 · 발표</sub></td>
+    <td align="center" width="180"><a href="https://github.com/YONGJI04"><img src="https://github.com/YONGJI04.png?size=160" width="72" alt="YONGJI04" /><br /><b>YONGJI04</b></a><br /><sub>기획 · AI 총괄<br />실험 설계·검증</sub></td>
+    <td align="center" width="180"><a href="https://github.com/yeounhyeok"><img src="https://github.com/yeounhyeok.png?size=160" width="72" alt="yeounhyeok" /><br /><b>yeounhyeok</b></a><br /><sub>인프라 · AI<br />파이프라인·평가·배포</sub></td>
+    <td align="center" width="180"><a href="https://github.com/minseong-00"><img src="https://github.com/minseong-00.png?size=160" width="72" alt="minseong-00" /><br /><b>minseong-00</b></a><br /><sub>백엔드 · AI<br />로컬 엔진·데이터</sub></td>
   </tr>
 </table>
 
